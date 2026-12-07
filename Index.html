@@ -121,8 +121,9 @@
         .media-crop-overlay{display:none;position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.72);padding:16px;align-items:center;justify-content:center}
         .media-crop-overlay.open{display:flex}
         .media-crop-panel{width:min(520px,100%);background:#f7f7f7;color:#111;border-radius:16px;padding:18px;font-family:'Libre Baskerville',serif}
-        .media-crop-stage{width:100%;height:clamp(210px,48vh,340px);overflow:hidden;background:#ddd;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:14px 0}
-        .media-crop-stage img,.media-crop-stage video{width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1);display:block}
+        .media-crop-stage{width:100%;height:clamp(210px,48vh,340px);overflow:hidden;background:#ddd;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:14px 0;position:relative;touch-action:none;cursor:grab}
+        .media-crop-stage:active{cursor:grabbing}
+        .media-crop-stage img,.media-crop-stage video{width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1);display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
         .media-crop-controls{display:grid;gap:12px}.media-crop-controls label{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px;font:12px Arial,sans-serif;color:#222}
         .media-crop-controls input{width:100%;accent-color:#111}
         .media-crop-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
@@ -172,6 +173,36 @@
    const media=cropType==="image"?cropImage:cropVideo;
    media.style.objectPosition=position;media.style.transform="scale("+scale+")";
  }
+ // Direct touch/mouse gestures: one pointer pans the crop; two pointers pinch-zoom.
+ const cropStage=document.getElementById("media-crop-stage");
+ const activePointers=new Map();let gestureStart=null;
+ function cropPoint(e){const r=cropStage.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+ function applyGesture(){
+   const pts=Array.from(activePointers.values());
+   if(pts.length===1&&gestureStart&&gestureStart.count===1){
+     const dx=pts[0].x-gestureStart.point.x,dy=pts[0].y-gestureStart.point.y;
+     cropX.value=Math.max(0,Math.min(100,gestureStart.x-dx/cropStage.clientWidth*100));
+     cropY.value=Math.max(0,Math.min(100,gestureStart.y-dy/cropStage.clientHeight*100));
+     updateCropPreview();
+   }else if(pts.length>=2&&gestureStart&&gestureStart.count===2){
+     const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+     const ratio=dist/Math.max(1,gestureStart.distance);
+     cropZoom.value=Math.max(100,Math.min(250,Math.round(gestureStart.zoom*ratio)));
+     const cx=(pts[0].x+pts[1].x)/2,cy=(pts[0].y+pts[1].y)/2;
+     cropX.value=Math.max(0,Math.min(100,Math.round(gestureStart.x-(cx-gestureStart.center.x)/cropStage.clientWidth*100)));
+     cropY.value=Math.max(0,Math.min(100,Math.round(gestureStart.y-(cy-gestureStart.center.y)/cropStage.clientHeight*100)));
+     updateCropPreview();
+   }
+ }
+ cropStage.addEventListener("pointerdown",function(e){
+   e.preventDefault();cropStage.setPointerCapture(e.pointerId);activePointers.set(e.pointerId,cropPoint(e));
+   const pts=Array.from(activePointers.values());
+   if(pts.length===1){gestureStart={count:1,point:pts[0],x:Number(cropX.value),y:Number(cropY.value)};}
+   else if(pts.length===2){gestureStart={count:2,distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),zoom:Number(cropZoom.value),center:{x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2},x:Number(cropX.value),y:Number(cropY.value)};}
+ });
+ cropStage.addEventListener("pointermove",function(e){if(!activePointers.has(e.pointerId))return;e.preventDefault();activePointers.set(e.pointerId,cropPoint(e));applyGesture();});
+ function endCropPointer(e){activePointers.delete(e.pointerId);gestureStart=null;if(activePointers.size===1){const p=Array.from(activePointers.values())[0];gestureStart={count:1,point:p,x:Number(cropX.value),y:Number(cropY.value)};}}
+ cropStage.addEventListener("pointerup",endCropPointer);cropStage.addEventListener("pointercancel",endCropPointer);cropStage.addEventListener("lostpointercapture",endCropPointer);
  function openMediaCrop(type,url){
    cropType=type;cropSource=url;cropObjectUrl=url;cropAccepted=false;
    cropZoom.value=100;cropX.value=50;cropY.value=50;

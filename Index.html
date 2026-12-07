@@ -117,6 +117,18 @@
         .edit-profile-actions{display:flex;justify-content:flex-end;gap:10px;padding-top:8px}
         .edit-profile-actions button{border:0;border-radius:20px;padding:11px 17px;font:13px Arial,sans-serif;cursor:pointer}
         #cancel-edit-profile{background:#e7e7e7;color:#111}#save-edit-profile{background:#111;color:#fff}
+
+        .media-crop-overlay{display:none;position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.72);padding:16px;align-items:center;justify-content:center}
+        .media-crop-overlay.open{display:flex}
+        .media-crop-panel{width:min(520px,100%);background:#f7f7f7;color:#111;border-radius:16px;padding:18px;font-family:'Libre Baskerville',serif}
+        .media-crop-stage{width:100%;height:clamp(210px,48vh,340px);overflow:hidden;background:#ddd;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:14px 0}
+        .media-crop-stage img,.media-crop-stage video{width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1);display:block}
+        .media-crop-controls{display:grid;gap:12px}.media-crop-controls label{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px;font:12px Arial,sans-serif;color:#222}
+        .media-crop-controls input{width:100%;accent-color:#111}
+        .media-crop-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+        .media-crop-actions button{border:0;border-radius:20px;padding:11px 17px;font:13px Arial,sans-serif;cursor:pointer}
+        #cancel-media-crop{background:#e7e7e7;color:#111}#apply-media-crop{background:#111;color:#fff}
+
         @media(max-width:600px){.profile-frame{padding:14px}.profile-hero{height:190px}.profile-avatar{width:112px;height:112px;bottom:-48px;left:14px}.profile-details{padding-top:62px}.edit-profile-panel{padding:16px}.edit-profile-media-preview{height:140px}}
 
         @media(max-width:600px){
@@ -137,7 +149,7 @@
 <header><button class="menu-dots" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-menu"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></button><div class="logo-area"><img class="globe-icon" src="/worldserva-logo.svg" alt="WORLDSERVA logo"><span class="logo-text">WORLDSERVA</span></div><div class="profile-menu" id="profile-menu" role="menu" aria-label="Profile options"><button class="profile-menu-item" id="open-edit-profile" type="button" role="menuitem"><span class="profile-menu-title">Edit profile</span><span class="profile-menu-description">Change your name, bio, photo, or other details</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Account settings</span><span class="profile-menu-description">Access privacy, security, notifications, and language settings</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Privacy controls</span><span class="profile-menu-description">Make your account private/public, manage who can see your content</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Switch account</span><span class="profile-menu-description">Move between multiple logged-in accounts</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Share profile</span><span class="profile-menu-description">Copy a link or share your profile via other apps</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">QR code</span><span class="profile-menu-description">Generate a scannable code to share your profile</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Archive/Download data</span><span class="profile-menu-description">Save or export your account information</span></button><div class="profile-menu-divider" aria-hidden="true"></div><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Log out</span><span class="profile-menu-description">Sign out of the account</span></button></div><svg class="search-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"></circle><line x1="21" y1="21" x2="15" y2="15"></line></svg></header>
 <nav aria-label="Content filters"><div class="nav-item" role="button" tabindex="0" aria-selected="false">Classes</div><div class="nav-item active" role="button" tabindex="0" aria-selected="true">Spotlight</div><div class="nav-item" role="button" tabindex="0" aria-selected="false">Alliance</div><div class="nav-item" role="button" tabindex="0" aria-selected="false">Favourites</div></nav>
 <main><section class="profile-page" aria-label="Profile"><div class="profile-frame"><div class="profile-hero" id="profile-hero"><video class="profile-video" id="profile-video" playsinline muted loop></video><div class="profile-video-empty" id="profile-video-empty"><span>Profile video</span><small>Add a video to introduce yourself</small></div><div class="profile-avatar" id="profile-avatar"><img id="profile-photo-preview" alt="Profile photo" hidden><svg id="profile-avatar-placeholder" viewBox="0 0 200 200" role="img" aria-label="Profile picture placeholder"><circle cx="100" cy="100" r="100" fill="#d2d2d2"/><path d="M44 184c7-35 27-51 56-51s49 16 56 51" fill="#f7f7f7"/><path d="M65 81c0-34 14-54 36-54 24 0 37 20 37 54v20c-4 27-20 42-37 42S68 128 65 101z" fill="#777"/><path d="M61 83c-2-41 17-62 42-62 30 0 44 23 40 63-9-8-14-20-17-31-15 13-38 18-65 18z" fill="#222"/></svg></div></div><div class="profile-details"><h2 id="profile-display-name">Your name</h2><p id="profile-display-username">@username</p><p id="profile-display-bio"></p><a id="profile-display-website" target="_blank" rel="noopener" hidden></a></div></div></section>
-<div class="edit-profile-overlay" id="edit-profile-overlay" aria-hidden="true"><section class="edit-profile-panel" role="dialog" aria-modal="true" aria-labelledby="edit-profile-heading"><div class="edit-profile-heading-row"><h2 id="edit-profile-heading">Edit profile</h2><button type="button" class="edit-profile-close" id="edit-profile-close" aria-label="Close edit profile">×</button></div><div class="edit-profile-media-preview"><div class="edit-video-preview" id="edit-video-preview"><video id="edit-video-player" muted playsinline loop></video><span id="edit-video-placeholder">Profile video preview</span></div><div class="edit-photo-preview" id="edit-photo-preview"><img id="edit-photo-thumb" alt="Selected profile photo" hidden><span id="edit-photo-placeholder">Photo</span></div></div><div class="edit-profile-media-actions"><label class="edit-media-button">Change photo<input id="profile-photo-input" type="file" accept="image/*" hidden></label><label class="edit-media-button">Add/change video<input id="profile-video-input" type="file" accept="video/*" hidden></label><button type="button" class="edit-media-remove" id="remove-profile-media">Remove media</button></div><form id="edit-profile-form"><label>Full name<input id="edit-full-name" name="fullName" type="text" maxlength="60" placeholder="Your name"></label><label>Username<input id="edit-username" name="username" type="text" maxlength="30" placeholder="username"></label><label>Bio<textarea id="edit-bio" name="bio" rows="3" maxlength="160" placeholder="Write something about yourself"></textarea></label><label>Website<input id="edit-website" name="website" type="url" placeholder="https://example.com"></label><div class="edit-profile-actions"><button type="button" id="cancel-edit-profile">Cancel</button><button type="submit" id="save-edit-profile">Save changes</button></div></form></section></div></main>
+<div class="edit-profile-overlay" id="edit-profile-overlay" aria-hidden="true"><section class="edit-profile-panel" role="dialog" aria-modal="true" aria-labelledby="edit-profile-heading"><div class="edit-profile-heading-row"><h2 id="edit-profile-heading">Edit profile</h2><button type="button" class="edit-profile-close" id="edit-profile-close" aria-label="Close edit profile">×</button></div><div class="edit-profile-media-preview"><div class="edit-video-preview" id="edit-video-preview"><video id="edit-video-player" muted playsinline loop></video><span id="edit-video-placeholder">Profile video preview</span></div><div class="edit-photo-preview" id="edit-photo-preview"><img id="edit-photo-thumb" alt="Selected profile photo" hidden><span id="edit-photo-placeholder">Photo</span></div></div><div class="edit-profile-media-actions"><label class="edit-media-button">Change photo<input id="profile-photo-input" type="file" accept="image/*" hidden></label><label class="edit-media-button">Add/change video<input id="profile-video-input" type="file" accept="video/*" hidden></label><button type="button" class="edit-media-remove" id="remove-profile-media">Remove media</button></div><div class="media-crop-overlay" id="media-crop-overlay" aria-hidden="true"><section class="media-crop-panel" role="dialog" aria-modal="true" aria-labelledby="media-crop-title"><h2 id="media-crop-title" style="font-size:18px">Adjust crop</h2><p style="font:12px Arial,sans-serif;color:#555;margin-top:6px">Move the image or video and zoom in or out to choose what appears on your profile.</p><div class="media-crop-stage" id="media-crop-stage"><img id="media-crop-image" alt="Crop preview" hidden><video id="media-crop-video" muted playsinline loop hidden></video></div><div class="media-crop-controls"><label>Zoom<input id="crop-zoom" type="range" min="100" max="250" value="100"></label><label>Horizontal<input id="crop-x" type="range" min="0" max="100" value="50"></label><label>Vertical<input id="crop-y" type="range" min="0" max="100" value="50"></label></div><div class="media-crop-actions"><button type="button" id="cancel-media-crop">Cancel</button><button type="button" id="apply-media-crop">Use this crop</button></div></section></div><form id="edit-profile-form"><label>Full name<input id="edit-full-name" name="fullName" type="text" maxlength="60" placeholder="Your name"></label><label>Username<input id="edit-username" name="username" type="text" maxlength="30" placeholder="username"></label><label>Bio<textarea id="edit-bio" name="bio" rows="3" maxlength="160" placeholder="Write something about yourself"></textarea></label><label>Website<input id="edit-website" name="website" type="url" placeholder="https://example.com"></label><div class="edit-profile-actions"><button type="button" id="cancel-edit-profile">Cancel</button><button type="submit" id="save-edit-profile">Save changes</button></div></form></section></div></main>
 <div class="bottom-nav"><div class="nav-btn"><svg class="icon icon-home" viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"></path></svg><span>Home</span></div><div class="nav-btn"><img class="ai-icon" src="/worldserva-ai-icon.svg" alt="WORLDSERVA AI"><span>AI</span></div><div class="nav-btn center-btn"><div class="add-btn-circle"><svg class="plus-icon" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg></div></div><div class="nav-btn"><svg class="icon icon-inbox" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1"></rect><polyline points="2 7 12 14 22 7"></polyline><line x1="2" y1="19" x2="9" y2="12"></line><line x1="22" y1="19" x2="15" y2="12"></line></svg><span>Inbox</span></div><div class="nav-btn"><svg class="icon icon-profile" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Profile</span></div></div>
 
 <script>
@@ -152,6 +164,60 @@
  const photoInput=document.getElementById("profile-photo-input");
  const videoInput=document.getElementById("profile-video-input");
  let selectedPhotoUrl="",selectedVideoUrl="";
+ let cropType="",cropSource="",cropObjectUrl="",cropAccepted=false;
+ const cropOverlay=document.getElementById("media-crop-overlay"),cropImage=document.getElementById("media-crop-image"),cropVideo=document.getElementById("media-crop-video");
+ const cropZoom=document.getElementById("crop-zoom"),cropX=document.getElementById("crop-x"),cropY=document.getElementById("crop-y");
+ function updateCropPreview(){
+   const scale=Number(cropZoom.value)/100,position=cropX.value+"% "+cropY.value+"%";
+   const media=cropType==="image"?cropImage:cropVideo;
+   media.style.objectPosition=position;media.style.transform="scale("+scale+")";
+ }
+ function openMediaCrop(type,url){
+   cropType=type;cropSource=url;cropObjectUrl=url;cropAccepted=false;
+   cropZoom.value=100;cropX.value=50;cropY.value=50;
+   cropImage.hidden=type!=="image";cropVideo.hidden=type!=="video";
+   if(type==="image"){cropImage.src=url;}else{cropVideo.src=url;cropVideo.play().catch(()=>{});}
+   updateCropPreview();cropOverlay.classList.add("open");cropOverlay.setAttribute("aria-hidden","false");
+ }
+ function closeMediaCrop(){
+   cropOverlay.classList.remove("open");cropOverlay.setAttribute("aria-hidden","true");
+   cropVideo.pause();cropVideo.removeAttribute("src");cropImage.removeAttribute("src");
+   if(!cropAccepted&&cropObjectUrl)URL.revokeObjectURL(cropObjectUrl);
+   cropObjectUrl="";
+ }
+ [cropZoom,cropX,cropY].forEach(control=>control.addEventListener("input",updateCropPreview));
+ document.getElementById("cancel-media-crop").addEventListener("click",function(){closeMediaCrop();});
+ document.getElementById("apply-media-crop").addEventListener("click",function(){
+   const zoom=Number(cropZoom.value)/100,x=Number(cropX.value),y=Number(cropY.value);
+   if(cropType==="image"){
+     const image=new Image();
+     image.onload=function(){
+       const stage=document.getElementById("media-crop-stage"),ratio=stage.clientWidth/stage.clientHeight;
+       let sw=image.naturalWidth,sh=image.naturalHeight;
+       if(sw/sh>ratio)sw=sh*ratio;else sh=sw/ratio;
+       sw/=zoom;sh/=zoom;
+       const sx=(image.naturalWidth-sw)*x/100,sy=(image.naturalHeight-sh)*y/100;
+       const canvas=document.createElement("canvas");canvas.width=900;canvas.height=Math.round(900/ratio);
+       canvas.getContext("2d").drawImage(image,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+       if(selectedPhotoUrl)URL.revokeObjectURL(selectedPhotoUrl);
+       selectedPhotoUrl=canvas.toDataURL("image/jpeg",.92);
+       const thumb=document.getElementById("edit-photo-thumb"),profilePhoto=document.getElementById("profile-photo-preview");
+       thumb.src=selectedPhotoUrl;thumb.hidden=false;document.getElementById("edit-photo-placeholder").hidden=true;
+       profilePhoto.src=selectedPhotoUrl;profilePhoto.hidden=false;document.getElementById("profile-avatar-placeholder").hidden=true;
+       cropAccepted=true;closeMediaCrop();
+     };
+     image.src=cropSource;
+   }else{
+     if(selectedVideoUrl)URL.revokeObjectURL(selectedVideoUrl);
+     selectedVideoUrl=cropSource;
+     const position=x+"% "+y+"%",transform="scale("+zoom+")";
+     const preview=document.getElementById("edit-video-player"),profileVideo=document.getElementById("profile-video");
+     preview.src=selectedVideoUrl;preview.parentElement.classList.add("has-video");preview.style.objectPosition=position;preview.style.transform=transform;preview.play().catch(()=>{});
+     profileVideo.src=selectedVideoUrl;profileVideo.style.objectPosition=position;profileVideo.style.transform=transform;profileVideo.style.display="block";profileVideo.play().catch(()=>{});
+     document.getElementById("profile-video-empty").style.display="none";
+     cropAccepted=true;closeMediaCrop();
+   }
+ });
  let profileData={fullName:"",username:"",bio:"",website:""};
  try{profileData=Object.assign(profileData,JSON.parse(localStorage.getItem("worldserva-profile")||"{}"));}catch(e){}
  function openEditor(){
@@ -169,20 +235,13 @@
  editOverlay.addEventListener("click",function(e){if(e.target===editOverlay)closeEditor();});
  photoInput.addEventListener("change",function(){
    const file=this.files&&this.files[0];if(!file)return;
-   if(selectedPhotoUrl)URL.revokeObjectURL(selectedPhotoUrl);
-   selectedPhotoUrl=URL.createObjectURL(file);
-   const thumb=document.getElementById("edit-photo-thumb"),profilePhoto=document.getElementById("profile-photo-preview");
-   thumb.src=selectedPhotoUrl;thumb.hidden=false;document.getElementById("edit-photo-placeholder").hidden=true;
-   profilePhoto.src=selectedPhotoUrl;profilePhoto.hidden=false;document.getElementById("profile-avatar-placeholder").hidden=true;
+   const url=URL.createObjectURL(file);
+   openMediaCrop("image",url);
  });
  videoInput.addEventListener("change",function(){
    const file=this.files&&this.files[0];if(!file)return;
-   if(selectedVideoUrl)URL.revokeObjectURL(selectedVideoUrl);
-   selectedVideoUrl=URL.createObjectURL(file);
-   const preview=document.getElementById("edit-video-player"),profileVideo=document.getElementById("profile-video");
-   preview.src=selectedVideoUrl;preview.parentElement.classList.add("has-video");preview.play().catch(()=>{});
-   profileVideo.src=selectedVideoUrl;profileVideo.style.display="block";profileVideo.play().catch(()=>{});
-   document.getElementById("profile-video-empty").style.display="none";
+   const url=URL.createObjectURL(file);
+   openMediaCrop("video",url);
  });
  document.getElementById("remove-profile-media").addEventListener("click",function(){
    if(selectedPhotoUrl){URL.revokeObjectURL(selectedPhotoUrl);selectedPhotoUrl="";}

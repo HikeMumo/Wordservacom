@@ -126,7 +126,7 @@
         .photo-review-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
         .photo-review-actions button{border:0;border-radius:20px;padding:11px 17px;font:13px Arial,sans-serif;cursor:pointer}
         #cancel-photo-review{background:#e7e7e7;color:#111}#crop-photo-now,#use-full-photo{background:#111;color:#fff}
-        .media-crop-overlay{display:none;position:fixed;inset:0;z-index:130;background:#000;padding:18px;align-items:center;justify-content:center}
+        .media-crop-overlay{display:none;position:fixed;inset:0;z-index:9999;background:#000;padding:18px;align-items:center;justify-content:center}
         .media-crop-overlay.open{display:flex}
         .media-crop-panel{width:min(520px,100%);background:#000;color:#fff;border-radius:0;padding:12px;font-family:'Libre Baskerville',serif}
         .media-crop-stage{width:min(88vw,480px);height:min(58vh,500px);min-height:240px;overflow:hidden;background:#111;border:0;border-radius:0;display:block;margin:20px auto;position:relative;touch-action:none;outline:1px solid rgba(255,255,255,.2)} .media-crop-stage img,.media-crop-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;transform:scale(1);display:block;pointer-events:none;user-select:none;-webkit-user-drag:none} .crop-selection{position:absolute;left:25%;top:18%;width:50%;height:auto;aspect-ratio:1/1;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 9999px rgba(0,0,0,.48);touch-action:none;cursor:move;z-index:4} .crop-selection:after{content:"";position:absolute;right:10%;bottom:2%;width:20px;height:20px;border:2px solid #fff;background:#111;border-radius:50%;cursor:nwse-resize}
@@ -175,7 +175,7 @@
  const videoInput=document.getElementById("profile-video-input");
  let selectedPhotoUrl="",selectedVideoUrl="";
  let cropType="",cropSource="",cropObjectUrl="",cropAccepted=false;
- const cropOverlay=document.getElementById("media-crop-overlay"),cropImage=document.getElementById("media-crop-image"),cropVideo=document.getElementById("media-crop-video");
+ const cropOverlay=document.getElementById("media-crop-overlay"),cropImage=document.getElementById("media-crop-image"),cropVideo=document.getElementById("media-crop-video");\n document.body.appendChild(cropOverlay);
  const cropZoom=document.getElementById("crop-zoom"),cropX=document.getElementById("crop-x"),cropY=document.getElementById("crop-y");
  const photoReview=document.getElementById("photo-review-overlay"),photoReviewImage=document.getElementById("photo-review-image");
  let pendingPhotoUrl="";

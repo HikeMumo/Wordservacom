@@ -519,5 +519,32 @@ function filterFeed(){const active=document.querySelector('nav .nav-item.active'
 })();
 </script>
 
+
+<script>
+/* Inbox navigation failsafe: activate from document capture so intervening nav handlers cannot swallow it. */
+(function(){
+ const inbox=document.getElementById('world-inbox');
+ const nav=document.querySelector('.bottom-nav');
+ if(!inbox||!nav)return;
+ function activateInbox(event){
+  const item=event.target&&event.target.closest('.bottom-nav .nav-btn');
+  if(!item||!nav.contains(item))return;
+  const items=Array.from(nav.querySelectorAll('.nav-btn'));
+  if(items.indexOf(item)!==3)return;
+  event.preventDefault();
+  inbox.classList.add('open');
+  inbox.setAttribute('aria-hidden','false');
+  document.body.classList.remove('profile-view');
+ }
+ document.addEventListener('click',activateInbox,true);
+ document.addEventListener('pointerup',function(event){
+  const item=event.target&&event.target.closest('.bottom-nav .nav-btn');
+  if(item&&nav.contains(item)&&Array.from(nav.querySelectorAll('.nav-btn')).indexOf(item)===3){
+   inbox.classList.add('open');inbox.setAttribute('aria-hidden','false');document.body.classList.remove('profile-view');
+  }
+ },true);
+})();
+</script>
+
 </body>
 </html>

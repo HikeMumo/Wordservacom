@@ -179,11 +179,17 @@
  const cropZoom=document.getElementById("crop-zoom"),cropX=document.getElementById("crop-x"),cropY=document.getElementById("crop-y");
  const photoReview=document.getElementById("photo-review-overlay"),photoReviewImage=document.getElementById("photo-review-image");
  let pendingPhotoUrl="";
+ // Persist profile media in IndexedDB so large videos survive refresh without localStorage quota limits.
+ const mediaDbPromise=new Promise(function(resolve,reject){const req=indexedDB.open("worldserva-profile-media",1);req.onupgradeneeded=function(){if(!req.result.objectStoreNames.contains("media"))req.result.createObjectStore("media");};req.onsuccess=function(){resolve(req.result);};req.onerror=function(){reject(req.error);};});
+ function saveMedia(key,url){return fetch(url).then(function(r){return r.blob();}).then(function(blob){return mediaDbPromise.then(function(db){return new Promise(function(resolve,reject){const tx=db.transaction("media","readwrite");tx.objectStore("media").put(blob,key);tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error);};});});});}
+ function loadMedia(key){return mediaDbPromise.then(function(db){return new Promise(function(resolve,reject){const req=db.transaction("media","readonly").objectStore("media").get(key);req.onsuccess=function(){resolve(req.result||null);};req.onerror=function(){reject(req.error);};});});}
+ function deleteMedia(key){return mediaDbPromise.then(function(db){return new Promise(function(resolve,reject){const tx=db.transaction("media","readwrite");tx.objectStore("media").delete(key);tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error);};});});}
  function showPhotoReview(url){pendingPhotoUrl=url;photoReviewImage.src=url;photoReview.classList.add("open");photoReview.setAttribute("aria-hidden","false");}
  function hidePhotoReview(){photoReview.classList.remove("open");photoReview.setAttribute("aria-hidden","true");}
  function applyFullPhoto(url){
    if(selectedPhotoUrl&&selectedPhotoUrl!==url&&selectedPhotoUrl.startsWith("blob:"))URL.revokeObjectURL(selectedPhotoUrl);
    selectedPhotoUrl=url;
+   saveMedia("profile-photo",url).catch(function(err){console.error("Could not persist profile photo",err);});
    const thumb=document.getElementById("edit-photo-thumb"),profilePhoto=document.getElementById("profile-photo-preview");
    thumb.src=url;thumb.hidden=false;document.getElementById("edit-photo-placeholder").hidden=true;
    profilePhoto.src=url;profilePhoto.hidden=false;document.getElementById("profile-avatar-placeholder").hidden=true;
@@ -224,8 +230,14 @@
    const ctx=canvas.getContext("2d");ctx.scale(900/fs,900/fs);ctx.drawImage(image,left-fx,top-fy,renderW,renderH);
    const croppedUrl=canvas.toDataURL("image/jpeg",.92);if(cropSource&&cropSource.startsWith("blob:"))URL.revokeObjectURL(cropSource);cropAccepted=true;closeMediaCrop();applyFullPhoto(croppedUrl);
   };image.src=cropSource;
-  }else{if(selectedVideoUrl)URL.revokeObjectURL(selectedVideoUrl);selectedVideoUrl=cropSource;const position="50% 50%",transform="scale("+Math.max(1,Number(cropZoom.value)/50)+")";const preview=document.getElementById("edit-video-player"),profileVideo=document.getElementById("profile-video");preview.src=selectedVideoUrl;preview.parentElement.classList.add("has-video");preview.style.objectPosition=position;preview.style.transform=transform;preview.play().catch(()=>{});profileVideo.src=selectedVideoUrl;profileVideo.style.objectPosition=position;profileVideo.style.transform=transform;profileVideo.style.display="block";profileVideo.play().catch(()=>{});document.getElementById("profile-video-empty").style.display="none";cropAccepted=true;closeMediaCrop();}
+  }else{if(selectedVideoUrl)URL.revokeObjectURL(selectedVideoUrl);selectedVideoUrl=cropSource;saveMedia("profile-video",selectedVideoUrl).catch(function(err){console.error("Could not persist profile video",err);});const position="50% 50%",transform="scale("+Math.max(1,Number(cropZoom.value)/50)+")";const preview=document.getElementById("edit-video-player"),profileVideo=document.getElementById("profile-video");preview.src=selectedVideoUrl;preview.parentElement.classList.add("has-video");preview.style.objectPosition=position;preview.style.transform=transform;preview.play().catch(()=>{});profileVideo.src=selectedVideoUrl;profileVideo.style.objectPosition=position;profileVideo.style.transform=transform;profileVideo.style.display="block";profileVideo.play().catch(()=>{});document.getElementById("profile-video-empty").style.display="none";cropAccepted=true;closeMediaCrop();}
  });
+ // Restore saved image/video blobs and recreate browser URLs after page reload.
+ Promise.all([loadMedia("profile-photo"),loadMedia("profile-video")]).then(function(items){
+   const photoBlob=items[0],videoBlob=items[1];
+   if(photoBlob){const url=URL.createObjectURL(photoBlob);selectedPhotoUrl=url;const thumb=document.getElementById("edit-photo-thumb"),profilePhoto=document.getElementById("profile-photo-preview");thumb.src=url;thumb.hidden=false;document.getElementById("edit-photo-placeholder").hidden=true;profilePhoto.src=url;profilePhoto.hidden=false;document.getElementById("profile-avatar-placeholder").hidden=true;}
+   if(videoBlob){const url=URL.createObjectURL(videoBlob);selectedVideoUrl=url;const preview=document.getElementById("edit-video-player"),profileVideo=document.getElementById("profile-video");preview.src=url;preview.parentElement.classList.add("has-video");preview.style.display="block";preview.play().catch(function(){});profileVideo.src=url;profileVideo.style.display="block";profileVideo.play().catch(function(){});document.getElementById("profile-video-empty").style.display="none";}
+ }).catch(function(err){console.error("Could not restore profile media",err);});
  let profileData={fullName:"",username:"",bio:"",website:""};
  try{profileData=Object.assign(profileData,JSON.parse(localStorage.getItem("worldserva-profile")||"{}"));}catch(e){}
  function openEditor(){
@@ -254,7 +266,7 @@
  document.getElementById("remove-profile-media").addEventListener("click",function(){
    if(selectedPhotoUrl&&selectedPhotoUrl.startsWith("blob:"))URL.revokeObjectURL(selectedPhotoUrl);selectedPhotoUrl="";
    if(pendingPhotoUrl&&pendingPhotoUrl.startsWith("blob:"))URL.revokeObjectURL(pendingPhotoUrl);pendingPhotoUrl="";hidePhotoReview();
-   if(selectedVideoUrl){URL.revokeObjectURL(selectedVideoUrl);selectedVideoUrl="";}
+   if(selectedVideoUrl){URL.revokeObjectURL(selectedVideoUrl);selectedVideoUrl="";}deleteMedia("profile-photo").catch(function(){});deleteMedia("profile-video").catch(function(){});
    photoInput.value="";videoInput.value="";
    document.getElementById("edit-photo-thumb").removeAttribute("src");document.getElementById("edit-photo-thumb").hidden=true;document.getElementById("edit-photo-placeholder").hidden=false;
    document.getElementById("profile-photo-preview").removeAttribute("src");document.getElementById("profile-photo-preview").hidden=true;document.getElementById("profile-avatar-placeholder").hidden=false;

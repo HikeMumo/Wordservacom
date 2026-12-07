@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
     <title>Worldserva</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <style>
         *{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-        body{background:#000;color:#fff;font-family:'Libre Baskerville',serif;width:100%;min-width:320px;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;margin:0;position:relative}
+        body{background:#000;color:#fff;transform-origin:center center;transform:scale(var(--gesture-zoom,1));transition:transform .18s ease-out;font-family:'Libre Baskerville',serif;width:100%;min-width:320px;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;margin:0;position:relative}
         header{display:flex;justify-content:space-between;align-items:center;padding:clamp(16px,3.2vh,30px) clamp(18px,4vw,44px) 15px;height:clamp(76px,10vh,100px);flex-shrink:0;position:relative}.logo-area{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
         .menu-dots{display:flex;flex-direction:column;gap:6px;cursor:pointer;padding:5px 5px 5px 0}.dot{width:6.5px;height:6.5px;background:#fff;border-radius:50%}
         .logo-area{display:flex;align-items:center;gap:8px;transform:translateX(5px)}.globe-icon{width:45px;height:45px;stroke:#fff;fill:none;stroke-width:1.8}.logo-text{font-family:'Libre Baskerville',serif;font-size:23px;letter-spacing:1.6px;font-weight:700}
@@ -72,6 +72,35 @@
  const filters=Array.from(document.querySelectorAll("nav .nav-item"));
  function activate(selected){filters.forEach(function(item){const active=item===selected;item.classList.toggle("active",active);item.setAttribute("aria-selected",active?"true":"false");});}
  filters.forEach(function(item){item.addEventListener("click",function(){activate(item);});item.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();activate(item);}});});
+})();
+</script>
+<script>
+(function(){
+  let startDistance=0, isPinching=false;
+  const page=document.body;
+  function distance(t){
+    return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  }
+  document.addEventListener('touchstart',function(e){
+    if(e.touches.length===2){
+      startDistance=distance(e.touches);isPinching=true;
+      page.style.transition='none';
+    }
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(!isPinching||e.touches.length!==2||!startDistance)return;
+    e.preventDefault();
+    const scale=Math.min(1.5,Math.max(.75,distance(e.touches)/startDistance));
+    page.style.setProperty('--gesture-zoom',scale.toFixed(3));
+  },{passive:false});
+  function reset(){
+    if(!isPinching)return;
+    isPinching=false;startDistance=0;
+    page.style.transition='transform .18s ease-out';
+    page.style.setProperty('--gesture-zoom','1');
+  }
+  document.addEventListener('touchend',function(e){if(e.touches.length<2)reset();},{passive:true});
+  document.addEventListener('touchcancel',reset,{passive:true});
 })();
 </script>
 </body>

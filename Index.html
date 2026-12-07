@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Worldserva</title>
+    
+    <!-- Importing Font: Libre Baskerville is a near-perfect match for this specific serif style -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Libre Baskerville', serif;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            max-width: 480px; /* Constrain to mobile width */
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* --- Top Header Area --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 25px 15px 25px;
+            height: 90px;
+            flex-shrink: 0;
+        }
+
+        /* Left Menu Dots (3 vertical) */
+        .menu-dots {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+            padding: 5px 5px 5px 0;
+        }
+        .dot {
+            width: 5px;
+            height: 5px;
+            background-color: #ffffff;
+            border-radius: 50%;
+        }
+
+        /* Center Logo */
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transform: translateX(5px); /* Optically center */
+        }
+        
+        /* Custom Globe SVG matching the image */
+        .globe-icon {
+            width: 36px;
+            height: 36px;
+            stroke: #ffffff;
+            fill: none;
+            stroke-width: 1.2;
+        }
+        
+        .logo-text {
+            font-family: 'Libre Baskerville', serif;
+            font-size: 21px;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+        }
+
+        /* Right Search */
+        .search-icon {
+            width: 28px;
+            height: 28px;
+            stroke: #ffffff;
+            fill: none;
+            stroke-width: 2.5;
+            cursor: pointer;
+        }
+
+        /* --- Tab Navigation --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 20px;
+            height: 45px;
+            flex-shrink: 0;
+            margin-top: 5px;
+        }
+
+        .nav-item {
+            font-family: 'Libre Baskerville', serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: #666666; /* Muted gray for inactive */
+            position: relative;
+            cursor: pointer;
+            padding-bottom: 15px;
+            text-align: center;
+        }
+
+        /* Active State */
+        .nav-item.active {
+            color: #ffffff;
+        }
+
+        /* The thick white pill underline */
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 48px;
+            height: 5px;
+            background-color: #ffffff;
+            border-radius: 10px;
+        }
+
+        /* --- Main Center Text --- */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            top: -30px; /* Shift up slightly */
+        }
+
+        .loading-text {
+            font-family: 'Libre Baskerville', serif;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+            font-weight: 400;
+        }
+
+        /* --- Bottom Navigation Bar --- */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 10px 20px 35px 20px;
+            background-color: #000000;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            color: #ffffff;
+            width: 65px;
+        }
+
+        .nav-btn span {
+            font-family: 'Libre Baskerville', serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+        }
+
+        /* Common SVG Icon Properties */
+        .icon {
+            fill: none;
+            stroke: #ffffff;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Individual Icon Sizing to match exactly */
+        .icon-home { width: 26px; height: 26px; }
+        .icon-friends { width: 36px; height: 26px; }
+        .icon-inbox { width: 30px; height: 26px; }
+        .icon-profile { width: 24px; height: 26px; }
+
+        /* Center Plus Button */
+        .center-btn {
+            position: relative;
+            top: 8px; /* Drop down slightly */
+            justify-content: center;
+            padding-bottom: 10px;
+        }
+
+        .add-btn-circle {
+            width: 64px;
+            height: 64px;
+            border: 1.2px solid #ffffff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #000000;
+        }
+
+        .plus-icon {
+            width: 32px;
+            height: 32px;
+            stroke: #ffffff;
+            stroke-width: 1.2;
+            fill: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header -->
+    <header>
+        <!-- 3 Dots Menu -->
+        <div class="menu-dots">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+
+        <!-- Logo & Globe -->
+        <div class="logo-area">
+            <svg class="globe-icon" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"></circle>
+                <ellipse cx="12" cy="12" rx="10" ry="4"></ellipse>
+                <ellipse cx="12" cy="12" rx="4" ry="10"></ellipse>
+            </svg>
+            <span class="logo-text">WORLDSERVA</span>
+        </div>
+
+        <!-- Search -->
+        <svg class="search-icon" viewBox="0 0 24 24">
+            <circle cx="10" cy="10" r="7"></circle>
+            <line x1="21" y1="21" x2="15" y2="15"></line>
+        </svg>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav>
+        <div class="nav-item">Classes</div>
+        <div class="nav-item active">Spotlight</div>
+        <div class="nav-item">Alliance</div>
+        <div class="nav-item">Favourites</div>
+    </nav>
+
+    <!-- Loading Text -->
+    <main>
+        <div class="loading-text">Loading your world...</div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        
+        <!-- Home -->
+        <div class="nav-btn">
+            <svg class="icon icon-home" viewBox="0 0 24 24">
+                <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"></path>
+            </svg>
+            <span>Home</span>
+        </div>
+
+        <!-- Friends -->
+        <div class="nav-btn">
+            <svg class="icon icon-friends" viewBox="0 0 24 24">
+                <!-- Left person -->
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <!-- Right person (overlapping) -->
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>Friends</span>
+        </div>
+
+        <!-- Center Plus Button -->
+        <div class="nav-btn center-btn">
+            <div class="add-btn-circle">
+                <svg class="plus-icon" viewBox="0 0 24 24">
+                    <line x1="12" y1="2" x2="12" y2="22"></line>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Inbox -->
+        <div class="nav-btn">
+            <svg class="icon icon-inbox" viewBox="0 0 24 24">
+                <rect x="2" y="5" width="20" height="14" rx="1"></rect>
+                <polyline points="2 7 12 14 22 7"></polyline>
+                <line x1="2" y1="19" x2="9" y2="12"></line>
+                <line x1="22" y1="19" x2="15" y2="12"></line>
+            </svg>
+            <span>Inbox</span>
+        </div>
+
+        <!-- Profile -->
+        <div class="nav-btn">
+            <svg class="icon icon-profile" viewBox="0 0 24 24">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Profile</span>
+        </div>
+        
+    </div>
+
+</body>
+</html>

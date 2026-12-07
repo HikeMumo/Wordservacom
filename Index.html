@@ -514,7 +514,7 @@ function filterFeed(){const active=document.querySelector('nav .nav-item.active'
  $('wi-request-permission').addEventListener('click',async()=>{if(!('Notification'in window)){toast('Browser notifications are unavailable.');return;}const p=await Notification.requestPermission();toast('Notification permission: '+p);});
  $('wi-save-settings').addEventListener('click',()=>{state.settings.push=$('wi-push').checked;persist();});
  // Inbox is opened only by the existing Inbox item; other navigation is untouched.
- const nav=document.querySelectorAll('.bottom-nav .nav-btn');if(nav[3])nav[3].addEventListener('click',openInbox);
+ const nav=document.querySelectorAll('.bottom-nav .nav-btn');if(nav[3]){nav[3].addEventListener('click',function(event){event.preventDefault();event.stopImmediatePropagation();openInbox();},true);nav[3].setAttribute('role','button');nav[3].setAttribute('tabindex','0');nav[3].setAttribute('aria-label','Open Inbox');nav[3].addEventListener('keydown',function(event){if(event.key==='Enter'||event.key===' '){event.preventDefault();openInbox();}});}
  window.addEventListener('storage',e=>{if(e.key===STORE){try{state=JSON.parse(e.newValue)||state;renderList();}catch(_){}}});
 })();
 </script>

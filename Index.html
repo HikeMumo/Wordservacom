@@ -220,10 +220,8 @@
    const sw0=image.naturalWidth,sh0=image.naturalHeight,stageW=cropStage.clientWidth,stageH=cropStage.clientHeight;
    const fit=Math.min(stageW/sw0,stageH/sh0),zoom=Number(cropZoom.value)/50,renderW=sw0*fit*zoom,renderH=sh0*fit*zoom;
    const left=(stageW-renderW)/2,top=(stageH-renderH)/2,fx=selection.x,fy=selection.y,fs=selection.size;
-   const sourceScale=1/(fit*zoom);let sx=(fx-left)*sourceScale,sy=(fy-top)*sourceScale,sw=fs*sourceScale,sh=fs*sourceScale;
-   if(sx<0){sw+=sx;sx=0;}if(sy<0){sh+=sy;sy=0;}sw=Math.min(sw,sw0-sx);sh=Math.min(sh,sh0-sy);
-   const side=Math.min(sw,sh);sx=Math.max(0,Math.min(sw0-side,sx));sy=Math.max(0,Math.min(sh0-side,sy));
-   const canvas=document.createElement("canvas");canvas.width=900;canvas.height=900;canvas.getContext("2d").drawImage(image,sx,sy,side,side,0,0,900,900);
+   const canvas=document.createElement("canvas");canvas.width=900;canvas.height=900;
+   const ctx=canvas.getContext("2d");ctx.scale(900/fs,900/fs);ctx.drawImage(image,left-fx,top-fy,renderW,renderH);
    const croppedUrl=canvas.toDataURL("image/jpeg",.92);if(cropSource&&cropSource.startsWith("blob:"))URL.revokeObjectURL(cropSource);cropAccepted=true;closeMediaCrop();applyFullPhoto(croppedUrl);
   };image.src=cropSource;
   }else{if(selectedVideoUrl)URL.revokeObjectURL(selectedVideoUrl);selectedVideoUrl=cropSource;const position="50% 50%",transform="scale("+Number(cropZoom.value)/50+")";const preview=document.getElementById("edit-video-player"),profileVideo=document.getElementById("profile-video");preview.src=selectedVideoUrl;preview.parentElement.classList.add("has-video");preview.style.objectPosition=position;preview.style.transform=transform;preview.play().catch(()=>{});profileVideo.src=selectedVideoUrl;profileVideo.style.objectPosition=position;profileVideo.style.transform=transform;profileVideo.style.display="block";profileVideo.play().catch(()=>{});document.getElementById("profile-video-empty").style.display="none";cropAccepted=true;closeMediaCrop();}

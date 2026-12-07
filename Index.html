@@ -191,6 +191,10 @@
 
 /* Site-wide typography: Times New Roman for every visible element */
 *,*::before,*::after{font-family:'Times New Roman',Times,serif!important}
+
+/* Hide scrollbar visuals while preserving scrolling */
+*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}
 </style>
 </head>
 <body>

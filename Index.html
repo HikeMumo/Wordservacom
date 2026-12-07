@@ -74,7 +74,7 @@
         body.profile-view .search-icon{display:none}
         body.profile-view header{z-index:20}
         .profile-menu{display:none;position:absolute;top:calc(100% - 4px);right:clamp(18px,5vw,76px);width:min(360px,calc(100vw - 36px));max-height:min(72vh,620px);overflow-y:auto;background:#fff;color:#111;padding:8px 0;z-index:30;box-shadow:0 8px 28px rgba(0,0,0,.14);border-radius:12px}
-        .profile-menu.open{display:block}
+        body.profile-view .profile-menu.open{display:block}
         .profile-menu-item{display:block;width:100%;padding:12px 18px;text-align:left;border:0;background:transparent;color:#111;font:inherit;cursor:pointer}
         .profile-menu-item:active{background:#f1f1f1}
         .profile-menu-title{display:block;font-size:14px;font-weight:700;line-height:1.4}
@@ -118,6 +118,7 @@
  const profileMenuButton=document.querySelector(".menu-dots");
  const profileMenu=document.getElementById("profile-menu");
  profileMenuButton.addEventListener("click",function(){
+   if(!body.classList.contains("profile-view"))return;
    const isOpen=profileMenu.classList.toggle("open");
    profileMenuButton.setAttribute("aria-expanded",isOpen?"true":"false");
  });

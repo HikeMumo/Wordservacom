@@ -72,6 +72,16 @@
         body.profile-view .menu-dots{order:3;flex-direction:row;gap:10px;padding:8px}
         body.profile-view .dot{width:9px;height:9px;background:#050505}
         body.profile-view .search-icon{display:none}
+        body.profile-view header{z-index:20}
+        .profile-menu{display:none;position:absolute;top:calc(100% - 4px);right:clamp(18px,5vw,76px);width:min(360px,calc(100vw - 36px));max-height:min(72vh,620px);overflow-y:auto;background:#fff;color:#111;padding:8px 0;z-index:30;box-shadow:0 8px 28px rgba(0,0,0,.14);border-radius:12px}
+        .profile-menu.open{display:block}
+        .profile-menu-item{display:block;width:100%;padding:12px 18px;text-align:left;border:0;background:transparent;color:#111;font:inherit;cursor:pointer}
+        .profile-menu-item:active{background:#f1f1f1}
+        .profile-menu-title{display:block;font-size:14px;font-weight:700;line-height:1.4}
+        .profile-menu-description{display:block;margin-top:3px;font-family:Arial,sans-serif;font-size:12px;line-height:1.4;color:#555}
+        .profile-menu-divider{height:1px;background:#e8e8e8;margin:5px 0}
+        body.profile-view .menu-dots{border:0;background:transparent}
+        body.profile-view .menu-dots:focus-visible,.profile-menu-item:focus-visible{outline:2px solid #111;outline-offset:3px}
         body.profile-view nav{display:none}
         body.profile-view main{top:0;justify-content:flex-start;align-items:stretch;background:#eee}
         body.profile-view .profile-page{display:flex}
@@ -95,7 +105,7 @@
 </style>
 </head>
 <body>
-<header><div class="menu-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="logo-area"><img class="globe-icon" src="/worldserva-logo.svg" alt="WORLDSERVA logo"><span class="logo-text">WORLDSERVA</span></div><svg class="search-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"></circle><line x1="21" y1="21" x2="15" y2="15"></line></svg></header>
+<header><button class="menu-dots" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-menu"><span class="dot"></span><span class="dot"></span><span class="dot"></span></button><div class="logo-area"><img class="globe-icon" src="/worldserva-logo.svg" alt="WORLDSERVA logo"><span class="logo-text">WORLDSERVA</span></div><div class="profile-menu" id="profile-menu" role="menu" aria-label="Profile options"><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Edit profile</span><span class="profile-menu-description">Change your name, bio, photo, or other details</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Account settings</span><span class="profile-menu-description">Access privacy, security, notifications, and language settings</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Privacy controls</span><span class="profile-menu-description">Make your account private/public, manage who can see your content</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Switch account</span><span class="profile-menu-description">Move between multiple logged-in accounts</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Share profile</span><span class="profile-menu-description">Copy a link or share your profile via other apps</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">QR code</span><span class="profile-menu-description">Generate a scannable code to share your profile</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Archive/Download data</span><span class="profile-menu-description">Save or export your account information</span></button><div class="profile-menu-divider" aria-hidden="true"></div><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Log out</span><span class="profile-menu-description">Sign out of the account</span></button></div><svg class="search-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"></circle><line x1="21" y1="21" x2="15" y2="15"></line></svg></header>
 <nav aria-label="Content filters"><div class="nav-item" role="button" tabindex="0" aria-selected="false">Classes</div><div class="nav-item active" role="button" tabindex="0" aria-selected="true">Spotlight</div><div class="nav-item" role="button" tabindex="0" aria-selected="false">Alliance</div><div class="nav-item" role="button" tabindex="0" aria-selected="false">Favourites</div></nav>
 <main><section class="profile-page" aria-label="Profile"><div class="profile-frame"><div class="profile-avatar"><svg viewBox="0 0 200 200" role="img" aria-label="Profile picture placeholder"><circle cx="100" cy="100" r="100" fill="#d2d2d2"/><path d="M44 184c7-35 27-51 56-51s49 16 56 51" fill="#f7f7f7"/><path d="M65 81c0-34 14-54 36-54 24 0 37 20 37 54v20c-4 27-20 42-37 42S68 128 65 101z" fill="#777"/><path d="M61 83c-2-41 17-62 42-62 30 0 44 23 40 63-9-8-14-20-17-31-15 13-38 18-65 18z" fill="#222"/></svg></div></div></section></main>
 <div class="bottom-nav"><div class="nav-btn"><svg class="icon icon-home" viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"></path></svg><span>Home</span></div><div class="nav-btn"><img class="ai-icon" src="/worldserva-ai-icon.svg" alt="WORLDSERVA AI"><span>AI</span></div><div class="nav-btn center-btn"><div class="add-btn-circle"><svg class="plus-icon" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg></div></div><div class="nav-btn"><svg class="icon icon-inbox" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1"></rect><polyline points="2 7 12 14 22 7"></polyline><line x1="2" y1="19" x2="9" y2="12"></line><line x1="22" y1="19" x2="15" y2="12"></line></svg><span>Inbox</span></div><div class="nav-btn"><svg class="icon icon-profile" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Profile</span></div></div>
@@ -105,6 +115,24 @@
  const filters=Array.from(document.querySelectorAll("nav .nav-item"));
  const body=document.body;
  const navButtons=Array.from(document.querySelectorAll(".bottom-nav .nav-btn"));
+ const profileMenuButton=document.querySelector(".menu-dots");
+ const profileMenu=document.getElementById("profile-menu");
+ profileMenuButton.addEventListener("click",function(){
+   const isOpen=profileMenu.classList.toggle("open");
+   profileMenuButton.setAttribute("aria-expanded",isOpen?"true":"false");
+ });
+ document.addEventListener("click",function(event){
+   if(!profileMenu.contains(event.target)&&!profileMenuButton.contains(event.target)){
+     profileMenu.classList.remove("open");
+     profileMenuButton.setAttribute("aria-expanded","false");
+   }
+ });
+ document.addEventListener("keydown",function(event){
+   if(event.key==="Escape"){
+     profileMenu.classList.remove("open");
+     profileMenuButton.setAttribute("aria-expanded","false");
+   }
+ });
  navButtons.forEach(function(btn,index){btn.addEventListener("click",function(){if(index===4){body.classList.add("profile-view");}else if(index===0){body.classList.remove("profile-view");}});});
  function activate(selected){filters.forEach(function(item){const active=item===selected;item.classList.toggle("active",active);item.setAttribute("aria-selected",active?"true":"false");});}
  filters.forEach(function(item){item.addEventListener("click",function(){activate(item);});item.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();activate(item);}});});

@@ -90,6 +90,35 @@
         body.profile-view .bottom-nav .nav-btn{color:#111}
         body.profile-view .add-btn-circle{background:#eee;border-color:#111}
         body.profile-view .plus-icon{stroke:#111}
+
+        .profile-frame{display:block;min-height:0;padding:clamp(16px,3vw,30px);background:#f4f4f4;box-shadow:none}
+        .profile-hero{height:clamp(190px,34vw,330px);min-height:190px;position:relative;border-radius:20px;background:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.82);overflow:visible;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+        .profile-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:20px;background:transparent}
+        .profile-video-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#777;font-family:Arial,sans-serif;pointer-events:none}
+        .profile-video-empty span{font-size:15px;font-weight:600}.profile-video-empty small{font-size:12px}
+        .profile-avatar{position:absolute;z-index:3;left:clamp(14px,3vw,30px);bottom:-clamp(42px,8vw,72px);width:clamp(100px,19vw,170px);height:clamp(100px,19vw,170px);border:5px solid rgba(255,255,255,.96);box-shadow:0 3px 14px rgba(0,0,0,.16);background:#d2d2d2}
+        .profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}.profile-avatar img[hidden]{display:none}
+        .profile-details{padding:clamp(58px,10vw,86px) 12px 12px;color:#111}.profile-details h2{font-size:clamp(18px,3vw,26px);margin-bottom:7px}.profile-details p{font-size:13px;line-height:1.55;margin-bottom:5px}.profile-details a{color:#176b42;font-size:13px;overflow-wrap:anywhere}
+        .edit-profile-overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.48);padding:16px;overflow-y:auto;align-items:center;justify-content:center}
+        .edit-profile-overlay.open{display:flex}
+        .edit-profile-panel{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:#f7f7f7;color:#111;border-radius:18px;padding:20px;font-family:'Libre Baskerville',serif}
+        .edit-profile-heading-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.edit-profile-heading-row h2{font-size:20px}
+        .edit-profile-close{border:0;background:transparent;color:#111;font-size:30px;line-height:1;cursor:pointer}
+        .edit-profile-media-preview{height:160px;position:relative;margin:4px 0 14px}
+        .edit-video-preview{position:absolute;inset:0;border-radius:14px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#777;font:13px Arial,sans-serif;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+        .edit-video-preview video{width:100%;height:100%;object-fit:cover;display:none}.edit-video-preview.has-video video{display:block}.edit-video-preview.has-video span{display:none}
+        .edit-photo-preview{position:absolute;z-index:2;left:16px;bottom:-24px;width:88px;height:88px;border-radius:50%;border:4px solid #fff;background:#d2d2d2;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#555;font:12px Arial,sans-serif;box-shadow:0 2px 9px rgba(0,0,0,.15)}
+        .edit-photo-preview img{width:100%;height:100%;object-fit:cover}.edit-photo-preview img[hidden]{display:none}
+        .edit-profile-media-actions{display:flex;gap:9px;flex-wrap:wrap;padding:34px 0 18px}
+        .edit-media-button,.edit-media-remove{font:12px Arial,sans-serif;padding:10px 12px;border:1px solid #ccc;border-radius:20px;background:#fff;color:#111;cursor:pointer}
+        #edit-profile-form{display:grid;gap:13px}#edit-profile-form label{display:grid;gap:7px;font-size:12px;font-weight:700}
+        #edit-profile-form input,#edit-profile-form textarea{width:100%;border:1px solid #ccc;border-radius:9px;background:#fff;color:#111;padding:11px;font:14px Arial,sans-serif;outline-offset:2px}
+        #edit-profile-form textarea{resize:vertical;min-height:76px}
+        .edit-profile-actions{display:flex;justify-content:flex-end;gap:10px;padding-top:8px}
+        .edit-profile-actions button{border:0;border-radius:20px;padding:11px 17px;font:13px Arial,sans-serif;cursor:pointer}
+        #cancel-edit-profile{background:#e7e7e7;color:#111}#save-edit-profile{background:#111;color:#fff}
+        @media(max-width:600px){.profile-frame{padding:14px}.profile-hero{height:190px}.profile-avatar{width:112px;height:112px;bottom:-48px;left:14px}.profile-details{padding-top:62px}.edit-profile-panel{padding:16px}.edit-profile-media-preview{height:140px}}
+
         @media(max-width:600px){
           body.profile-view header{height:100px;padding:14px 18px}
           body.profile-view .logo-area{gap:8px}
@@ -105,9 +134,10 @@
 </style>
 </head>
 <body>
-<header><button class="menu-dots" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-menu"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></button><div class="logo-area"><img class="globe-icon" src="/worldserva-logo.svg" alt="WORLDSERVA logo"><span class="logo-text">WORLDSERVA</span></div><div class="profile-menu" id="profile-menu" role="menu" aria-label="Profile options"><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Edit profile</span><span class="profile-menu-description">Change your name, bio, photo, or other details</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Account settings</span><span class="profile-menu-description">Access privacy, security, notifications, and language settings</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Privacy controls</span><span class="profile-menu-description">Make your account private/public, manage who can see your content</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Switch account</span><span class="profile-menu-description">Move between multiple logged-in accounts</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Share profile</span><span class="profile-menu-description">Copy a link or share your profile via other apps</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">QR code</span><span class="profile-menu-description">Generate a scannable code to share your profile</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Archive/Download data</span><span class="profile-menu-description">Save or export your account information</span></button><div class="profile-menu-divider" aria-hidden="true"></div><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Log out</span><span class="profile-menu-description">Sign out of the account</span></button></div><svg class="search-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"></circle><line x1="21" y1="21" x2="15" y2="15"></line></svg></header>
+<header><button class="menu-dots" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-menu"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></button><div class="logo-area"><img class="globe-icon" src="/worldserva-logo.svg" alt="WORLDSERVA logo"><span class="logo-text">WORLDSERVA</span></div><div class="profile-menu" id="profile-menu" role="menu" aria-label="Profile options"><button class="profile-menu-item" id="open-edit-profile" type="button" role="menuitem"><span class="profile-menu-title">Edit profile</span><span class="profile-menu-description">Change your name, bio, photo, or other details</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Account settings</span><span class="profile-menu-description">Access privacy, security, notifications, and language settings</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Privacy controls</span><span class="profile-menu-description">Make your account private/public, manage who can see your content</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Switch account</span><span class="profile-menu-description">Move between multiple logged-in accounts</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Share profile</span><span class="profile-menu-description">Copy a link or share your profile via other apps</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">QR code</span><span class="profile-menu-description">Generate a scannable code to share your profile</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Archive/Download data</span><span class="profile-menu-description">Save or export your account information</span></button><div class="profile-menu-divider" aria-hidden="true"></div><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Log out</span><span class="profile-menu-description">Sign out of the account</span></button></div><svg class="search-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"></circle><line x1="21" y1="21" x2="15" y2="15"></line></svg></header>
 <nav aria-label="Content filters"><div class="nav-item" role="button" tabindex="0" aria-selected="false">Classes</div><div class="nav-item active" role="button" tabindex="0" aria-selected="true">Spotlight</div><div class="nav-item" role="button" tabindex="0" aria-selected="false">Alliance</div><div class="nav-item" role="button" tabindex="0" aria-selected="false">Favourites</div></nav>
-<main><section class="profile-page" aria-label="Profile"><div class="profile-frame"><div class="profile-avatar"><svg viewBox="0 0 200 200" role="img" aria-label="Profile picture placeholder"><circle cx="100" cy="100" r="100" fill="#d2d2d2"/><path d="M44 184c7-35 27-51 56-51s49 16 56 51" fill="#f7f7f7"/><path d="M65 81c0-34 14-54 36-54 24 0 37 20 37 54v20c-4 27-20 42-37 42S68 128 65 101z" fill="#777"/><path d="M61 83c-2-41 17-62 42-62 30 0 44 23 40 63-9-8-14-20-17-31-15 13-38 18-65 18z" fill="#222"/></svg></div></div></section></main>
+<main><section class="profile-page" aria-label="Profile"><div class="profile-frame"><div class="profile-hero" id="profile-hero"><video class="profile-video" id="profile-video" playsinline muted loop></video><div class="profile-video-empty" id="profile-video-empty"><span>Profile video</span><small>Add a video to introduce yourself</small></div><div class="profile-avatar" id="profile-avatar"><img id="profile-photo-preview" alt="Profile photo" hidden><svg id="profile-avatar-placeholder" viewBox="0 0 200 200" role="img" aria-label="Profile picture placeholder"><circle cx="100" cy="100" r="100" fill="#d2d2d2"/><path d="M44 184c7-35 27-51 56-51s49 16 56 51" fill="#f7f7f7"/><path d="M65 81c0-34 14-54 36-54 24 0 37 20 37 54v20c-4 27-20 42-37 42S68 128 65 101z" fill="#777"/><path d="M61 83c-2-41 17-62 42-62 30 0 44 23 40 63-9-8-14-20-17-31-15 13-38 18-65 18z" fill="#222"/></svg></div></div><div class="profile-details"><h2 id="profile-display-name">Your name</h2><p id="profile-display-username">@username</p><p id="profile-display-bio"></p><a id="profile-display-website" target="_blank" rel="noopener" hidden></a></div></div></section>
+<div class="edit-profile-overlay" id="edit-profile-overlay" aria-hidden="true"><section class="edit-profile-panel" role="dialog" aria-modal="true" aria-labelledby="edit-profile-heading"><div class="edit-profile-heading-row"><h2 id="edit-profile-heading">Edit profile</h2><button type="button" class="edit-profile-close" id="edit-profile-close" aria-label="Close edit profile">×</button></div><div class="edit-profile-media-preview"><div class="edit-video-preview" id="edit-video-preview"><video id="edit-video-player" muted playsinline loop></video><span id="edit-video-placeholder">Profile video preview</span></div><div class="edit-photo-preview" id="edit-photo-preview"><img id="edit-photo-thumb" alt="Selected profile photo" hidden><span id="edit-photo-placeholder">Photo</span></div></div><div class="edit-profile-media-actions"><label class="edit-media-button">Change photo<input id="profile-photo-input" type="file" accept="image/*" hidden></label><label class="edit-media-button">Add/change video<input id="profile-video-input" type="file" accept="video/*" hidden></label><button type="button" class="edit-media-remove" id="remove-profile-media">Remove media</button></div><form id="edit-profile-form"><label>Full name<input id="edit-full-name" name="fullName" type="text" maxlength="60" placeholder="Your name"></label><label>Username<input id="edit-username" name="username" type="text" maxlength="30" placeholder="username"></label><label>Bio<textarea id="edit-bio" name="bio" rows="3" maxlength="160" placeholder="Write something about yourself"></textarea></label><label>Website<input id="edit-website" name="website" type="url" placeholder="https://example.com"></label><div class="edit-profile-actions"><button type="button" id="cancel-edit-profile">Cancel</button><button type="submit" id="save-edit-profile">Save changes</button></div></form></section></div></main>
 <div class="bottom-nav"><div class="nav-btn"><svg class="icon icon-home" viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"></path></svg><span>Home</span></div><div class="nav-btn"><img class="ai-icon" src="/worldserva-ai-icon.svg" alt="WORLDSERVA AI"><span>AI</span></div><div class="nav-btn center-btn"><div class="add-btn-circle"><svg class="plus-icon" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg></div></div><div class="nav-btn"><svg class="icon icon-inbox" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1"></rect><polyline points="2 7 12 14 22 7"></polyline><line x1="2" y1="19" x2="9" y2="12"></line><line x1="22" y1="19" x2="15" y2="12"></line></svg><span>Inbox</span></div><div class="nav-btn"><svg class="icon icon-profile" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Profile</span></div></div>
 
 <script>
@@ -117,6 +147,68 @@
  const navButtons=Array.from(document.querySelectorAll(".bottom-nav .nav-btn"));
  const profileMenuButton=document.querySelector(".menu-dots");
  const profileMenu=document.getElementById("profile-menu");
+ const editOverlay=document.getElementById("edit-profile-overlay");
+ const editForm=document.getElementById("edit-profile-form");
+ const photoInput=document.getElementById("profile-photo-input");
+ const videoInput=document.getElementById("profile-video-input");
+ let selectedPhotoUrl="",selectedVideoUrl="";
+ let profileData={fullName:"",username:"",bio:"",website:""};
+ try{profileData=Object.assign(profileData,JSON.parse(localStorage.getItem("worldserva-profile")||"{}"));}catch(e){}
+ function openEditor(){
+   document.getElementById("edit-full-name").value=profileData.fullName||"";
+   document.getElementById("edit-username").value=profileData.username||"";
+   document.getElementById("edit-bio").value=profileData.bio||"";
+   document.getElementById("edit-website").value=profileData.website||"";
+   editOverlay.classList.add("open");editOverlay.setAttribute("aria-hidden","false");
+   profileMenu.classList.remove("open");profileMenuButton.setAttribute("aria-expanded","false");
+ }
+ function closeEditor(){editOverlay.classList.remove("open");editOverlay.setAttribute("aria-hidden","true");}
+ document.getElementById("open-edit-profile").addEventListener("click",openEditor);
+ document.getElementById("edit-profile-close").addEventListener("click",closeEditor);
+ document.getElementById("cancel-edit-profile").addEventListener("click",closeEditor);
+ editOverlay.addEventListener("click",function(e){if(e.target===editOverlay)closeEditor();});
+ photoInput.addEventListener("change",function(){
+   const file=this.files&&this.files[0];if(!file)return;
+   if(selectedPhotoUrl)URL.revokeObjectURL(selectedPhotoUrl);
+   selectedPhotoUrl=URL.createObjectURL(file);
+   const thumb=document.getElementById("edit-photo-thumb"),profilePhoto=document.getElementById("profile-photo-preview");
+   thumb.src=selectedPhotoUrl;thumb.hidden=false;document.getElementById("edit-photo-placeholder").hidden=true;
+   profilePhoto.src=selectedPhotoUrl;profilePhoto.hidden=false;document.getElementById("profile-avatar-placeholder").hidden=true;
+ });
+ videoInput.addEventListener("change",function(){
+   const file=this.files&&this.files[0];if(!file)return;
+   if(selectedVideoUrl)URL.revokeObjectURL(selectedVideoUrl);
+   selectedVideoUrl=URL.createObjectURL(file);
+   const preview=document.getElementById("edit-video-player"),profileVideo=document.getElementById("profile-video");
+   preview.src=selectedVideoUrl;preview.parentElement.classList.add("has-video");preview.play().catch(()=>{});
+   profileVideo.src=selectedVideoUrl;profileVideo.style.display="block";profileVideo.play().catch(()=>{});
+   document.getElementById("profile-video-empty").style.display="none";
+ });
+ document.getElementById("remove-profile-media").addEventListener("click",function(){
+   if(selectedPhotoUrl){URL.revokeObjectURL(selectedPhotoUrl);selectedPhotoUrl="";}
+   if(selectedVideoUrl){URL.revokeObjectURL(selectedVideoUrl);selectedVideoUrl="";}
+   photoInput.value="";videoInput.value="";
+   document.getElementById("edit-photo-thumb").removeAttribute("src");document.getElementById("edit-photo-thumb").hidden=true;document.getElementById("edit-photo-placeholder").hidden=false;
+   document.getElementById("profile-photo-preview").removeAttribute("src");document.getElementById("profile-photo-preview").hidden=true;document.getElementById("profile-avatar-placeholder").hidden=false;
+   document.getElementById("edit-video-player").pause();document.getElementById("edit-video-player").removeAttribute("src");document.getElementById("edit-video-preview").classList.remove("has-video");
+   document.getElementById("profile-video").pause();document.getElementById("profile-video").removeAttribute("src");document.getElementById("profile-video").style.display="none";document.getElementById("profile-video-empty").style.display="flex";
+ });
+ editForm.addEventListener("submit",function(e){
+   e.preventDefault();
+   profileData={fullName:document.getElementById("edit-full-name").value.trim(),username:document.getElementById("edit-username").value.trim().replace(/^@/,""),bio:document.getElementById("edit-bio").value.trim(),website:document.getElementById("edit-website").value.trim()};
+   try{localStorage.setItem("worldserva-profile",JSON.stringify(profileData));}catch(err){}
+   document.getElementById("profile-display-name").textContent=profileData.fullName||"Your name";
+   document.getElementById("profile-display-username").textContent=profileData.username?"@"+profileData.username:"@username";
+   document.getElementById("profile-display-bio").textContent=profileData.bio;
+   const website=document.getElementById("profile-display-website");
+   if(profileData.website){website.href=profileData.website;website.textContent=profileData.website;website.hidden=false;}else{website.hidden=true;website.removeAttribute("href");}
+   closeEditor();
+ });
+ document.getElementById("profile-display-name").textContent=profileData.fullName||"Your name";
+ document.getElementById("profile-display-username").textContent=profileData.username?"@"+profileData.username:"@username";
+ document.getElementById("profile-display-bio").textContent=profileData.bio||"";
+ if(profileData.website){const website=document.getElementById("profile-display-website");website.href=profileData.website;website.textContent=profileData.website;website.hidden=false;}
+
  profileMenuButton.addEventListener("click",function(){
    if(!body.classList.contains("profile-view"))return;
    const isOpen=profileMenu.classList.toggle("open");

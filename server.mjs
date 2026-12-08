@@ -111,14 +111,27 @@ async function readJson(req) {
   }
   return raw ? JSON.parse(raw) : {};
 }
-function saveSession(res, session) {
-  const value = seal({ access_token: session.access_token, refresh_token: session.refresh_token });
+function saveSession(res, session, existingSid) {
+  const sid = existingSid || crypto.randomBytes(32).toString('base64url');
+  const value = seal({ sid, access_token: session.access_token, refresh_token: session.refresh_token });
   res.setHeader('Set-Cookie', cookieHeader(value));
+  return sid;
+}
+async function sessionRpc(action, sid) {
+  const timestamp = Math.floor(Date.now() / 1000);
+  const payload = action + '\\n' + sid + '\\n' + timestamp;
+  const signature = crypto.createHmac('sha256', RATE_LIMIT_SECRET).update(payload).digest('hex');
+  const endpoint = action === 'revoke' ? '/rest/v1/rpc/worldserva_session_revoke' : '/rest/v1/rpc/worldserva_session_check';
+  try {
+    const result = await supa(endpoint, 'POST', { p_sid: sid, p_timestamp: timestamp, p_signature: signature });
+    return result.ok && result.data === true;
+  } catch { return false; }
 }
 async function getUser(req, res) {
   const value = parseCookies(req.headers.cookie || '')[COOKIE];
   const session = value && unseal(value);
-  if (!session || !session.access_token || !session.refresh_token) return null;
+  if (!session || !session.sid || !session.access_token || !session.refresh_token) { res.setHeader('Set-Cookie', clearCookie()); return null; }
+  if (!(await sessionRpc('check', session.sid))) { res.setHeader('Set-Cookie', clearCookie()); return null; }
   let result = await supa('/auth/v1/user', 'GET', undefined, session.access_token);
   if (result.ok && result.data && result.data.id && result.data.email_confirmed_at) return result.data;
   if (result.ok && result.data && result.data.id && !result.data.email_confirmed_at) { res.setHeader('Set-Cookie', clearCookie()); return null; }
@@ -127,7 +140,7 @@ async function getUser(req, res) {
     res.setHeader('Set-Cookie', clearCookie());
     return null;
   }
-  saveSession(res, refreshed.data);
+  saveSession(res, refreshed.data, session.sid);
   result = await supa('/auth/v1/user', 'GET', undefined, refreshed.data.access_token);
   if (result.ok && result.data && result.data.id && result.data.email_confirmed_at) return result.data;
   res.setHeader('Set-Cookie', clearCookie());
@@ -280,10 +293,17 @@ async function handle(req, res) {
     if (route === '/api/logout') {
       const value = parseCookies(req.headers.cookie || '')[COOKIE];
       const session = value && unseal(value);
+      if (session?.sid) {
+        const locallyRevoked = await sessionRpc('revoke', session.sid);
+        if (!locallyRevoked) {
+          res.setHeader('Set-Cookie', clearCookie());
+          return send(res, 503, { error: 'Your browser session was cleared, but server-side revocation could not be confirmed. Please retry logout.' });
+        }
+      }
       if (session?.access_token) {
-        const revoked = await supa('/auth/v1/logout?scope=global', 'POST', {}, session.access_token).catch(() => ({ ok: false }));
+        const revoked = await supa('/auth/v1/logout?scope=local', 'POST', {}, session.access_token).catch(() => ({ ok: false }));
         res.setHeader('Set-Cookie', clearCookie());
-        if (!revoked.ok) return send(res, 502, { error: 'Your browser session was cleared, but server-side session revocation could not be confirmed. Please sign in again and retry logout.' });
+        if (!revoked.ok) return send(res, 502, { error: 'This device is signed out of WORLDSERVA, but the identity provider could not confirm token revocation.' });
       } else {
         res.setHeader('Set-Cookie', clearCookie());
       }

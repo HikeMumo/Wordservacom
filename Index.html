@@ -286,17 +286,19 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,*::-webkit-scrollbar
 </style>
 
 <style id="worldserva-inbox-bottom-nav-visible">
-/* Keep the site's bottom navigation visible while Inbox is open. */
-#world-inbox.open{bottom:78px!important;}
-body:has(#world-inbox.open)>.bottom-nav,
-body:has(#world-inbox.open) .bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:501!important;display:flex!important;height:78px!important;box-sizing:border-box!important;padding:8px 12px max(8px,env(safe-area-inset-bottom))!important;background:#000!important;visibility:visible!important;opacity:1!important;}
-body:has(#world-inbox.open) .bottom-nav .nav-btn{display:flex!important;visibility:visible!important;opacity:1!important;color:#fff!important;}
+/* Bottom navigation is a separate fixed sibling, not part of the Inbox surface. */
+#world-inbox.open{inset:0!important;bottom:0!important;}
+body:has(#world-inbox.open) .bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:1001!important;display:flex!important;height:78px!important;box-sizing:border-box!important;padding:8px 12px max(8px,env(safe-area-inset-bottom))!important;background:#000!important;visibility:visible!important;opacity:1!important;}
+body:has(#world-inbox.open) .bottom-nav .nav-btn{display:flex!important;visibility:visible!important;opacity:1!important;color:#fff!important;pointer-events:auto!important;}
 body:has(#world-inbox.open) .bottom-nav .nav-btn .icon{stroke:#fff!important;}
 body:has(#world-inbox.open) .bottom-nav .ai-icon{filter:none!important;}
 body:has(#world-inbox.open) .bottom-nav .add-btn-circle{background:#000!important;border-color:#fff!important;}
 body:has(#world-inbox.open) .bottom-nav .plus-icon{stroke:#fff!important;}
-@media(max-width:380px){#world-inbox.open{bottom:78px!important;}body:has(#world-inbox.open) .bottom-nav{height:78px!important;padding-left:6px!important;padding-right:6px!important;}}
+@media(max-width:380px){body:has(#world-inbox.open) .bottom-nav{height:78px!important;padding-left:6px!important;padding-right:6px!important;}}
 </style>
+<script id="worldserva-inbox-independent-nav">
+(function(){const inbox=document.getElementById('world-inbox'),bar=document.querySelector('.bottom-nav');if(!inbox||!bar)return;bar.addEventListener('click',function(e){const item=e.target.closest('.nav-btn');if(!item)return;const index=Array.from(bar.querySelectorAll('.nav-btn')).indexOf(item);if(index===3){inbox.classList.add('open');inbox.setAttribute('aria-hidden','false');document.body.classList.remove('profile-view');return;}if(inbox.classList.contains('open')){inbox.classList.remove('open');inbox.setAttribute('aria-hidden','true');if(index===4)document.body.classList.add('profile-view');else if(index===0)document.body.classList.remove('profile-view');}},true);})();
+</script>
 
 </head>
 <body>

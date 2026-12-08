@@ -119,7 +119,7 @@ function saveSession(res, session, existingSid) {
 }
 async function sessionRpc(action, sid) {
   const timestamp = Math.floor(Date.now() / 1000);
-  const payload = action + '\\n' + sid + '\\n' + timestamp;
+  const payload = action + '\n' + sid + '\n' + timestamp;
   const signature = crypto.createHmac('sha256', RATE_LIMIT_SECRET).update(payload).digest('hex');
   const endpoint = action === 'revoke' ? '/rest/v1/rpc/worldserva_session_revoke' : '/rest/v1/rpc/worldserva_session_check';
   try {

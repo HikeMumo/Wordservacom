@@ -234,6 +234,16 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,*::-webkit-scrollbar
 #world-post-editor #world-video-start::-moz-range-thumb,
 #world-post-editor #world-video-end::-moz-range-thumb{background:#fff!important;border:1px solid #fff!important}
 
+
+/* Full-screen editor spacing and vertical scrolling when the controls exceed the viewport. */
+#world-post-editor{overflow-y:auto!important;overflow-x:hidden!important;align-items:flex-start!important}
+#world-post-editor .world-editor-panel{height:auto!important;min-height:100dvh!important;flex:0 0 100%!important;gap:16px!important;padding:18px 16px calc(22px + env(safe-area-inset-bottom))!important;overflow:visible!important}
+#world-post-editor .world-editor-head{margin-bottom:2px!important}
+#world-post-editor .world-editor-stage{flex:0 0 auto!important;min-height:180px!important;max-height:42dvh!important;margin-bottom:2px!important}
+#world-post-editor .world-editor-tools{gap:14px!important;margin:2px 0!important}
+#world-post-editor .world-editor-tools label{gap:8px!important;margin-bottom:2px!important}
+#world-post-editor .world-editor-tools textarea{min-height:78px!important;padding:11px!important}
+#world-post-editor .world-editor-actions{gap:12px!important;padding-top:4px!important;margin-top:2px!important}
 </style>
 </head>
 <body>

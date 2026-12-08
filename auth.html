@@ -32,7 +32,20 @@ $('loginTab').addEventListener('click',()=>setMode('login'));$('signupTab').addE
 document.querySelectorAll('.toggle').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.target);el.type=el.type==='password'?'text':'password';b.textContent=el.type==='password'?'Show':'Hide'}));
 async function post(path,data){const r=await fetch(path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({error:'Unexpected server response.'}));if(!r.ok)throw new Error(j.error||'Request failed.');return j}
 const params=new URLSearchParams(location.search);const tokenHash=params.get('token_hash');const verifyType=params.get('type');
-if(location.pathname==='/auth/confirm'&&tokenHash){$('heading').textContent='Confirming your email';$('subheading').textContent='Please wait while we verify your address.';$('authForm').classList.add('hidden');$('tabs').classList.add('hidden');post('/api/verify-email',{token_hash:tokenHash,type:verifyType||'signup'}).then(()=>{location.replace('/')}).catch(e=>setMessage(e.message))}
+if(location.pathname==='/auth/confirm'&&(tokenHash||location.hash)){
+  $('heading').textContent='Confirming your email';$('subheading').textContent='Please wait while we verify your address.';$('authForm').classList.add('hidden');$('tabs').classList.add('hidden');
+  if(tokenHash){
+    post('/api/verify-email',{token_hash:tokenHash,type:verifyType||'signup'}).then(()=>{location.replace('/')}).catch(e=>setMessage(e.message));
+  }else{
+    const fragment=new URLSearchParams(location.hash.slice(1));
+    const accessToken=fragment.get('access_token');const refreshToken=fragment.get('refresh_token');
+    const authError=fragment.get('error_description')||fragment.get('error');
+    history.replaceState(null,'',location.pathname+location.search);
+    if(authError){setMessage('Email confirmation failed. Request a new confirmation email.');}
+    else if(accessToken&&refreshToken){post('/api/establish-session',{access_token:accessToken,refresh_token:refreshToken}).then(()=>{location.replace('/')}).catch(e=>setMessage(e.message));}
+    else{setMessage('The confirmation link is incomplete or expired. Request a new confirmation email.');}
+  }
+}
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();$('submit').disabled=true;setMessage(mode==='login'?'Signing in…':'Creating your account…');try{const data={email:$('email').value.trim(),password:$('password').value};if(mode==='signup')data.name=$('name').value.trim();const result=await post(mode==='login'?'/api/login':'/api/signup',data);if(result.authenticated){location.replace('/');return}setMessage(result.message||'Check your email to continue.');if(result.confirmationRequired){$('authForm').classList.add('hidden');$('loginTab').classList.add('hidden');$('signupTab').classList.add('hidden');$('confirmation').textContent='A confirmation link has been sent if the email service is configured. Open that link on this device to activate your account.';$('confirmation').classList.remove('hidden')}}catch(err){setMessage(err.message)}finally{$('submit').disabled=false}});
 fetch('/api/session',{credentials:'same-origin'}).then(r=>r.json()).then(s=>{if(s.authenticated)location.replace('/')}).catch(()=>{});
 })();

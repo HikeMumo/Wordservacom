@@ -8,7 +8,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 10000);
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || '';
-const PUBLIC_APP_URL = (process.env.PUBLIC_APP_URL || 'https://worldserva-secure.onrender.com').replace(/\\/+$/, '');
+const PUBLIC_APP_URL = (process.env.PUBLIC_APP_URL || 'https://worldserva-secure.onrender.com').replace(/\/+$/, '');
 try { const appUrl = new URL(PUBLIC_APP_URL); if (appUrl.protocol !== 'https:' || appUrl.pathname !== '/' || appUrl.search || appUrl.hash) throw new Error(); } catch { throw new Error('PUBLIC_APP_URL must be a valid HTTPS origin.'); }
 const SESSION_SECRET = process.env.SESSION_SECRET || '';
 const RATE_LIMIT_SECRET = process.env.RATE_LIMIT_SECRET || '';
@@ -136,7 +136,7 @@ async function getUser(req, res) {
 function authPage(res) {
   try {
     const nonce = crypto.randomBytes(18).toString('base64');
-    const html = fs.readFileSync(path.join(ROOT, 'auth.html'), 'utf8').replace(/<script\\b/gi, '<script nonce="' + nonce + '"');
+    const html = fs.readFileSync(path.join(ROOT, 'auth.html'), 'utf8').replace(/<script\b/gi, '<script nonce="' + nonce + '"');
     send(res, 200, html, { 'Content-Security-Policy': "default-src 'self'; object-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'nonce-" + nonce + "'; connect-src 'self'; font-src 'self' data:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests" });
   } catch { send(res, 500, '<!doctype html><title>WORLDSERVA</title><p>Authentication page unavailable.</p>'); }
 }
@@ -320,7 +320,7 @@ async function handle(req, res) {
     let csp = null;
     if (type.startsWith('text/html')) {
       const nonce = crypto.randomBytes(18).toString('base64');
-      body = Buffer.from(body.toString('utf8').replace(/<script\\b/gi, '<script nonce="' + nonce + '"'));
+      body = Buffer.from(body.toString('utf8').replace(/<script\b/gi, '<script nonce="' + nonce + '"'));
       csp = "default-src 'self' https: data: blob:; object-src 'none'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'nonce-" + nonce + "'; connect-src 'self' https: wss:; font-src 'self' data: https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests";
     }
     res.writeHead(200, {

@@ -165,15 +165,31 @@ async function handle(req, res) {
         saveSession(res, result.data);
         return send(res, 200, { ok: true, authenticated: true, message: 'Account created.' });
       }
-      return send(res, 200, { ok: true, confirmationRequired: true, message: 'Check your email and confirm your address before signing in.' });
+      return send(res, 200, { ok: true, confirmationRequired: true, message: 'Enter the verification code sent to your email address.' });
     }
     if (route === '/api/login') {
       if (!email || !password) return send(res, 400, { error: 'Enter your email and password.' });
       const result = await supa('/auth/v1/token?grant_type=password', 'POST', { email, password });
       if (!result.ok || !result.data.access_token) return send(res, 401, { error: 'Sign-in failed. Check your email and password.' });
-      if (!result.data.user?.email_confirmed_at) return send(res, 403, { error: 'Confirm your email address before signing in. Check your inbox for the confirmation link.' });
+      if (!result.data.user?.email_confirmed_at) return send(res, 403, { error: 'Confirm your email address before signing in. Enter the code sent to your inbox.' });
       saveSession(res, result.data);
       return send(res, 200, { ok: true, message: 'Signed in.' });
+    }
+    if (route === '/api/resend-otp') {
+      if (!email) return send(res, 400, { error: 'Enter your email address first.' });
+      const result = await supa('/auth/v1/resend', 'POST', { type: 'signup', email });
+      if (!result.ok) return send(res, result.status === 429 ? 429 : 400, { error: result.data.msg || result.data.message || 'Could not send a new code. Wait before trying again.' });
+      return send(res, 200, { ok: true, message: 'A new verification code has been sent.' });
+    }
+    if (route === '/api/verify-otp') {
+      const token = String(input.token || '').replace(/\\s/g, '');
+      if (!email || !/^\\d{6,8}$/.test(token)) return send(res, 400, { error: 'Enter the verification code from your email.' });
+      const result = await supa('/auth/v1/verify', 'POST', { email, token, type: 'signup' });
+      if (!result.ok || !result.data.access_token || !result.data.refresh_token) return send(res, 400, { error: result.data.msg || result.data.message || 'That code is invalid or expired. Request a new code.' });
+      const verified = await supa('/auth/v1/user', 'GET', undefined, result.data.access_token);
+      if (!verified.ok || !verified.data.id || !verified.data.email_confirmed_at) return send(res, 403, { error: 'Email verification could not be confirmed. Request a new code.' });
+      saveSession(res, result.data);
+      return send(res, 200, { ok: true, authenticated: true, message: 'Email verified.' });
     }
     if (route === '/api/verify-email') {
       const tokenHash = String(input.token_hash || '');

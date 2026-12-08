@@ -8,6 +8,8 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 10000);
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || '';
+const PUBLIC_APP_URL = (process.env.PUBLIC_APP_URL || 'https://worldserva-secure.onrender.com').replace(/\\/+$/, '');
+try { const appUrl = new URL(PUBLIC_APP_URL); if (appUrl.protocol !== 'https:' || appUrl.pathname !== '/' || appUrl.search || appUrl.hash) throw new Error(); } catch { throw new Error('PUBLIC_APP_URL must be a valid HTTPS origin.'); }
 const SESSION_SECRET = process.env.SESSION_SECRET || '';
 const RATE_LIMIT_SECRET = process.env.RATE_LIMIT_SECRET || '';
 if (!/^[a-f0-9]{64}$/i.test(SESSION_SECRET)) throw new Error('SESSION_SECRET must be 32 random bytes encoded as 64 hexadecimal characters.');
@@ -56,7 +58,7 @@ function send(res, status, data, headers = {}) {
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
     'Cross-Origin-Resource-Policy': 'same-origin',
-    'Content-Security-Policy': "default-src 'self'; object-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self' data:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests",
+    'Content-Security-Policy': "default-src 'self'; object-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self' data:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests",
     ...headers
   });
   res.end(body);
@@ -68,7 +70,7 @@ async function supa(endpoint, method = 'GET', body, accessToken) {
     method,
     headers: {
       apikey: SUPABASE_KEY,
-      Authorization: 'Bearer ' + (accessToken || SUPABASE_KEY),
+      ...(accessToken ? { Authorization: 'Bearer ' + accessToken } : {}),
       'Content-Type': 'application/json'
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) })
@@ -99,9 +101,7 @@ async function rateLimit(req, key, max = 8, windowMs = 10 * 60 * 1000) {
 function sameOrigin(req) {
   const origin = req.headers.origin;
   if (!origin) return false;
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  const proto = (req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
-  try { const u = new URL(origin); return u.host === host && u.protocol === proto + ':'; } catch { return false; }
+  try { return new URL(origin).origin === PUBLIC_APP_URL; } catch { return false; }
 }
 async function readJson(req) {
   let raw = '';
@@ -134,13 +134,14 @@ async function getUser(req, res) {
   return null;
 }
 function authPage(res) {
-  try { send(res, 200, fs.readFileSync(path.join(ROOT, 'auth.html'), 'utf8')); }
-  catch { send(res, 500, '<!doctype html><title>WORLDSERVA</title><p>Authentication page unavailable.</p>'); }
+  try {
+    const nonce = crypto.randomBytes(18).toString('base64');
+    const html = fs.readFileSync(path.join(ROOT, 'auth.html'), 'utf8').replace(/<script\\b/gi, '<script nonce="' + nonce + '"');
+    send(res, 200, html, { 'Content-Security-Policy': "default-src 'self'; object-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'nonce-" + nonce + "'; connect-src 'self'; font-src 'self' data:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests" });
+  } catch { send(res, 500, '<!doctype html><title>WORLDSERVA</title><p>Authentication page unavailable.</p>'); }
 }
 function baseUrl(req) {
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  const proto = (req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
-  return proto + '://' + host;
+  return PUBLIC_APP_URL;
 }
 function publicInfoPage(route) {
   const pages = {
@@ -314,8 +315,14 @@ async function handle(req, res) {
   if (!allowed.has(file)) return send(res, 404, '<!doctype html><title>Not found</title>');
   const full = path.join(ROOT, file);
   try {
-    const body = fs.readFileSync(full);
+    let body = fs.readFileSync(full);
     const type = file.endsWith('.svg') ? 'image/svg+xml' : 'text/html; charset=utf-8';
+    let csp = null;
+    if (type.startsWith('text/html')) {
+      const nonce = crypto.randomBytes(18).toString('base64');
+      body = Buffer.from(body.toString('utf8').replace(/<script\\b/gi, '<script nonce="' + nonce + '"'));
+      csp = "default-src 'self' https: data: blob:; object-src 'none'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'nonce-" + nonce + "'; connect-src 'self' https: wss:; font-src 'self' data: https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests";
+    }
     res.writeHead(200, {
       'Content-Type': type,
       'Cache-Control': 'private, no-store, max-age=0',
@@ -323,7 +330,7 @@ async function handle(req, res) {
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Cross-Origin-Resource-Policy': 'same-origin',
-      'Content-Security-Policy': "default-src 'self' https: data: blob:; object-src 'none'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https: wss:; font-src 'self' data: https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests",
+      ...(csp ? { 'Content-Security-Policy': csp } : {}),
     });
     res.end(body);
   } catch { send(res, 500, '<!doctype html><title>WORLDSERVA</title><p>Website file unavailable.</p>'); }

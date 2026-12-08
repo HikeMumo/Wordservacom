@@ -111,7 +111,8 @@ async function getUser(req, res) {
   const session = value && unseal(value);
   if (!session || !session.access_token || !session.refresh_token) return null;
   let result = await supa('/auth/v1/user', 'GET', undefined, session.access_token);
-  if (result.ok && result.data && result.data.id) return result.data;
+  if (result.ok && result.data && result.data.id && result.data.email_confirmed_at) return result.data;
+  if (result.ok && result.data && result.data.id && !result.data.email_confirmed_at) { res.setHeader('Set-Cookie', clearCookie()); return null; }
   const refreshed = await supa('/auth/v1/token?grant_type=refresh_token', 'POST', { refresh_token: session.refresh_token });
   if (!refreshed.ok || !refreshed.data.access_token || !refreshed.data.refresh_token) {
     res.setHeader('Set-Cookie', clearCookie());
@@ -119,7 +120,9 @@ async function getUser(req, res) {
   }
   saveSession(res, refreshed.data);
   result = await supa('/auth/v1/user', 'GET', undefined, refreshed.data.access_token);
-  return result.ok && result.data && result.data.id ? result.data : null;
+  if (result.ok && result.data && result.data.id && result.data.email_confirmed_at) return result.data;
+  res.setHeader('Set-Cookie', clearCookie());
+  return null;
 }
 function authPage(res) {
   try { send(res, 200, fs.readFileSync(path.join(ROOT, 'auth.html'), 'utf8')); }
@@ -167,7 +170,8 @@ async function handle(req, res) {
     if (route === '/api/login') {
       if (!email || !password) return send(res, 400, { error: 'Enter your email and password.' });
       const result = await supa('/auth/v1/token?grant_type=password', 'POST', { email, password });
-      if (!result.ok || !result.data.access_token) return send(res, 401, { error: 'Sign-in failed. Check your email, password and email confirmation.' });
+      if (!result.ok || !result.data.access_token) return send(res, 401, { error: 'Sign-in failed. Check your email and password.' });
+      if (!result.data.user?.email_confirmed_at) return send(res, 403, { error: 'Confirm your email address before signing in. Check your inbox for the confirmation link.' });
       saveSession(res, result.data);
       return send(res, 200, { ok: true, message: 'Signed in.' });
     }

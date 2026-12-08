@@ -142,10 +142,50 @@ function baseUrl(req) {
   const proto = (req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
   return proto + '://' + host;
 }
+function publicInfoPage(route) {
+  const pages = {
+    '/about': {
+      title: 'About WORLDSERVA',
+      intro: 'One platform to learn, connect, communicate and discover online services.',
+      sections: [
+        ['Our purpose', 'WORLDSERVA is being developed as a connected destination for learning, communities, communication and useful online services. Features are released progressively; availability may vary while the platform is under development.'],
+        ['Use the official site', 'The current official service is hosted on Render. Check that the address is worldserva-secure.onrender.com before entering account credentials.']
+      ]
+    },
+    '/privacy': {
+      title: 'Privacy notice',
+      intro: 'A plain-language summary of the account and website data handling currently visible in this release.',
+      sections: [
+        ['Account information', 'When you register or sign in, your email address and any display name you provide are processed by Supabase Authentication.'],
+        ['Sessions and security', 'WORLDSERVA uses an encrypted, HttpOnly, Secure session cookie to keep you signed in. The cookie contains encrypted authentication tokens and has a seven-day browser lifetime. Authentication rate-limit counters are stored in a restricted database schema using hashed identifiers.'],
+        ['Hosting providers', 'The application is hosted by Render and uses Supabase for authentication and database services. These providers process data as required to operate the service.'],
+        ['Browser storage', 'Some prototype features may save settings, drafts or other feature data in your browser. The exact data handled depends on the feature. Do not submit highly sensitive information to experimental features.'],
+        ['Your choices', 'You can sign out to clear the browser session. This notice is a current summary, not a substitute for a complete jurisdiction-specific privacy policy. A verified privacy contact and detailed retention schedule must be published before broad public launch.']
+      ]
+    },
+    '/terms': {
+      title: 'Terms of use',
+      intro: 'WORLDSERVA is an evolving online platform. These interim terms describe basic expectations while services are being built.',
+      sections: [
+        ['Acceptable use', 'Use the platform lawfully. Do not attempt to access another person’s account, disrupt the service, upload malicious content, impersonate others or misuse other members’ information.'],
+        ['Availability', 'Features may change, be unavailable or contain errors while development continues. Do not rely on experimental features for emergencies or critical decisions.'],
+        ['Regulated services', 'A service listing or planned module is not, by itself, an offer of banking, investment, brokerage, remittance, medical, legal or other regulated professional services. Such services require appropriate authorization and separate terms.'],
+        ['Security', 'Keep your password private, use a unique strong password and sign out on shared devices. Report suspected account compromise to the service operator.'],
+        ['Interim status', 'These are interim website terms and should be reviewed and completed with the operator’s legal identity, jurisdiction, support contact and effective date before broad public launch.']
+      ]
+    }
+  };
+  const page = pages[route];
+  if (!page) return null;
+  const sections = page.sections.map(([heading, body]) => '<section><h2>' + heading + '</h2><p>' + body + '</p></section>').join('');
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><title>' + page.title + ' — WORLDSERVA</title><style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#050505;color:#fff;font-family:"Times New Roman",Times,serif}main{width:min(100% - 36px,760px);margin:0 auto;padding:32px 0 56px}a{color:#fff}header{display:flex;align-items:center;gap:12px;margin-bottom:42px}header img{width:44px;height:38px;object-fit:contain}header strong{font-size:21px;letter-spacing:1px}h1{font-size:30px;font-weight:normal;margin:0 0 12px} .intro{color:#ddd;font-size:18px;line-height:1.5;margin:0 0 34px}section{margin:26px 0}h2{font-size:20px;margin:0 0 8px;font-weight:bold}section p{font-size:16px;line-height:1.65;color:#ddd;margin:0}footer{margin-top:42px;padding-top:18px;border-top:1px solid #333;font-size:15px;color:#bbb}</style></head><body><main><header><img src="/worldserva-logo.svg" alt=""><strong>WORLDSERVA</strong></header><h1>' + page.title + '</h1><p class="intro">' + page.intro + '</p>' + sections + '<footer><a href="/">Return to WORLDSERVA sign in</a></footer></main></body></html>';
+}
+
 async function handle(req, res) {
   const url = new URL(req.url, 'https://worldserva.invalid');
   const route = url.pathname;
   if (route === '/healthz') return send(res, 200, { ok: true, service: 'worldserva-auth-gateway' });
+  if (['/about', '/privacy', '/terms'].includes(route) && req.method === 'GET') return send(res, 200, publicInfoPage(route));
   if (route.startsWith('/api/')) {
     if (req.method !== 'POST' && !(req.method === 'GET' && route === '/api/session')) {
       res.setHeader('Allow', 'GET, POST'); return send(res, 405, { error: 'Method not allowed.' });

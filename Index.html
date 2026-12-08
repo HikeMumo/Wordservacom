@@ -305,6 +305,50 @@ body:has(#world-inbox.open) .bottom-nav .add-btn-circle{background:#000!importan
 body:has(#world-inbox.open) .bottom-nav .plus-icon{stroke:#fff!important;}
 @media(max-width:380px){body:has(#world-inbox.open) .bottom-nav{height:78px!important;padding-left:6px!important;padding-right:6px!important;}}
 </style>
+
+<style id="worldserva-inbox-keyboard-layout">
+/* Keep the site's bottom navigation anchored behind the Android keyboard.
+   Only the Inbox surface resizes so its composer remains above the keyboard. */
+:root{--wi-keyboard-height:0px}
+#world-inbox.open{bottom:calc(78px + var(--wi-keyboard-height,0px))!important}
+body:has(#world-inbox.open) .bottom-nav{
+  bottom:calc(0px - var(--wi-keyboard-height,0px))!important;
+  transform:none!important;
+}
+#world-inbox.open .wi-thread{bottom:0!important}
+</style>
+<script id="worldserva-inbox-keyboard-viewport">
+(function(){
+  const root=document.documentElement;
+  let focusedComposer=false;
+  function update(){
+    const vv=window.visualViewport;
+    if(!vv){root.style.setProperty('--wi-keyboard-height','0px');return;}
+    const active=document.activeElement;
+    focusedComposer=!!(active&&active.closest&&active.closest('#world-inbox .wi-compose'));
+    const difference=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+    const keyboardOpen=focusedComposer&&difference>100;
+    root.style.setProperty('--wi-keyboard-height',(keyboardOpen?Math.round(difference):0)+'px');
+  }
+  window.addEventListener('resize',update,{passive:true});
+  window.addEventListener('orientationchange',()=>setTimeout(update,150),{passive:true});
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',update,{passive:true});
+    window.visualViewport.addEventListener('scroll',update,{passive:true});
+  }
+  document.addEventListener('focusin',event=>{
+    if(event.target&&event.target.closest&&event.target.closest('#world-inbox .wi-compose'))setTimeout(update,60);
+  });
+  document.addEventListener('focusout',event=>{
+    if(event.target&&event.target.closest&&event.target.closest('#world-inbox .wi-compose'))setTimeout(update,180);
+  });
+  document.addEventListener('click',event=>{
+    if(event.target&&event.target.closest&&event.target.closest('#world-inbox .wi-compose button'))setTimeout(update,80);
+  },true);
+  update();
+})();
+</script>
+
 <script id="worldserva-inbox-independent-nav">
 /* This script is in the document head: wait until the bottom-nav and Inbox markup exist. */
 (function(){

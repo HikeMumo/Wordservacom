@@ -330,6 +330,7 @@ async function handle(req, res) {
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Cross-Origin-Resource-Policy': 'same-origin',
+      'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=()',
       ...(csp ? { 'Content-Security-Policy': csp } : {}),
     });
     res.end(body);

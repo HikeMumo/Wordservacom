@@ -291,6 +291,34 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,*::-webkit-scrollbar
           flex:0 0 auto!important;
           align-items:flex-start!important;
         }
+
+        /* Inbox list and conversation history scroll independently; headers and composer stay in place. */
+        #world-inbox.open{min-height:0;overscroll-behavior:contain}
+        #world-inbox .wi-list{
+          flex:1 1 0!important;
+          min-height:0!important;
+          overflow-x:hidden!important;
+          overflow-y:auto!important;
+          -webkit-overflow-scrolling:touch!important;
+          overscroll-behavior-y:contain;
+          touch-action:pan-y;
+        }
+        #world-inbox .wi-thread.open{min-height:0}
+        #world-inbox .wi-messages{
+          flex:1 1 0!important;
+          min-height:0!important;
+          overflow-x:hidden!important;
+          overflow-y:auto!important;
+          -webkit-overflow-scrolling:touch!important;
+          overscroll-behavior-y:contain;
+          touch-action:pan-y;
+        }
+        #world-inbox .wi-head,
+        #world-inbox .wi-search,
+        #world-inbox .wi-tabs,
+        #world-inbox .wi-bottom-tools,
+        #world-inbox .wi-thread-head,
+        #world-inbox .wi-compose{flex-shrink:0}
 </style>
 
 <style id="worldserva-text-editor-visibility-fix">

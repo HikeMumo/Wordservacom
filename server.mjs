@@ -9,11 +9,12 @@ const PORT = Number(process.env.PORT || 10000);
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || '';
 const SESSION_SECRET = process.env.SESSION_SECRET || '';
+const RATE_LIMIT_SECRET = process.env.RATE_LIMIT_SECRET || '';
 if (!/^[a-f0-9]{64}$/i.test(SESSION_SECRET)) throw new Error('SESSION_SECRET must be 32 random bytes encoded as 64 hexadecimal characters.');
+if (!/^[a-f0-9]{64}$/i.test(RATE_LIMIT_SECRET)) throw new Error('RATE_LIMIT_SECRET must be 32 random bytes encoded as 64 hexadecimal characters.');
 const KEY = Buffer.from(SESSION_SECRET, 'hex');
 const COOKIE = 'worldserva_session';
-const SESSION_SECONDS = 60 * 60 * 24 * 30;
-const buckets = new Map();
+const SESSION_SECONDS = 60 * 60 * 24 * 7;
 
 function seal(value) {
   const iv = crypto.randomBytes(12);
@@ -31,10 +32,10 @@ function unseal(value) {
   } catch { return null; }
 }
 function cookieHeader(value, maxAge = SESSION_SECONDS) {
-  return COOKIE + '=' + value + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + maxAge;
+  return COOKIE + '=' + value + '; Path=/; HttpOnly; Secure; SameSite=Lax; Priority=High; Max-Age=' + maxAge;
 }
 function clearCookie() {
-  return COOKIE + '=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
+  return COOKIE + '=; Path=/; HttpOnly; Secure; SameSite=Lax; Priority=High; Max-Age=0';
 }
 function parseCookies(header = '') {
   const out = {};
@@ -54,7 +55,8 @@ function send(res, status, data, headers = {}) {
     'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-    'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self' data:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+    'Cross-Origin-Resource-Policy': 'same-origin',
+    'Content-Security-Policy': "default-src 'self'; object-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self' data:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests",
     ...headers
   });
   res.end(body);
@@ -74,18 +76,25 @@ async function supa(endpoint, method = 'GET', body, accessToken) {
   const data = await response.json().catch(() => ({}));
   return { ok: response.ok, status: response.status, data };
 }
-function rateLimit(req, key, max = 8, windowMs = 10 * 60 * 1000) {
-  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
-  const id = ip + ':' + key;
-  const now = Date.now();
-  const recent = (buckets.get(id) || []).filter(t => now - t < windowMs);
-  if (recent.length >= max) return false;
-  recent.push(now);
-  buckets.set(id, recent);
-  if (buckets.size > 5000) {
-    for (const [k, values] of buckets) if (!values.length || now - values[values.length - 1] > windowMs) buckets.delete(k);
+async function rateLimit(req, key, max = 8, windowMs = 10 * 60 * 1000) {
+  // Render's edge appends the connecting client address to X-Forwarded-For;
+  // use the right-most value so a client-supplied leading value cannot spoof it.
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').map(v => v.trim()).filter(Boolean);
+  const ip = forwarded.length ? forwarded[forwarded.length - 1] : String(req.socket.remoteAddress || 'unknown');
+  const timestamp = Math.floor(Date.now() / 1000);
+  const payload = ip + '\\n' + key + '\\n' + timestamp;
+  const signature = crypto.createHmac('sha256', RATE_LIMIT_SECRET).update(payload).digest('hex');
+  try {
+    const result = await supa('/rest/v1/rpc/worldserva_check_rate_limit', 'POST', {
+      p_ip: ip, p_route: key, p_max: max,
+      p_window_seconds: Math.ceil(windowMs / 1000),
+      p_timestamp: timestamp, p_signature: signature
+    });
+    if (!result.ok || typeof result.data !== 'boolean') return null;
+    return result.data;
+  } catch {
+    return null;
   }
-  return true;
 }
 function sameOrigin(req) {
   const origin = req.headers.origin;
@@ -147,8 +156,11 @@ async function handle(req, res) {
       const user = await getUser(req, res);
       return send(res, 200, { authenticated: Boolean(user), email: user?.email || null });
     }
-    if (!rateLimit(req, route, route === '/api/signup' ? 5 : 8)) return send(res, 429, { error: 'Too many attempts. Please wait and try again.' });
     if (!authReady()) return send(res, 503, { error: 'Authentication setup is still being completed.' });
+    const attemptLimit = route === '/api/signup' ? 5 : route === '/api/resend-otp' ? 3 : 8;
+    const allowedAttempt = await rateLimit(req, route, attemptLimit, 10 * 60 * 1000);
+    if (allowedAttempt === null) return send(res, 503, { error: 'Security checks are temporarily unavailable. Please try again shortly.' });
+    if (!allowedAttempt) return send(res, 429, { error: 'Too many attempts. Please wait and try again.' });
     let input;
     try { input = await readJson(req); } catch { return send(res, 400, { error: 'Invalid request.' }); }
     const email = String(input.email || '').trim().toLowerCase();
@@ -198,7 +210,7 @@ async function handle(req, res) {
     if (route === '/api/verify-email') {
       const tokenHash = String(input.token_hash || '');
       const type = String(input.type || 'signup');
-      if (!tokenHash || !['signup', 'email', 'magiclink'].includes(type)) return send(res, 400, { error: 'This confirmation link is invalid or expired.' });
+      if (!tokenHash || !['signup', 'email'].includes(type)) return send(res, 400, { error: 'This confirmation link is invalid or expired.' });
       const result = await supa('/auth/v1/verify', 'POST', { token_hash: tokenHash, type });
       if (!result.ok || !result.data.access_token) return send(res, 400, { error: 'This confirmation link is invalid or expired. Request a new one.' });
       const verified = await supa('/auth/v1/user', 'GET', undefined, result.data.access_token);
@@ -226,8 +238,13 @@ async function handle(req, res) {
     if (route === '/api/logout') {
       const value = parseCookies(req.headers.cookie || '')[COOKIE];
       const session = value && unseal(value);
-      if (session?.access_token) await supa('/auth/v1/logout', 'POST', {}, session.access_token).catch(() => {});
-      res.setHeader('Set-Cookie', clearCookie());
+      if (session?.access_token) {
+        const revoked = await supa('/auth/v1/logout?scope=global', 'POST', {}, session.access_token).catch(() => ({ ok: false }));
+        res.setHeader('Set-Cookie', clearCookie());
+        if (!revoked.ok) return send(res, 502, { error: 'Your browser session was cleared, but server-side session revocation could not be confirmed. Please sign in again and retry logout.' });
+      } else {
+        res.setHeader('Set-Cookie', clearCookie());
+      }
       return send(res, 200, { ok: true });
     }
     return send(res, 404, { error: 'Not found.' });
@@ -265,12 +282,17 @@ async function handle(req, res) {
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Content-Security-Policy': "default-src 'self' data: blob: https:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' https:; connect-src 'self' https: wss:; font-src 'self' data: https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'self'",
+      'Cross-Origin-Resource-Policy': 'same-origin',
+      'Content-Security-Policy': "default-src 'self' https: data: blob:; object-src 'none'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https: wss:; font-src 'self' data: https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests",
     });
     res.end(body);
   } catch { send(res, 500, '<!doctype html><title>WORLDSERVA</title><p>Website file unavailable.</p>'); }
 }
 const server = http.createServer((req, res) => {
+  // Render terminates public TLS and forwards the original scheme in this header.
+  if (String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+  }
   handle(req, res).catch(err => {
     console.error('Request failed:', err.message);
     if (!res.headersSent) send(res, 500, { error: 'A server error occurred. Please try again.' });

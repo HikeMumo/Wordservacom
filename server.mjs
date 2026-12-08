@@ -162,8 +162,12 @@ async function handle(req, res) {
       const result = await supa(target, 'POST', { email, password, data: { display_name: String(input.name || '').trim().slice(0, 80) } });
       if (!result.ok) return send(res, result.status === 429 ? 429 : 400, { error: result.data.msg || result.data.message || result.data.error_description || 'We could not create the account. Check the details and try again.' });
       if (result.data.access_token && result.data.refresh_token) {
-        saveSession(res, result.data);
-        return send(res, 200, { ok: true, authenticated: true, message: 'Account created.' });
+        const createdUser = await supa('/auth/v1/user', 'GET', undefined, result.data.access_token);
+        if (createdUser.ok && createdUser.data?.id && createdUser.data.email_confirmed_at) {
+          saveSession(res, result.data);
+          return send(res, 200, { ok: true, authenticated: true, message: 'Account created.' });
+        }
+        res.setHeader('Set-Cookie', clearCookie());
       }
       return send(res, 200, { ok: true, confirmationRequired: true, message: 'Enter the verification code sent to your email address.' });
     }
@@ -182,8 +186,8 @@ async function handle(req, res) {
       return send(res, 200, { ok: true, message: 'A new verification code has been sent.' });
     }
     if (route === '/api/verify-otp') {
-      const token = String(input.token || '').replace(/\\s/g, '');
-      if (!email || !/^\\d{6,8}$/.test(token)) return send(res, 400, { error: 'Enter the verification code from your email.' });
+      const token = String(input.token || '').replace(/\s/g, '');
+      if (!email || !/^\d{6,8}$/.test(token)) return send(res, 400, { error: 'Enter the verification code from your email.' });
       const result = await supa('/auth/v1/verify', 'POST', { email, token, type: 'signup' });
       if (!result.ok || !result.data.access_token || !result.data.refresh_token) return send(res, 400, { error: result.data.msg || result.data.message || 'That code is invalid or expired. Request a new code.' });
       const verified = await supa('/auth/v1/user', 'GET', undefined, result.data.access_token);
@@ -197,6 +201,8 @@ async function handle(req, res) {
       if (!tokenHash || !['signup', 'email', 'magiclink'].includes(type)) return send(res, 400, { error: 'This confirmation link is invalid or expired.' });
       const result = await supa('/auth/v1/verify', 'POST', { token_hash: tokenHash, type });
       if (!result.ok || !result.data.access_token) return send(res, 400, { error: 'This confirmation link is invalid or expired. Request a new one.' });
+      const verified = await supa('/auth/v1/user', 'GET', undefined, result.data.access_token);
+      if (!verified.ok || !verified.data?.id || !verified.data.email_confirmed_at) return send(res, 403, { error: 'Email confirmation has not been completed.' });
       saveSession(res, result.data);
       return send(res, 200, { ok: true, message: 'Email confirmed.' });
     }

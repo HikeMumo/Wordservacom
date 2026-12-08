@@ -196,6 +196,10 @@ async function handle(req, res) {
     return authPage(res);
   }
 
+  if (route === '/worldserva-globe.svg') {
+    try { const logo = fs.readFileSync(path.join(ROOT, 'worldserva-globe.svg')); res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' }); return res.end(logo); }
+    catch { return send(res, 404, 'Not found.'); }
+  }
   if (!authReady()) return authPage(res);
   const user = await getUser(req, res);
   if (!user) return authPage(res);

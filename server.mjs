@@ -82,7 +82,7 @@ async function rateLimit(req, key, max = 8, windowMs = 10 * 60 * 1000) {
   const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').map(v => v.trim()).filter(Boolean);
   const ip = forwarded.length ? forwarded[forwarded.length - 1] : String(req.socket.remoteAddress || 'unknown');
   const timestamp = Math.floor(Date.now() / 1000);
-  const payload = ip + '\\n' + key + '\\n' + timestamp;
+  const payload = ip + '\n' + key + '\n' + timestamp;
   const signature = crypto.createHmac('sha256', RATE_LIMIT_SECRET).update(payload).digest('hex');
   try {
     const result = await supa('/rest/v1/rpc/worldserva_check_rate_limit', 'POST', {

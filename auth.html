@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505"><title>WORLDSERVA — Sign in</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#050505;color:#fff;font-family:"Times New Roman",Times,serif}body{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:26px 18px}.shell{width:min(100%,430px)}.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 44px}.brand img{width:43px;height:43px;object-fit:contain}.brand span{font-size:23px;letter-spacing:1.5px;font-weight:bold}.intro{text-align:center;margin-bottom:30px}.intro h1{font-size:27px;font-weight:normal;margin:0 0 9px}.intro p{font-size:16px;color:#bdbdbd;margin:0}.tabs{display:flex;justify-content:center;gap:34px;margin:0 0 26px}.tabs button{background:none;border:0;color:#777;font: bold 17px "Times New Roman",serif;padding:9px 2px;cursor:pointer;border-bottom:2px solid transparent}.tabs button.active{color:#fff;border-color:#fff}form{display:grid;gap:15px}label{font-size:15px;color:#eee}input{width:100%;margin-top:7px;background:#111;color:#fff;border:1px solid #444;border-radius:5px;padding:14px 13px;font:16px "Times New Roman",serif;outline:none}input:focus{border-color:#fff} .password{position:relative}.password input{padding-right:58px}.toggle{position:absolute;right:8px;bottom:7px;background:transparent;border:0;color:#ddd;padding:7px;font:14px "Times New Roman",serif;cursor:pointer}.primary{margin-top:8px;width:100%;border:1px solid #fff;border-radius:5px;background:#fff;color:#050505;padding:14px;font:bold 17px "Times New Roman",serif;cursor:pointer}.primary:disabled{opacity:.55;cursor:wait}.message{min-height:23px;text-align:center;font-size:15px;line-height:1.4;color:#ddd;margin:15px 0 0}.hint{text-align:center;color:#888;font-size:13px;line-height:1.5;margin:22px 0 0}.hidden{display:none!important}.name-field{display:none}#confirmation{margin-top:15px;text-align:center;line-height:1.5;color:#eee}a{color:#fff}@media(max-height:650px){body{align-items:flex-start}.brand{margin-bottom:24px}.intro{margin-bottom:20px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<div class="brand"><img src="/worldserva-globe.svg" alt=""><span>WORLDSERVA</span></div>
+<div class="intro"><h1 id="heading">Welcome back</h1><p id="subheading">Sign in to continue to your world.</p></div>
+<div class="tabs"><button id="loginTab" class="active" type="button">Sign in</button><button id="signupTab" type="button">Create account</button></div>
+<form id="authForm" novalidate>
+<label id="nameWrap" class="name-field">Full name<input id="name" name="name" autocomplete="name" maxlength="80" placeholder="Your name"></label>
+<label>Email address<input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
+<label class="password">Password<input id="password" name="password" type="password" autocomplete="current-password" required minlength="12" placeholder="Enter your password"><button class="toggle" type="button" data-target="password">Show</button></label>
+<div id="passwordHint" class="hint hidden">At least 12 characters, including uppercase, lowercase, a number and a symbol.</div>
+<button class="primary" id="submit" type="submit">Sign in</button>
+</form>
+<p class="message" id="message" role="status" aria-live="polite"></p>
+<div id="confirmation" class="hidden"></div>
+<p class="hint">Your account is protected by server-verified authentication and a secure, HttpOnly session.</p>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);let mode='login';
+const setMessage=(text)=>{$('message').textContent=text;$('confirmation').classList.add('hidden')};
+function setMode(next){mode=next;$('loginTab').classList.toggle('active',mode==='login');$('signupTab').classList.toggle('active',mode==='signup');$('nameWrap').style.display=mode==='signup'?'block':'none';$('passwordHint').classList.toggle('hidden',mode!=='signup');$('heading').textContent=mode==='login'?'Welcome back':'Create your WORLDSERVA account';$('subheading').textContent=mode==='login'?'Sign in to continue to your world.':'Join WORLDSERVA and access your account.';$('submit').textContent=mode==='login'?'Sign in':'Create account';$('password').autocomplete=mode==='login'?'current-password':'new-password';$('password').value='';setMessage('')}
+$('loginTab').addEventListener('click',()=>setMode('login'));$('signupTab').addEventListener('click',()=>setMode('signup'));
+document.querySelectorAll('.toggle').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.target);el.type=el.type==='password'?'text':'password';b.textContent=el.type==='password'?'Show':'Hide'}));
+async function post(path,data){const r=await fetch(path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({error:'Unexpected server response.'}));if(!r.ok)throw new Error(j.error||'Request failed.');return j}
+const params=new URLSearchParams(location.search);const tokenHash=params.get('token_hash');const verifyType=params.get('type');
+if(location.pathname==='/auth/confirm'&&tokenHash){$('heading').textContent='Confirming your email';$('subheading').textContent='Please wait while we verify your address.';$('authForm').classList.add('hidden');$('tabs').classList.add('hidden');post('/api/verify-email',{token_hash:tokenHash,type:verifyType||'signup'}).then(()=>{location.replace('/')}).catch(e=>setMessage(e.message))}
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();$('submit').disabled=true;setMessage(mode==='login'?'Signing in…':'Creating your account…');try{const data={email:$('email').value.trim(),password:$('password').value};if(mode==='signup')data.name=$('name').value.trim();const result=await post(mode==='login'?'/api/login':'/api/signup',data);if(result.authenticated){location.replace('/');return}setMessage(result.message||'Check your email to continue.');if(result.confirmationRequired){$('authForm').classList.add('hidden');$('loginTab').classList.add('hidden');$('signupTab').classList.add('hidden');$('confirmation').textContent='A confirmation link has been sent if the email service is configured. Open that link on this device to activate your account.';$('confirmation').classList.remove('hidden')}}catch(err){setMessage(err.message)}finally{$('submit').disabled=false}});
+fetch('/api/session',{credentials:'same-origin'}).then(r=>r.json()).then(s=>{if(s.authenticated)location.replace('/')}).catch(()=>{});
+})();
+</script>
+</body></html>

@@ -297,25 +297,29 @@ body:has(#world-inbox.open) .bottom-nav .plus-icon{stroke:#fff!important;}
 @media(max-width:380px){body:has(#world-inbox.open) .bottom-nav{height:78px!important;padding-left:6px!important;padding-right:6px!important;}}
 </style>
 <script id="worldserva-inbox-independent-nav">
+/* This script is in the document head: wait until the bottom-nav and Inbox markup exist. */
 (function(){
- const inbox=document.getElementById('world-inbox'),bar=document.querySelector('.bottom-nav'),menu=document.getElementById('create-menu-overlay');
- if(!inbox||!bar)return;
- function route(event){
-  const item=event.target&&event.target.closest('.bottom-nav .nav-btn');
-  if(!item||!bar.contains(item))return;
-  const index=Array.from(bar.querySelectorAll('.nav-btn')).indexOf(item);
-  if(index===1)return;
-  event.preventDefault();event.stopImmediatePropagation();
-  if(index===3){inbox.classList.add('open');inbox.setAttribute('aria-hidden','false');document.body.classList.remove('profile-view');return;}
-  inbox.classList.remove('open');inbox.setAttribute('aria-hidden','true');
-  document.body.classList.toggle('profile-view',index===4);
-  if(index===2&&menu){menu.classList.add('open');menu.setAttribute('aria-hidden','false');}
+ function bindNavigation(){
+  const inbox=document.getElementById('world-inbox'),bar=document.querySelector('.bottom-nav'),menu=document.getElementById('create-menu-overlay');
+  if(!inbox||!bar)return;
+  function route(event){
+   const item=event.target&&event.target.closest('.bottom-nav .nav-btn');
+   if(!item||!bar.contains(item))return;
+   const index=Array.from(bar.querySelectorAll('.nav-btn')).indexOf(item);
+   if(index===1)return;
+   event.preventDefault();event.stopImmediatePropagation();
+   if(index===3){inbox.classList.add('open');inbox.setAttribute('aria-hidden','false');document.body.classList.remove('profile-view');return;}
+   inbox.classList.remove('open');inbox.setAttribute('aria-hidden','true');
+   document.body.classList.toggle('profile-view',index===4);
+   if(index===2&&menu){menu.classList.add('open');menu.setAttribute('aria-hidden','false');}
+  }
+  bar.addEventListener('click',route,true);
+  bar.querySelectorAll('.nav-btn').forEach((item,index)=>{
+   item.setAttribute('role','button');item.setAttribute('tabindex','0');
+   item.addEventListener('keydown',function(event){if(event.key!=='Enter'&&event.key!==' ')return;event.preventDefault();if(index===1)return;item.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));});
+  });
  }
- bar.addEventListener('click',route,true);
- bar.querySelectorAll('.nav-btn').forEach((item,index)=>{
-  item.setAttribute('role','button');item.setAttribute('tabindex','0');
-  item.addEventListener('keydown',function(event){if(event.key!=='Enter'&&event.key!==' ')return;event.preventDefault();if(index===1)return;item.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));});
- });
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindNavigation,{once:true});else bindNavigation();
 })();
 </script>
 

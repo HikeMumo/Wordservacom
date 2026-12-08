@@ -271,6 +271,26 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,*::-webkit-scrollbar
 #world-post-editor:not(.image-edit):not(.video-edit) .world-editor-stage{flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;background:#000!important;}
 #world-post-editor .world-text-background-tools select{min-width:120px;max-width:100%;}
 #world-post-editor .world-editor-tools textarea{background:#000!important;color:#fff!important;border:1px solid #777!important;border-radius:3px!important;font:16px/1.5 Times New Roman,serif!important;}
+
+        /* Profile content scrolls vertically inside the space above the fixed bottom navigation. */
+        body.profile-view main{
+          height:0!important;
+          min-height:0!important;
+          flex:1 1 0!important;
+          overflow-x:hidden!important;
+          overflow-y:auto!important;
+          -webkit-overflow-scrolling:touch!important;
+          overscroll-behavior-y:contain;
+          touch-action:pan-y;
+        }
+        body.profile-view .profile-page{
+          height:auto!important;
+          min-height:100%!important;
+          max-height:none!important;
+          overflow:visible!important;
+          flex:0 0 auto!important;
+          align-items:flex-start!important;
+        }
 </style>
 
 <style id="worldserva-text-editor-visibility-fix">

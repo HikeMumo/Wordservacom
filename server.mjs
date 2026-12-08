@@ -207,6 +207,7 @@ async function handle(req, res) {
     const email = String(input.email || '').trim().toLowerCase();
     const password = String(input.password || '');
     if (route === '/api/signup') {
+      if (password !== String(input.confirmPassword || '')) return send(res, 400, { error: 'Your passwords do not match.' });
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(res, 400, { error: 'Enter a valid email address.' });
       if (password.length < 12 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
         return send(res, 400, { error: 'Use at least 12 characters with uppercase, lowercase, a number and a symbol.' });

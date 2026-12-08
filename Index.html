@@ -298,32 +298,23 @@ body:has(#world-inbox.open) .bottom-nav .plus-icon{stroke:#fff!important;}
 </style>
 <script id="worldserva-inbox-independent-nav">
 (function(){
- const inbox=document.getElementById('world-inbox'),bar=document.querySelector('.bottom-nav');
+ const inbox=document.getElementById('world-inbox'),bar=document.querySelector('.bottom-nav'),menu=document.getElementById('create-menu-overlay');
  if(!inbox||!bar)return;
  function route(event){
   const item=event.target&&event.target.closest('.bottom-nav .nav-btn');
   if(!item||!bar.contains(item))return;
   const index=Array.from(bar.querySelectorAll('.nav-btn')).indexOf(item);
   if(index===1)return;
+  event.preventDefault();event.stopImmediatePropagation();
   if(index===3){inbox.classList.add('open');inbox.setAttribute('aria-hidden','false');document.body.classList.remove('profile-view');return;}
-  if(index===0||index===2||index===4){
-   inbox.classList.remove('open');inbox.setAttribute('aria-hidden','true');
-   document.body.classList.toggle('profile-view',index===4);
-   if(index===4){const profile=document.querySelector('.profile-page');if(profile)profile.style.display='flex';}
-   else {const profile=document.querySelector('.profile-page');if(profile)profile.style.display='none';}
-  }
+  inbox.classList.remove('open');inbox.setAttribute('aria-hidden','true');
+  document.body.classList.toggle('profile-view',index===4);
+  if(index===2&&menu){menu.classList.add('open');menu.setAttribute('aria-hidden','false');}
  }
- /* pointerdown routes before nested Inbox handlers can stop click propagation */
- document.addEventListener('pointerdown',route,true);
+ bar.addEventListener('click',route,true);
  bar.querySelectorAll('.nav-btn').forEach((item,index)=>{
   item.setAttribute('role','button');item.setAttribute('tabindex','0');
-  item.addEventListener('keydown',function(event){
-   if(event.key!=='Enter'&&event.key!==' ')return;
-   event.preventDefault();
-   if(index===1)return;
-   if(index===3){inbox.classList.add('open');inbox.setAttribute('aria-hidden','false');document.body.classList.remove('profile-view');}
-   else {inbox.classList.remove('open');inbox.setAttribute('aria-hidden','true');document.body.classList.toggle('profile-view',index===4);if(index===2)item.click();}
-  });
+  item.addEventListener('keydown',function(event){if(event.key!=='Enter'&&event.key!==' ')return;event.preventDefault();if(index===1)return;item.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));});
  });
 })();
 </script>

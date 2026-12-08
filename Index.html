@@ -589,3 +589,25 @@ function filterFeed(){const active=document.querySelector('nav .nav-item.active'
 
 </body>
 </html>
+/* White slider tracks for image zoom/rotation and video trimming only; caption field gets a fine white outline. */
+#world-post-editor #world-editor-text{border:1px solid #fff!important;border-radius:6px!important}
+#world-post-editor #world-image-zoom,
+#world-post-editor #world-image-rotate,
+#world-post-editor #world-video-start,
+#world-post-editor #world-video-end{accent-color:#fff!important;background:#000!important;color-scheme:dark}
+#world-post-editor #world-image-zoom::-webkit-slider-runnable-track,
+#world-post-editor #world-image-rotate::-webkit-slider-runnable-track,
+#world-post-editor #world-video-start::-webkit-slider-runnable-track,
+#world-post-editor #world-video-end::-webkit-slider-runnable-track{background:#fff!important;border:1px solid #fff!important;height:3px}
+#world-post-editor #world-image-zoom::-webkit-slider-thumb,
+#world-post-editor #world-image-rotate::-webkit-slider-thumb,
+#world-post-editor #world-video-start::-webkit-slider-thumb,
+#world-post-editor #world-video-end::-webkit-slider-thumb{background:#fff!important;border:1px solid #fff!important}
+#world-post-editor #world-image-zoom::-moz-range-track,
+#world-post-editor #world-image-rotate::-moz-range-track,
+#world-post-editor #world-video-start::-moz-range-track,
+#world-post-editor #world-video-end::-moz-range-track{background:#fff!important;border:1px solid #fff!important;height:3px}
+#world-post-editor #world-image-zoom::-moz-range-thumb,
+#world-post-editor #world-image-rotate::-moz-range-thumb,
+#world-post-editor #world-video-start::-moz-range-thumb,
+#world-post-editor #world-video-end::-moz-range-thumb{background:#fff!important;border:1px solid #fff!important}

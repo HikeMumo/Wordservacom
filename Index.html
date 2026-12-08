@@ -60,7 +60,7 @@
           .plus-icon{width:25px;height:25px}
         }
 
-        .profile-page{display:none;width:100%;height:100%;align-self:stretch;padding:clamp(16px,4vw,44px);background:#000;color:#fff;align-items:flex-start;justify-content:center}
+        .profile-page{display:none;width:100%;height:100%;min-height:0;box-sizing:border-box;align-self:stretch;padding:clamp(16px,4vw,44px);background:#000;color:#fff;align-items:flex-start;justify-content:center;overflow-y:auto;overflow-x:hidden}
         .profile-frame{width:100%;min-height:clamp(300px,55vh,520px);border:1px solid #d8d8d8;border-radius:30px;background:#f4f4f4;display:flex;align-items:center;padding:clamp(24px,5vw,70px);box-shadow:0 0 2px rgba(0,0,0,.08)}
         .profile-avatar{width:clamp(150px,38vw,310px);height:clamp(150px,38vw,310px);border-radius:50%;overflow:hidden;background:#d2d2d2;flex-shrink:0}
         .profile-avatar svg{width:100%;height:100%;display:block}
@@ -85,7 +85,7 @@
         body.profile-view nav{display:none}
         body.profile-view main{top:0;justify-content:flex-start;align-items:stretch;background:#000}
         body.profile-view .profile-page{display:flex}
-        body.profile-view .bottom-nav{background:#000}
+        body.profile-view .bottom-nav{position:relative;z-index:25;flex-shrink:0;background:#000}
         body.profile-view .bottom-nav .icon{stroke:#fff}body.profile-view .ai-icon{filter:invert(1)}
         body.profile-view .bottom-nav .nav-btn{color:#fff}
         body.profile-view .add-btn-circle{background:#000;border-color:#fff}

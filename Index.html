@@ -90,6 +90,11 @@
         body.profile-view .bottom-nav .nav-btn{color:#fff}
         body.profile-view .add-btn-circle{background:#000;border-color:#fff}
         body.profile-view .plus-icon{stroke:#fff}
+        /* Keep the profile content in the main flex slot; navigation owns its own row. */
+        body.profile-view main{flex:1 1 0!important;height:0!important;min-height:0!important;overflow:hidden!important;position:relative!important;z-index:0!important}
+        body.profile-view .profile-page{height:100%!important;min-height:0!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important}
+        body.profile-view .bottom-nav{position:relative!important;z-index:10000!important;flex:0 0 auto!important;min-height:76px!important;isolation:isolate!important}
+
 
         .profile-frame{display:block;width:100%;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
         .profile-hero{height:clamp(190px,34vw,330px);min-height:190px;position:relative;border-radius:20px;background:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.82);overflow:visible;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}

@@ -180,6 +180,23 @@ async function handle(req, res) {
       saveSession(res, result.data);
       return send(res, 200, { ok: true, message: 'Email confirmed.' });
     }
+    if (route === '/api/establish-session') {
+      const accessToken = String(input.access_token || '');
+      const refreshToken = String(input.refresh_token || '');
+      if (!accessToken || !refreshToken || accessToken.length > 12000 || refreshToken.length > 12000) {
+        return send(res, 400, { error: 'The confirmation session is incomplete. Request a new confirmation email.' });
+      }
+      const refreshed = await supa('/auth/v1/token?grant_type=refresh_token', 'POST', { refresh_token: refreshToken });
+      if (!refreshed.ok || !refreshed.data.access_token || !refreshed.data.refresh_token) {
+        return send(res, 401, { error: 'This confirmation session has expired. Request a new confirmation email.' });
+      }
+      const verified = await supa('/auth/v1/user', 'GET', undefined, refreshed.data.access_token);
+      if (!verified.ok || !verified.data.id || !verified.data.email_confirmed_at) {
+        return send(res, 403, { error: 'Confirm your email address before entering WORLDSERVA.' });
+      }
+      saveSession(res, refreshed.data);
+      return send(res, 200, { ok: true, authenticated: true, message: 'Email confirmed.' });
+    }
     if (route === '/api/logout') {
       const value = parseCookies(req.headers.cookie || '')[COOKIE];
       const session = value && unseal(value);

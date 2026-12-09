@@ -1,0 +1,26 @@
+name: WORLDSERVA Domains tests
+
+on:
+  push:
+    branches:
+      - "feature/worldserva-domains-foundation"
+  pull_request:
+    paths:
+      - "domains/**"
+      - "server.mjs"
+      - "Index.html"
+      - "package.json"
+      - ".github/workflows/domains-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  domains-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm test

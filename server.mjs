@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { handleDomainsApi } from './domains/routes.mjs';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
 const PORT = Number(process.env.PORT || 10000);
@@ -217,6 +218,12 @@ async function handle(req, res) {
     if (!allowedAttempt) return send(res, 429, { error: 'Too many attempts. Please wait and try again.' });
     let input;
     try { input = await readJson(req); } catch { return send(res, 400, { error: 'Invalid request.' }); }
+    if (route.startsWith('/api/v1/domains/')) {
+      const user = await getUser(req, res);
+      if (!user) return send(res, 401, { error: 'Sign in to use WORLDSERVA DOMAINS.' });
+      const result = await handleDomainsApi({ method: req.method, route, input });
+      return send(res, result.status, JSON.parse(result.body), result.headers);
+    }
     const email = String(input.email || '').trim().toLowerCase();
     const password = String(input.password || '');
     if (route === '/api/signup') {

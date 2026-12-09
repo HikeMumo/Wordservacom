@@ -27,7 +27,7 @@ export function buildOpenSrsLookup(domain, apiKey) {
 
 function xmlValue(xml, key) {
   const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const match = xml.match(new RegExp(`<item\\\\s+key=["']${escaped}["']\\\\s*>([\\\\s\\\\S]*?)<\\\\/item>`, 'i'));
+  const match = xml.match(new RegExp(`<item\\s+key=["']${escaped}["']\\s*>([\\s\\S]*?)<\\/item>`, 'i'));
   return match ? match[1].trim().replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>') : null;
 }
 

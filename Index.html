@@ -75,6 +75,26 @@
         body.profile-view header{z-index:20}
         .profile-menu{display:none;position:absolute;top:calc(100% - 4px);right:clamp(18px,5vw,76px);width:min(360px,calc(100vw - 36px));max-height:min(72vh,620px);overflow-y:auto;background:#fff;color:#111;padding:8px 0;z-index:30;box-shadow:0 8px 28px rgba(0,0,0,.14);border-radius:12px}
         body.profile-view .profile-menu.open{display:block}
+
+        .profile-menu.open{display:block}
+        .profile-menu{left:clamp(12px,4vw,44px);right:auto;top:calc(100% - 4px);border-radius:0;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+        .profile-menu-section{padding:12px 18px 6px;font-size:11px;letter-spacing:1.4px;font-weight:700;color:#777}
+        .domains-view{display:none;position:fixed;inset:0;z-index:500;background:#000;color:#fff;overflow-y:auto;font-family:'Libre Baskerville',serif}
+        .domains-view.open{display:block}
+        .domains-view-header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,44px);border-bottom:1px solid #333;gap:12px}
+        .domains-view-header button{background:transparent;border:0;color:#fff;font:inherit;cursor:pointer;padding:10px 0}
+        .domains-view-header span:nth-child(2){font-size:clamp(13px,2.5vw,19px);letter-spacing:1px;font-weight:700}
+        .domains-view-content{width:min(760px,calc(100% - 36px));margin:clamp(48px,10vh,110px) auto 40px}
+        .domains-view-content h1{font-size:clamp(26px,5vw,42px);margin:0 0 12px}
+        .domains-view-content p{line-height:1.7;color:#ccc}
+        .domains-search-form{display:flex;gap:10px;margin-top:28px;max-width:650px}
+        .domains-search-form input{flex:1;min-width:0;background:transparent;border:1px solid #888;color:#fff;padding:15px 14px;font:16px 'Libre Baskerville',serif;border-radius:0}
+        .domains-search-form button{background:#fff;color:#000;border:0;padding:0 24px;font:700 15px 'Libre Baskerville',serif;cursor:pointer}
+        #domains-search-status{min-height:26px;margin-top:18px;color:#fff}
+        #domains-search-results{margin-top:12px;line-height:1.8;white-space:pre-line}
+        .domains-result-row{padding:10px 0;border-bottom:1px solid #444}
+        .domains-availability-note{margin-top:38px!important;font-size:12px;color:#999!important}
+        @media(max-width:480px){.domains-search-form{flex-direction:column}.domains-search-form button{min-height:48px}.domains-view-header{height:58px}}
         .profile-menu-item{display:block;width:100%;padding:12px 18px;text-align:left;border:0;background:transparent;color:#111;font:inherit;cursor:pointer}
         .profile-menu-item:active{background:#f1f1f1}
         .profile-menu-title{display:block;font-size:14px;font-weight:700;line-height:1.4}
@@ -431,7 +451,21 @@ body:has(#world-inbox.open) .bottom-nav{
 
 </head>
 <body>
-<header><button class="menu-dots" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-menu"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></button><div class="logo-area"><img class="globe-icon" src="/worldserva-logo.svg" alt="WORLDSERVA logo"><span class="logo-text">WORLDSERVA</span></div><div class="profile-menu" id="profile-menu" role="menu" aria-label="Profile options"><button class="profile-menu-item" id="open-edit-profile" type="button" role="menuitem"><span class="profile-menu-title">Edit profile</span><span class="profile-menu-description">Change your name, bio, photo, or other details</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Account settings</span><span class="profile-menu-description">Access privacy, security, notifications, and language settings</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Privacy controls</span><span class="profile-menu-description">Make your account private/public, manage who can see your content</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Switch account</span><span class="profile-menu-description">Move between multiple logged-in accounts</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Share profile</span><span class="profile-menu-description">Copy a link or share your profile via other apps</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">QR code</span><span class="profile-menu-description">Generate a scannable code to share your profile</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Archive/Download data</span><span class="profile-menu-description">Save or export your account information</span></button><div class="profile-menu-divider" aria-hidden="true"></div><button class="profile-menu-item" id="logout-button" type="button" role="menuitem"><span class="profile-menu-title">Log out</span><span class="profile-menu-description">Sign out of the account</span></button></div><svg class="search-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"></circle><line x1="21" y1="21" x2="15" y2="15"></line></svg></header>
+<header><button class="menu-dots" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-menu"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></button><div class="logo-area"><img class="globe-icon" src="/worldserva-logo.svg" alt="WORLDSERVA logo"><span class="logo-text">WORLDSERVA</span></div><div class="profile-menu" id="profile-menu" role="menu" aria-label="Profile options"><div class="profile-menu-section" role="presentation">SERVICES</div><button class="profile-menu-item" id="open-domains" type="button" role="menuitem"><span class="profile-menu-title">Domains</span><span class="profile-menu-description">Search and manage internet domain names</span></button><div class="profile-menu-divider" aria-hidden="true"></div><button class="profile-menu-item" id="open-edit-profile" type="button" role="menuitem"><span class="profile-menu-title">Edit profile</span><span class="profile-menu-description">Change your name, bio, photo, or other details</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Account settings</span><span class="profile-menu-description">Access privacy, security, notifications, and language settings</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Privacy controls</span><span class="profile-menu-description">Make your account private/public, manage who can see your content</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Switch account</span><span class="profile-menu-description">Move between multiple logged-in accounts</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Share profile</span><span class="profile-menu-description">Copy a link or share your profile via other apps</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">QR code</span><span class="profile-menu-description">Generate a scannable code to share your profile</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Archive/Download data</span><span class="profile-menu-description">Save or export your account information</span></button><div class="profile-menu-divider" aria-hidden="true"></div><button class="profile-menu-item" id="logout-button" type="button" role="menuitem"><span class="profile-menu-title">Log out</span><span class="profile-menu-description">Sign out of the account</span></button></div><svg class="search-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"></circle><line x1="21" y1="21" x2="15" y2="15"></line></svg></header>
+<section class="domains-view" id="worldserva-domains-view" aria-hidden="true" aria-labelledby="domains-heading">
+ <div class="domains-view-header"><button type="button" id="domains-back" aria-label="Back to WORLDSERVA">← Back</button><span>WORLDSERVA DOMAINS</span><span></span></div>
+ <div class="domains-view-content">
+  <h1 id="domains-heading">Find your domain</h1>
+  <p>Search for a domain name across our connected registrar partners.</p>
+  <form id="domains-search-form" class="domains-search-form">
+   <input id="domains-search-input" name="domain" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="example.com" aria-label="Domain name" required>
+   <button id="domains-search-button" type="submit">Search</button>
+  </form>
+  <p id="domains-search-status" role="status" aria-live="polite"></p>
+  <div id="domains-search-results" aria-live="polite"></div>
+  <p class="domains-availability-note">Availability is confirmed only when a registrar returns a verified result. Registration and payment are not yet enabled.</p>
+ </div>
+</section>
 <nav aria-label="Content filters"><div class="nav-item" role="button" tabindex="0" aria-selected="false">Classes</div><div class="nav-item active" role="button" tabindex="0" aria-selected="true">Spotlight</div><div class="nav-item" role="button" tabindex="0" aria-selected="false">Alliance</div><div class="nav-item" role="button" tabindex="0" aria-selected="false">Favourites</div></nav>
 <main><section class="profile-page" aria-label="Profile"><div class="profile-frame"><div class="profile-hero" id="profile-hero"><video class="profile-video" id="profile-video" playsinline muted loop></video><div class="profile-video-empty" id="profile-video-empty"><span>Profile video</span><small>Add a video to introduce yourself</small></div><div class="profile-avatar" id="profile-avatar"><img id="profile-photo-preview" alt="Profile photo" hidden><svg id="profile-avatar-placeholder" viewBox="0 0 200 200" role="img" aria-label="Profile picture placeholder"><circle cx="100" cy="100" r="100" fill="#d2d2d2"/><path d="M44 184c7-35 27-51 56-51s49 16 56 51" fill="#f7f7f7"/><path d="M65 81c0-34 14-54 36-54 24 0 37 20 37 54v20c-4 27-20 42-37 42S68 128 65 101z" fill="#777"/><path d="M61 83c-2-41 17-62 42-62 30 0 44 23 40 63-9-8-14-20-17-31-15 13-38 18-65 18z" fill="#222"/></svg></div></div><div class="profile-details"><h2 id="profile-display-name">Your name</h2><p id="profile-display-username">@username</p><p id="profile-display-bio"></p><a id="profile-display-website" target="_blank" rel="noopener" hidden></a></div></div></section>
 <div class="edit-profile-overlay" id="edit-profile-overlay" aria-hidden="true"><section class="edit-profile-panel" role="dialog" aria-modal="true" aria-labelledby="edit-profile-heading"><div class="edit-profile-heading-row"><h2 id="edit-profile-heading">Edit profile</h2><button type="button" class="edit-profile-close" id="edit-profile-close" aria-label="Close edit profile">×</button></div><div class="edit-profile-media-preview"><div class="edit-video-preview" id="edit-video-preview"><video id="edit-video-player" muted playsinline loop></video><span id="edit-video-placeholder">Profile video preview</span></div><div class="edit-photo-preview" id="edit-photo-preview"><img id="edit-photo-thumb" alt="Selected profile photo" hidden><span id="edit-photo-placeholder">Photo</span></div></div><div class="edit-profile-media-actions"><label class="edit-media-button">Change photo<input id="profile-photo-input" type="file" accept="image/*" hidden></label><label class="edit-media-button">Add/change video<input id="profile-video-input" type="file" accept="video/*" hidden></label><button type="button" class="edit-media-remove" id="remove-profile-media">Remove media</button></div><div class="photo-review-overlay" id="photo-review-overlay" aria-hidden="true"><section class="photo-review-panel" role="dialog" aria-modal="true" aria-labelledby="photo-review-title"><h2 id="photo-review-title" style="font-size:18px">Review photo</h2><p style="font:12px Arial,sans-serif;color:#555;margin-top:6px">Your complete photo is shown below. Choose Crop photo to adjust it, or use the full photo without cropping.</p><div class="photo-review-stage"><img id="photo-review-image" alt="Full selected photo"></div><div class="photo-review-actions"><button type="button" id="cancel-photo-review">Cancel</button><button type="button" id="crop-photo-now">Crop photo</button><button type="button" id="use-full-photo">Use full photo</button></div></section></div><div class="media-crop-overlay" id="media-crop-overlay" aria-hidden="true"><section class="media-crop-panel" role="dialog" aria-modal="true" aria-labelledby="media-crop-title"><h2 id="media-crop-title" style="font-size:18px;text-align:center">Crop photo</h2><p style="font:12px Arial,sans-serif;color:#aaa;margin-top:6px;text-align:center">Drag to reposition. Pinch or slide to zoom. The circular guide shows the visible profile photo area.</p><div class="media-crop-stage" id="media-crop-stage"><img id="media-crop-image" alt="Full photo crop preview" hidden><video id="media-crop-video" muted playsinline loop hidden></video><div class="crop-selection" id="crop-selection" aria-label="Square crop area"><span class="crop-resize-handle"></span></div></div><div class="crop-zoom-slider"><span>−</span><input id="crop-zoom" type="range" min="1" max="150" step="1" value="50" aria-label="Zoom photo in or out"><span>+</span><output id="crop-zoom-value" aria-live="polite">50%</output></div><div class="media-crop-controls"><label>Horizontal<input id="crop-x" type="range" min="0" max="100" value="50"></label><label>Vertical<input id="crop-y" type="range" min="0" max="100" value="50"></label></div><div class="media-crop-actions"><button type="button" id="cancel-media-crop" aria-label="Cancel crop">×</button><button type="button" id="apply-media-crop" aria-label="Confirm crop">✓</button></div></section></div><form id="edit-profile-form"><label>Full name<input id="edit-full-name" name="fullName" type="text" maxlength="60" placeholder="Your name"></label><label>Username<input id="edit-username" name="username" type="text" maxlength="30" placeholder="username"></label><label>Bio<textarea id="edit-bio" name="bio" rows="3" maxlength="160" placeholder="Write something about yourself"></textarea></label><label>Website<input id="edit-website" name="website" type="url" placeholder="https://example.com"></label><div class="edit-profile-actions"><button type="button" id="cancel-edit-profile">Cancel</button><button type="submit" id="save-edit-profile">Save changes</button></div></form></section></div></main>
@@ -822,5 +856,43 @@ function filterFeed(){const active=document.querySelector('nav .nav-item.active'
 })();
 </script>
 
+
+<script>
+(function(){
+ const menu=document.getElementById('profile-menu');
+ const menuButton=document.querySelector('.menu-dots');
+ const openDomains=document.getElementById('open-domains');
+ const view=document.getElementById('worldserva-domains-view');
+ const back=document.getElementById('domains-back');
+ const form=document.getElementById('domains-search-form');
+ const input=document.getElementById('domains-search-input');
+ const status=document.getElementById('domains-search-status');
+ const results=document.getElementById('domains-search-results');
+ if(!menu||!menuButton||!openDomains||!view)return;
+ function closeMenu(){menu.classList.remove('open');menuButton.setAttribute('aria-expanded','false');}
+ function openView(){closeMenu();view.classList.add('open');view.setAttribute('aria-hidden','false');document.body.classList.add('domains-view-open');input.focus();}
+ function closeView(){view.classList.remove('open');view.setAttribute('aria-hidden','true');document.body.classList.remove('domains-view-open');}
+ menuButton.addEventListener('click',function(){const open=menu.classList.toggle('open');menuButton.setAttribute('aria-expanded',open?'true':'false');});
+ openDomains.addEventListener('click',openView);
+ back.addEventListener('click',closeView);
+ document.addEventListener('keydown',function(event){if(event.key==='Escape'){closeView();closeMenu();}});
+ form.addEventListener('submit',async function(event){
+  event.preventDefault();const domain=input.value.trim();if(!domain)return;
+  const button=document.getElementById('domains-search-button');button.disabled=true;button.textContent='Searching…';status.textContent='Checking registrar availability…';results.textContent='';
+  try{
+   const response=await fetch('/api/v1/domains/availability',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({domain})});
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.error||'Availability could not be verified.');
+   status.textContent='Results for '+data.domain;
+   results.replaceChildren();
+   for(const provider of data.providers||[]){const row=document.createElement('div');row.className='domains-result-row';const label=provider.provider==='opensrs'?'OpenSRS':'CentralNic';let detail=provider.state==='not_configured'?'Sandbox connection not configured':provider.state==='error'?'Could not verify':provider.status==='available'?'Available':provider.status==='taken'?'Already registered':'Availability unverified';row.textContent=label+' — '+detail;results.appendChild(row);}
+   if(data.status==='available')status.textContent='At least one connected registrar reports this domain as available.';
+   else if(data.status==='taken')status.textContent='The connected registrars report this domain as registered.';
+   else if(data.status==='conflicting')status.textContent='The registrar results differ. Availability needs manual verification.';
+  }catch(error){status.textContent=error.message||'Availability could not be verified. Please try again.';}
+  finally{button.disabled=false;button.textContent='Search';}
+ });
+})();
+</script>
 </body>
 </html>

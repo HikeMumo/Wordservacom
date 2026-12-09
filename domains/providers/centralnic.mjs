@@ -1,14 +1,23 @@
 const OTE_BASE_URL = 'https://rest-ote.rrpproxy.net/v1';
 
 function normalizeCentralNicAvailability(payload) {
-  const value = payload?.property?.available ??
-    payload?.property?.availability ??
-    payload?.property ??
-    payload?.available ??
-    payload?.availability;
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new Error('CentralNic returned an invalid response.');
+  }
+  if (payload.code !== undefined && Number(payload.code) !== 200) {
+    throw new Error('CentralNic did not complete the availability command.');
+  }
+  const property = payload.property;
+  const value = property?.available ??
+    property?.availability ??
+    property?.status ??
+    payload.available ??
+    payload.availability ??
+    payload.status;
   if (value === true || String(value).toLowerCase() === 'available' || String(value) === '1') return 'available';
   if (value === false || String(value).toLowerCase() === 'unavailable' ||
-      String(value).toLowerCase() === 'not available' || String(value) === '0') return 'taken';
+      String(value).toLowerCase() === 'not available' || String(value).toLowerCase() === 'taken' ||
+      String(value) === '0') return 'taken';
   throw new Error('CentralNic returned an unrecognized availability response.');
 }
 

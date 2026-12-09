@@ -6,6 +6,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "test": "node --test domains/test/*.test.mjs"
   }
 }

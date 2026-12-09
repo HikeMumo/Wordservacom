@@ -8,6 +8,7 @@ on:
     paths:
       - "domains/**"
       - "server.mjs"
+      - "Index.html"
       - "package.json"
       - ".github/workflows/domains-tests.yml"
 

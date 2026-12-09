@@ -20,7 +20,8 @@ test('OpenSRS signs the exact Horizon XML body and parses status', () => {
   assert.match(request.xml, /<item key="action">LOOKUP<\/item>/);
   assert.match(request.xml, /<item key="no_cache">1<\/item>/);
   assert.match(request.signature, /^[a-f0-9]{32}$/);
-  assert.deepEqual(parseOpenSrsLookup('<item key="status">available</item><item key="response_code">210</item>'), { status: 'available' });
+  const response = `<OPS_envelope><item key="attributes"><dt_assoc><item key="status">available</item></dt_assoc></item><item key="response_code">210</item></OPS_envelope>`;
+  assert.deepEqual(parseOpenSrsLookup(response), { status: 'available' });
   assert.deepEqual(parseOpenSrsLookup('<item key="status">taken</item><item key="response_code">211</item>'), { status: 'taken' });
   assert.throws(() => parseOpenSrsLookup('<item key="response_code">720</item>'));
 });
@@ -38,10 +39,24 @@ test('CentralNic OT&E uses Basic auth and maps an availability response', async 
     called = true;
     assert.equal(url, 'https://rest-ote.rrpproxy.net/v1/domain/example.com/availability');
     assert.equal(options.headers.Authorization, 'Basic ' + Buffer.from('ote-user:ote-password').toString('base64'));
-    return { ok: true, json: async () => ({ property: { available: true } }) };
+    return { ok: true, json: async () => ({ code: 200, property: { available: true } }) };
   });
   assert.equal(called, true);
   assert.equal(result.status, 'available');
+});
+test('CentralNic never trusts an availability field inside a failed command envelope', async () => {
+  await assert.rejects(
+    checkCentralNicAvailability('example.com', {
+      CENTRALNIC_USERNAME: 'ote-user', CENTRALNIC_PASSWORD: 'ote-password'
+    }, async () => ({ ok: true, json: async () => ({ code: 401, property: { available: true } }) })),
+    /did not complete/
+  );
+});
+test('CentralNic maps an explicit taken result', async () => {
+  const result = await checkCentralNicAvailability('example.com', {
+    CENTRALNIC_USERNAME: 'ote-user', CENTRALNIC_PASSWORD: 'ote-password'
+  }, async () => ({ ok: true, json: async () => ({ code: 200, property: { status: 'taken' } }) }));
+  assert.equal(result.status, 'taken');
 });
 test('service never reports availability when no provider is configured', async () => {
   const result = await checkDomainAvailability('example.com', { env: {}, fetchImpl: async () => { throw new Error('must not run'); } });

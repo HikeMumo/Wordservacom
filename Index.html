@@ -885,7 +885,7 @@ function filterFeed(){const active=document.querySelector('nav .nav-item.active'
    if(!response.ok)throw new Error(data.error||'Availability could not be verified.');
    status.textContent='Results for '+data.domain;
    results.replaceChildren();
-   for(const provider of data.providers||[]){const row=document.createElement('div');row.className='domains-result-row';const label=provider.provider==='opensrs'?'OpenSRS':'CentralNic';let detail=provider.state==='not_configured'?'Sandbox connection not configured':provider.state==='error'?'Could not verify':provider.status==='available'?'Available':provider.status==='taken'?'Already registered':'Availability unverified';row.textContent=label+' — '+detail;results.appendChild(row);}
+   for(const provider of data.providers||[]){const row=document.createElement('div');row.className='domains-result-row';const label=provider.provider==='opensrs'?'OpenSRS':'CentralNic';let detail=provider.state==='not_configured'?'Coming soon':provider.state==='error'?'Could not verify':provider.status==='available'?'Available':provider.status==='taken'?'Already registered':'Availability unverified';row.textContent=label+' — '+detail;results.appendChild(row);}
    if(data.status==='available')status.textContent='At least one connected registrar reports this domain as available.';
    else if(data.status==='taken')status.textContent='The connected registrars report this domain as registered.';
    else if(data.status==='conflicting')status.textContent='The registrar results differ. Availability needs manual verification.';

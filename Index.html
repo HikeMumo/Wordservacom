@@ -101,7 +101,7 @@
         .profile-menu-description{display:block;margin-top:4px;font-family:Arial,sans-serif;font-size:12px;line-height:1.4;color:#ddd}
         .profile-menu-divider{height:1px;background:#444;margin:5px 0}
         body.profile-view .menu-dots{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
-        body.profile-view .menu-dots:focus-visible,.profile-menu-item:focus-visible{outline:2px solid #111;outline-offset:3px}
+        body.profile-view .menu-dots:focus-visible,.profile-menu-item:focus-visible{outline:2px solid #fff;outline-offset:3px}
         body.profile-view nav{display:none}
         body.profile-view main{top:0;justify-content:flex-start;align-items:stretch;background:#000}
         body.profile-view .profile-page{display:flex}
@@ -598,7 +598,7 @@ body:has(#world-inbox.open) .bottom-nav{
    profileMenu.classList.remove("open");profileMenuButton.setAttribute("aria-expanded","false");
  }
  function closeEditor(){editOverlay.classList.remove("open");editOverlay.setAttribute("aria-hidden","true");}
- document.getElementById("open-edit-profile").addEventListener("click",openEditor);
+ const editProfileMenuButton=document.getElementById("open-edit-profile");if(editProfileMenuButton)editProfileMenuButton.addEventListener("click",openEditor);
  document.getElementById("edit-profile-close").addEventListener("click",closeEditor);
  document.getElementById("cancel-edit-profile").addEventListener("click",closeEditor);
  editOverlay.addEventListener("click",function(e){if(e.target===editOverlay)closeEditor();});
@@ -644,7 +644,7 @@ body:has(#world-inbox.open) .bottom-nav{
    profileMenuButton.setAttribute("aria-expanded",isOpen?"true":"false");
  });
  const logoutButton=document.getElementById("logout-button");
- logoutButton.addEventListener("click",async function(){
+ if(logoutButton)logoutButton.addEventListener("click",async function(){
    if(logoutButton.disabled)return;
    logoutButton.disabled=true;
    const title=logoutButton.querySelector(".profile-menu-title");

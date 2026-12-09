@@ -73,12 +73,12 @@
         body.profile-view .menu-line{width:7px;height:7px;background:#fff;border-radius:50%}
         body.profile-view .search-icon{display:none}
         body.profile-view header{z-index:20}
-        .profile-menu{display:none;position:absolute;top:calc(100% - 4px);right:clamp(18px,5vw,76px);width:min(360px,calc(100vw - 36px));max-height:min(72vh,620px);overflow-y:auto;background:#fff;color:#111;padding:8px 0;z-index:30;box-shadow:0 8px 28px rgba(0,0,0,.14);border-radius:12px}
+        .profile-menu{display:none;position:absolute;top:calc(100% - 4px);right:clamp(18px,5vw,76px);width:min(360px,calc(100vw - 36px));max-height:min(72vh,620px);overflow-y:auto;background:#000;color:#fff;padding:8px 0;z-index:30;box-shadow:0 8px 28px rgba(0,0,0,.45);border:1px solid #444;border-radius:0}
         body.profile-view .profile-menu.open{display:block}
 
         .profile-menu.open{display:block}
         .profile-menu{left:clamp(12px,4vw,44px);right:auto;top:calc(100% - 4px);border-radius:0;box-shadow:0 8px 24px rgba(0,0,0,.28)}
-        .profile-menu-section{padding:12px 18px 6px;font-size:11px;letter-spacing:1.4px;font-weight:700;color:#777}
+        .profile-menu-section{padding:14px 18px 8px;font-size:12px;letter-spacing:1.6px;font-weight:700;color:#fff}
         .domains-view{display:none;position:fixed;inset:0;z-index:500;background:#000;color:#fff;overflow-y:auto;font-family:'Libre Baskerville',serif}
         .domains-view.open{display:block}
         .domains-view-header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,44px);border-bottom:1px solid #333;gap:12px}
@@ -95,13 +95,13 @@
         .domains-result-row{padding:10px 0;border-bottom:1px solid #444}
         .domains-availability-note{margin-top:38px!important;font-size:12px;color:#999!important}
         @media(max-width:480px){.domains-search-form{flex-direction:column}.domains-search-form button{min-height:48px}.domains-view-header{height:58px}}
-        .profile-menu-item{display:block;width:100%;padding:12px 18px;text-align:left;border:0;background:transparent;color:#111;font:inherit;cursor:pointer}
-        .profile-menu-item:active{background:#f1f1f1}
+        .profile-menu-item{display:block;width:100%;padding:14px 18px;text-align:left;border:0;background:#000;color:#fff;font:inherit;cursor:pointer}
+        .profile-menu-item:active{background:#222}
         .profile-menu-title{display:block;font-size:14px;font-weight:700;line-height:1.4}
-        .profile-menu-description{display:block;margin-top:3px;font-family:Arial,sans-serif;font-size:12px;line-height:1.4;color:#555}
-        .profile-menu-divider{height:1px;background:#e8e8e8;margin:5px 0}
+        .profile-menu-description{display:block;margin-top:4px;font-family:Arial,sans-serif;font-size:12px;line-height:1.4;color:#ddd}
+        .profile-menu-divider{height:1px;background:#444;margin:5px 0}
         body.profile-view .menu-dots{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
-        body.profile-view .menu-dots:focus-visible,.profile-menu-item:focus-visible{outline:2px solid #111;outline-offset:3px}
+        body.profile-view .menu-dots:focus-visible,.profile-menu-item:focus-visible{outline:2px solid #fff;outline-offset:3px}
         body.profile-view nav{display:none}
         body.profile-view main{top:0;justify-content:flex-start;align-items:stretch;background:#000}
         body.profile-view .profile-page{display:flex}
@@ -451,7 +451,7 @@ body:has(#world-inbox.open) .bottom-nav{
 
 </head>
 <body>
-<header><button class="menu-dots" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-menu"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></button><div class="logo-area"><img class="globe-icon" src="/worldserva-logo.svg" alt="WORLDSERVA logo"><span class="logo-text">WORLDSERVA</span></div><div class="profile-menu" id="profile-menu" role="menu" aria-label="Profile options"><div class="profile-menu-section" role="presentation">SERVICES</div><button class="profile-menu-item" id="open-domains" type="button" role="menuitem"><span class="profile-menu-title">Domains</span><span class="profile-menu-description">Search and manage internet domain names</span></button><div class="profile-menu-divider" aria-hidden="true"></div><button class="profile-menu-item" id="open-edit-profile" type="button" role="menuitem"><span class="profile-menu-title">Edit profile</span><span class="profile-menu-description">Change your name, bio, photo, or other details</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Account settings</span><span class="profile-menu-description">Access privacy, security, notifications, and language settings</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Privacy controls</span><span class="profile-menu-description">Make your account private/public, manage who can see your content</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Switch account</span><span class="profile-menu-description">Move between multiple logged-in accounts</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Share profile</span><span class="profile-menu-description">Copy a link or share your profile via other apps</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">QR code</span><span class="profile-menu-description">Generate a scannable code to share your profile</span></button><button class="profile-menu-item" type="button" role="menuitem"><span class="profile-menu-title">Archive/Download data</span><span class="profile-menu-description">Save or export your account information</span></button><div class="profile-menu-divider" aria-hidden="true"></div><button class="profile-menu-item" id="logout-button" type="button" role="menuitem"><span class="profile-menu-title">Log out</span><span class="profile-menu-description">Sign out of the account</span></button></div><svg class="search-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"></circle><line x1="21" y1="21" x2="15" y2="15"></line></svg></header>
+<header><button class="menu-dots" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-menu"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></button><div class="logo-area"><img class="globe-icon" src="/worldserva-logo.svg" alt="WORLDSERVA logo"><span class="logo-text">WORLDSERVA</span></div><div class="profile-menu" id="profile-menu" role="menu" aria-label="Services menu"><div class="profile-menu-section" role="presentation">SERVICES</div><button class="profile-menu-item" id="open-domains" type="button" role="menuitem"><span class="profile-menu-title">Domains</span><span class="profile-menu-description">Search and manage internet domain names</span></button></div><svg class="search-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"></circle><line x1="21" y1="21" x2="15" y2="15"></line></svg></header>
 <section class="domains-view" id="worldserva-domains-view" aria-hidden="true" aria-labelledby="domains-heading">
  <div class="domains-view-header"><button type="button" id="domains-back" aria-label="Back to WORLDSERVA">← Back</button><span>WORLDSERVA DOMAINS</span><span></span></div>
  <div class="domains-view-content">
@@ -598,7 +598,7 @@ body:has(#world-inbox.open) .bottom-nav{
    profileMenu.classList.remove("open");profileMenuButton.setAttribute("aria-expanded","false");
  }
  function closeEditor(){editOverlay.classList.remove("open");editOverlay.setAttribute("aria-hidden","true");}
- document.getElementById("open-edit-profile").addEventListener("click",openEditor);
+ const editProfileMenuButton=document.getElementById("open-edit-profile");if(editProfileMenuButton)editProfileMenuButton.addEventListener("click",openEditor);
  document.getElementById("edit-profile-close").addEventListener("click",closeEditor);
  document.getElementById("cancel-edit-profile").addEventListener("click",closeEditor);
  editOverlay.addEventListener("click",function(e){if(e.target===editOverlay)closeEditor();});
@@ -644,7 +644,7 @@ body:has(#world-inbox.open) .bottom-nav{
    profileMenuButton.setAttribute("aria-expanded",isOpen?"true":"false");
  });
  const logoutButton=document.getElementById("logout-button");
- logoutButton.addEventListener("click",async function(){
+ if(logoutButton)logoutButton.addEventListener("click",async function(){
    if(logoutButton.disabled)return;
    logoutButton.disabled=true;
    const title=logoutButton.querySelector(".profile-menu-title");

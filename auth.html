@@ -87,9 +87,11 @@ input:focus{border-color:#D6C29A!important}
 .trust-links a,a{color:#FFFFFF!important}
 a:hover{color:#D6C29A!important}
 
-/* Replace all white authentication-page typography and icons with champagne gold. */
+/* Final universal override for every authentication interface text node. */
 :root{--ws-white:#D6C29A!important;--ws-text:#D6C29A!important}
-html,body,body :is(h1,h2,h3,h4,h5,h6,p,label,a,span,small,strong,em,li,button,input,textarea,select),body svg{color:#D6C29A!important}
+html,body,body *{color:#D6C29A!important}
+body svg:not(.brand-logo):not([data-preserve-colors]) *,body svg:not(.brand-logo):not([data-preserve-colors]){stroke:currentColor}
+body svg:not(.brand-logo):not([data-preserve-colors]) :is(path,circle,rect,line,polyline,polygon){fill:currentColor}
 input::placeholder{color:#D6C29A!important;opacity:.7}
 .primary{background:#D6C29A!important;color:#080808!important;border-color:#D6C29A!important}
 </style>

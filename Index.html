@@ -1009,5 +1009,15 @@ function filterFeed(){const active=document.querySelector('nav .nav-item.active'
  });
 })();
 </script>
+
+<style id="worldserva-champagne-text-replacement">
+/* Replace the previous white typography and icon colour with champagne gold. */
+:root{--ws-white:#D6C29A!important;--ws-text:#D6C29A!important;--ws-champagne:#D6C29A!important}
+body,body :is(h1,h2,h3,h4,h5,h6,p,label,a,span,small,strong,em,li,dt,dd,legend,summary,figcaption,blockquote,th,td,button,input,textarea,select,option),body :is(svg,svg *){color:#D6C29A!important}
+body svg :is(path,circle,rect,line,polyline,polygon){stroke:currentColor}
+body :is(button.primary,.primary,.btn-primary,[data-primary="true"]){background:#D6C29A!important;color:#080808!important;border-color:#D6C29A!important}
+body :is(input,textarea,select){caret-color:#D6C29A!important}
+body :is(input,textarea,select)::placeholder{color:#D6C29A!important;opacity:.7}
+</style>
 </body>
 </html>

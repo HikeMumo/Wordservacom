@@ -132,6 +132,13 @@ async function getUser(req, res) {
   const value = parseCookies(req.headers.cookie || '')[COOKIE];
   const session = value && unseal(value);
   if (!session || !session.sid || !session.access_token || !session.refresh_token) { res.setHeader('Set-Cookie', clearCookie()); return null; }
+  // Invalidate cookies created before Remember me was introduced. They may still
+  // carry a seven-day Max-Age and must not silently bypass the new preference.
+  if (!Object.prototype.hasOwnProperty.call(session, 'remember')) {
+    await sessionRpc('revoke', session.sid);
+    res.setHeader('Set-Cookie', clearCookie());
+    return null;
+  }
   if (!(await sessionRpc('check', session.sid))) { res.setHeader('Set-Cookie', clearCookie()); return null; }
   let result = await supa('/auth/v1/user', 'GET', undefined, session.access_token);
   if (result.ok && result.data && result.data.id && result.data.email_confirmed_at) return result.data;
@@ -174,7 +181,7 @@ function publicInfoPage(route) {
       intro: 'A plain-language summary of the account and website data handling currently visible in this release.',
       sections: [
         ['Account information', 'When you register or sign in, your email address and any display name you provide are processed by Supabase Authentication.'],
-        ['Sessions and security', 'WORLDSERVA uses an encrypted, HttpOnly, Secure session cookie to keep you signed in. The cookie contains encrypted authentication tokens and has a seven-day browser lifetime. Authentication rate-limit counters are stored in a restricted database schema using hashed identifiers.'],
+        ['Sessions and security', 'WORLDSERVA uses an encrypted, HttpOnly, Secure session cookie. Without Remember me, it is a browser-session cookie; with Remember me, it can persist for up to seven days. Authentication rate-limit counters are stored in a restricted database schema using hashed identifiers.'],
         ['Hosting providers', 'The application is hosted by Render and uses Supabase for authentication and database services. These providers process data as required to operate the service.'],
         ['Browser storage', 'Some prototype features may save settings, drafts or other feature data in your browser. The exact data handled depends on the feature. Do not submit highly sensitive information to experimental features.'],
         ['Your choices', 'You can sign out to clear the browser session. This notice is a current summary, not a substitute for a complete jurisdiction-specific privacy policy. A verified privacy contact and detailed retention schedule must be published before broad public launch.']

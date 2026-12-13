@@ -163,8 +163,10 @@ function publicInfoPage(route) {
       title: 'About WORLDSERVA',
       intro: 'One platform to learn, connect, communicate and discover online services.',
       sections: [
-        ['Our purpose', 'WORLDSERVA is being developed as a connected destination for learning, communities, communication and useful online services. Features are released progressively; availability may vary while the platform is under development.'],
-        ['Use the official site', 'The current official service is hosted on Render. Check that the address is worldserva-secure.onrender.com before entering account credentials.']
+        ['Our purpose', 'WORLDSERVA is being developed as a connected destination for learning, communities, communication and useful online services. It is intended for people who want one place to learn, connect, communicate and discover online services. Features are released progressively; availability may vary while the platform is under development.'],
+        ['Project ownership', 'WORLDSERVA is an independently operated digital project. This staging website is not an announcement of affiliation with any other organization or service using a similar name. Legal operator and business contact details will be published here before public launch.'],
+        ['Authentication in practice', 'Sign-in and registration requests are checked by the WORLDSERVA server against the configured identity provider. Email confirmation is required. After verification, the server issues an encrypted HttpOnly Secure session cookie; the server checks the session and account status before granting access.'],
+        ['Use the official site', 'This is the WORLDSERVA staging service hosted on Render. Confirm the exact website address before entering account credentials.']
       ]
     },
     '/privacy': {
@@ -176,6 +178,33 @@ function publicInfoPage(route) {
         ['Hosting providers', 'The application is hosted by Render and uses Supabase for authentication and database services. These providers process data as required to operate the service.'],
         ['Browser storage', 'Some prototype features may save settings, drafts or other feature data in your browser. The exact data handled depends on the feature. Do not submit highly sensitive information to experimental features.'],
         ['Your choices', 'You can sign out to clear the browser session. This notice is a current summary, not a substitute for a complete jurisdiction-specific privacy policy. A verified privacy contact and detailed retention schedule must be published before broad public launch.']
+      ]
+    },
+    '/contact': {
+      title: 'Contact and support',
+      intro: 'WORLDSERVA support contact details are being finalized for the staging period.',
+      sections: [
+        ['Before contacting support', 'Do not send passwords, verification codes, session cookies or other sensitive account information. A verified support email and response expectations will be published before public launch.'],
+        ['Current status', 'This site is a staging release. If you encounter an access problem, retain the exact error message without sharing your password or verification code.']
+      ]
+    },
+    '/status': {
+      title: 'WORLDSERVA service status',
+      intro: 'Current release status: staging / limited preview.',
+      sections: [
+        ['Authentication', 'The application includes server-side account checks, email confirmation, encrypted HttpOnly Secure session cookies and server-side session validation. Availability depends on the configured identity and database services.'],
+        ['Platform features', 'Community, communication and domain-service features are being developed and tested progressively. Not every planned feature is available in this staging release.'],
+        ['Incident reporting', 'A public incident contact and live uptime monitor have not yet been published. This page is a release-status notice, not a real-time monitoring feed.']
+      ]
+    },
+    '/roadmap': {
+      title: 'WORLDSERVA roadmap',
+      intro: 'A transparent view of the work planned for the platform. Items are targets, not promises or statements that a feature is already live.',
+      sections: [
+        ['Current focus', 'Stabilize registration, email verification, sign-in, server-side sessions and the mobile authentication experience.'],
+        ['Next', 'Improve the public information and support experience, then continue testing the signed-in community and communication features.'],
+        ['In development', 'Prepare WORLDSERVA Domains and other online services for staged release, with availability and integrations clearly identified.'],
+        ['Before public launch', 'Publish verified operator and support details, complete privacy and terms review, connect the permanent custom domain and remove staging-only search restrictions only after launch approval.']
       ]
     },
     '/terms': {
@@ -193,7 +222,7 @@ function publicInfoPage(route) {
   const page = pages[route];
   if (!page) return null;
   const sections = page.sections.map(([heading, body]) => '<section><h2>' + heading + '</h2><p>' + body + '</p></section>').join('');
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><title>' + page.title + ' — WORLDSERVA</title><style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#050505;color:#fff;font-family:"Times New Roman",Times,serif}main{width:min(100% - 36px,760px);margin:0 auto;padding:32px 0 56px}a{color:#fff}header{display:flex;align-items:center;gap:12px;margin-bottom:42px}header img{width:44px;height:38px;object-fit:contain}header strong{font-size:21px;letter-spacing:1px}h1{font-size:30px;font-weight:normal;margin:0 0 12px} .intro{color:#ddd;font-size:18px;line-height:1.5;margin:0 0 34px}section{margin:26px 0}h2{font-size:20px;margin:0 0 8px;font-weight:bold}section p{font-size:16px;line-height:1.65;color:#ddd;margin:0}footer{margin-top:42px;padding-top:18px;border-top:1px solid #333;font-size:15px;color:#bbb}
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><title>${page.title} — WORLDSERVA</title><style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#050505;color:#fff;font-family:"Times New Roman",Times,serif}main{width:min(100% - 36px,760px);margin:0 auto;padding:32px 0 56px}a{color:#fff}header{display:flex;align-items:center;gap:12px;margin-bottom:42px}header img{width:44px;height:38px;object-fit:contain}header strong{font-size:21px;letter-spacing:1px}h1{font-size:30px;font-weight:normal;margin:0 0 12px} .intro{color:#ddd;font-size:18px;line-height:1.5;margin:0 0 34px}section{margin:26px 0}h2{font-size:20px;margin:0 0 8px;font-weight:bold}section p{font-size:16px;line-height:1.65;color:#ddd;margin:0}footer{margin-top:42px;padding-top:18px;border-top:1px solid #333;font-size:15px;color:#bbb}
 /* WORLDSERVA public pages — unified black + champagne-gold identity */
 :root{color-scheme:dark;--ws-bg:#080808;--ws-white:#FFFFFF;--ws-gold:#D6C29A;accent-color:#D6C29A}
 html,body{background:#080808!important;color:#FFFFFF!important}
@@ -203,14 +232,16 @@ header strong,h1,h2{color:#FFFFFF!important}
 header img{filter:none}
 a{color:#D6C29A!important}
 a:hover{color:#FFFFFF!important}
-</style></head><body><main><header><img src="/worldserva-logo.svg" alt=""><strong>WORLDSERVA</strong></header><h1>' + page.title + '</h1><p class="intro">' + page.intro + '</p>' + sections + '<footer><a href="/">Return to WORLDSERVA sign in</a></footer></main></body></html>`;
+</style></head><body><main><header><img src="/worldserva-logo.svg" alt=""><strong>WORLDSERVA</strong></header><h1>${page.title}</h1><p class="intro">${page.intro}</p>${sections} '<footer><a href="/">Return to WORLDSERVA sign in</a></footer></main></body></html>`;
 }
 
 async function handle(req, res) {
+  // This deployment is staging: keep all routes out of search indexes until launch.
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
   const url = new URL(req.url, 'https://worldserva.invalid');
   const route = url.pathname;
   if (route === '/healthz') return send(res, 200, { ok: true, service: 'worldserva-auth-gateway' });
-  if (['/about', '/privacy', '/terms'].includes(route) && req.method === 'GET') return send(res, 200, publicInfoPage(route));
+  if (['/about', '/privacy', '/terms', '/contact', '/status', '/roadmap'].includes(route) && req.method === 'GET') return send(res, 200, publicInfoPage(route));
   if (route.startsWith('/api/')) {
     if (req.method !== 'POST' && !(req.method === 'GET' && route === '/api/session')) {
       res.setHeader('Allow', 'GET, POST'); return send(res, 405, { error: 'Method not allowed.' });

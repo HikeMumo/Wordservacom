@@ -56,12 +56,30 @@ input::placeholder{color:#B8B0A1!important}
 a:hover{color:#E5D2AD!important}
 button:focus-visible,a:focus-visible{outline:2px solid #D6C29A!important;outline-offset:3px}
 
+
+/* WORLDSERVA — exact black + champagne-gold identity */
+:root{color-scheme:dark;--ws-bg:#080808;--ws-white:#FFFFFF;--ws-champagne:#D6C29A;accent-color:#D6C29A}
+html,body{background:#080808!important;color:#FFFFFF!important}
+.brand span{color:#FFFFFF!important;letter-spacing:2px}
+.brand-tagline{margin:-32px 0 28px;text-align:center;color:#D6C29A;font-size:15px;letter-spacing:.7px}
+.intro h1{color:#FFFFFF!important;font-size:clamp(22px,5vw,28px)!important}
+.intro p{color:#D6C29A!important;letter-spacing:2px;font-size:11px!important;font-weight:700}
+.tabs button.active{color:#D6C29A!important;border-color:#D6C29A!important}
+label{color:#FFFFFF!important}
+input{background:#111111!important;color:#FFFFFF!important;border:1px solid #51493d!important}
+input:focus{border-color:#D6C29A!important;box-shadow:0 0 0 1px rgba(214,194,154,.22)!important}
+.toggle,.secondary,.message{color:#D6C29A!important}
+.primary{background:#D6C29A!important;color:#080808!important;border:1px solid #D6C29A!important;text-transform:uppercase;letter-spacing:1.2px}
+.trust-links a,a{color:#FFFFFF!important}
+a:hover{color:#D6C29A!important}
+button:focus-visible,a:focus-visible{outline:2px solid #D6C29A!important;outline-offset:3px}
 </style>
 </head>
 <body>
 <main class="shell">
 <div class="brand"><img src="/worldserva-logo.svg" alt=""><span>WORLDSERVA</span></div>
-<div class="intro"><h1 id="heading">Welcome back</h1><p id="subheading">One platform to learn, connect, communicate and discover online services.</p></div>
+<p class="brand-tagline">The world, connected.</p>
+<div class="intro"><h1 id="heading">One platform. Endless possibilities.</h1><p id="subheading">LUXURY • POWER • EXCLUSIVITY</p></div>
 <div class="tabs" id="tabs"><button id="loginTab" class="active" type="button">Sign in</button><button id="signupTab" type="button">Create account</button></div>
 <form id="authForm" novalidate>
 <label id="nameWrap" class="name-field">Full name<input id="name" name="name" autocomplete="name" maxlength="80" placeholder="Your name"></label>

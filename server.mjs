@@ -34,8 +34,8 @@ function unseal(value) {
     return JSON.parse(Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString('utf8'));
   } catch { return null; }
 }
-function cookieHeader(value, maxAge = SESSION_SECONDS) {
-  return COOKIE + '=' + value + '; Path=/; HttpOnly; Secure; SameSite=Lax; Priority=High; Max-Age=' + maxAge;
+function cookieHeader(value, maxAge = null) {
+  return COOKIE + '=' + value + '; Path=/; HttpOnly; Secure; SameSite=Lax; Priority=High' + (Number.isFinite(maxAge) && maxAge > 0 ? '; Max-Age=' + maxAge : '');
 }
 function clearCookie() {
   return COOKIE + '=; Path=/; HttpOnly; Secure; SameSite=Lax; Priority=High; Max-Age=0';
@@ -112,10 +112,10 @@ async function readJson(req) {
   }
   return raw ? JSON.parse(raw) : {};
 }
-function saveSession(res, session, existingSid) {
+function saveSession(res, session, existingSid, rememberMe = false) {
   const sid = existingSid || crypto.randomBytes(32).toString('base64url');
-  const value = seal({ sid, access_token: session.access_token, refresh_token: session.refresh_token });
-  res.setHeader('Set-Cookie', cookieHeader(value));
+  const value = seal({ sid, access_token: session.access_token, refresh_token: session.refresh_token, remember: Boolean(rememberMe) });
+  res.setHeader('Set-Cookie', cookieHeader(value, rememberMe ? SESSION_SECONDS : null));
   return sid;
 }
 async function sessionRpc(action, sid) {
@@ -141,7 +141,7 @@ async function getUser(req, res) {
     res.setHeader('Set-Cookie', clearCookie());
     return null;
   }
-  saveSession(res, refreshed.data, session.sid);
+  saveSession(res, refreshed.data, session.sid, session.remember);
   result = await supa('/auth/v1/user', 'GET', undefined, refreshed.data.access_token);
   if (result.ok && result.data && result.data.id && result.data.email_confirmed_at) return result.data;
   res.setHeader('Set-Cookie', clearCookie());
@@ -279,7 +279,7 @@ async function handle(req, res) {
       if (result.data.access_token && result.data.refresh_token) {
         const createdUser = await supa('/auth/v1/user', 'GET', undefined, result.data.access_token);
         if (createdUser.ok && createdUser.data?.id && createdUser.data.email_confirmed_at) {
-          saveSession(res, result.data);
+          saveSession(res, result.data, undefined, Boolean(input.rememberMe));
           return send(res, 200, { ok: true, authenticated: true, message: 'Account created.' });
         }
         res.setHeader('Set-Cookie', clearCookie());
@@ -291,7 +291,7 @@ async function handle(req, res) {
       const result = await supa('/auth/v1/token?grant_type=password', 'POST', { email, password });
       if (!result.ok || !result.data.access_token) return send(res, 401, { error: 'Sign-in failed. Check your email and password.' });
       if (!result.data.user?.email_confirmed_at) return send(res, 403, { error: 'Confirm your email address before signing in. Enter the code sent to your inbox.' });
-      saveSession(res, result.data);
+      saveSession(res, result.data, undefined, Boolean(input.rememberMe));
       return send(res, 200, { ok: true, message: 'Signed in.' });
     }
     if (route === '/api/resend-otp') {
@@ -307,7 +307,7 @@ async function handle(req, res) {
       if (!result.ok || !result.data.access_token || !result.data.refresh_token) return send(res, 400, { error: result.data.msg || result.data.message || 'That code is invalid or expired. Request a new code.' });
       const verified = await supa('/auth/v1/user', 'GET', undefined, result.data.access_token);
       if (!verified.ok || !verified.data.id || !verified.data.email_confirmed_at) return send(res, 403, { error: 'Email verification could not be confirmed. Request a new code.' });
-      saveSession(res, result.data);
+      saveSession(res, result.data, undefined, Boolean(input.rememberMe));
       return send(res, 200, { ok: true, authenticated: true, message: 'Email verified.' });
     }
     if (route === '/api/verify-email') {

@@ -194,19 +194,13 @@ function publicInfoPage(route) {
   if (!page) return null;
   const sections = page.sections.map(([heading, body]) => '<section><h2>' + heading + '</h2><p>' + body + '</p></section>').join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><title>' + page.title + ' — WORLDSERVA</title><style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#050505;color:#fff;font-family:"Times New Roman",Times,serif}main{width:min(100% - 36px,760px);margin:0 auto;padding:32px 0 56px}a{color:#fff}header{display:flex;align-items:center;gap:12px;margin-bottom:42px}header img{width:44px;height:38px;object-fit:contain}header strong{font-size:21px;letter-spacing:1px}h1{font-size:30px;font-weight:normal;margin:0 0 12px} .intro{color:#ddd;font-size:18px;line-height:1.5;margin:0 0 34px}section{margin:26px 0}h2{font-size:20px;margin:0 0 8px;font-weight:bold}section p{font-size:16px;line-height:1.65;color:#ddd;margin:0}footer{margin-top:42px;padding-top:18px;border-top:1px solid #333;font-size:15px;color:#bbb}
-/* Shared black-and-gold theme for public information pages */
-:root{color-scheme:dark;--ws-black:#080808;--ws-surface:#0b0b0b;--ws-gold:#b7a88d;--ws-gold-light:#c7aa77;--ws-border:#252525;--ws-white:#f5f3ef;--ws-muted:#aaa;accent-color:var(--ws-gold-light)}
-html,body{background:var(--ws-black)!important;color:var(--ws-white)!important}
-header strong,h1,h2{color:var(--ws-white)!important}
-.intro,section p{color:var(--ws-muted)!important}
-footer{border-color:var(--ws-border)!important;color:var(--ws-muted)!important}
-a{color:var(--ws-white)!important}a:hover{color:var(--ws-gold-light)!important}
-
-/* WORLDSERVA black + champagne-gold public-page identity */
-:root{color-scheme:dark;--ws-bg:#080808;--ws-white:#FFFFFF;--ws-champagne:#D6C29A}
+/* WORLDSERVA public pages — unified black + champagne-gold identity */
+:root{color-scheme:dark;--ws-bg:#080808;--ws-white:#FFFFFF;--ws-gold:#D6C29A;accent-color:#D6C29A}
 html,body{background:#080808!important;color:#FFFFFF!important}
+main{background:#080808!important}
 header strong,h1,h2{color:#FFFFFF!important}
-.intro,section p,footer{color:#FFFFFF!important;opacity:.82}
+.intro,section p,footer{color:#FFFFFF!important;opacity:.86}
+header img{filter:none}
 a{color:#D6C29A!important}
 a:hover{color:#FFFFFF!important}
 </style></head><body><main><header><img src="/worldserva-logo.svg" alt=""><strong>WORLDSERVA</strong></header><h1>' + page.title + '</h1><p class="intro">' + page.intro + '</p>' + sections + '<footer><a href="/">Return to WORLDSERVA sign in</a></footer></main></body></html>`;

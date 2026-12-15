@@ -112,7 +112,7 @@
           <textarea id="wsai-input" rows="1" maxlength="6000" placeholder="Message WorldServa AI…" aria-label="Message WorldServa AI"></textarea>
           <button id="wsai-send" type="submit" aria-label="Send message">↑</button>
         </form>
-        <input id="wsai-upload-camera-input" type="file" accept="image/*" capture="environment" hidden><input id="wsai-upload-gallery-input" type="file" accept="image/*" hidden><input id="wsai-upload-files-input" type="file" multiple hidden>
+        <input id="wsai-upload-camera-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden><input id="wsai-upload-gallery-input" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="wsai-upload-files-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
         <div id="wsai-attachment-status"></div><div id="wsai-plugin-note">No plugins are connected yet.</div>
         <div class="wsai-compose-note">WorldServa AI can make mistakes. Check important information.</div>
       </div>
@@ -134,6 +134,8 @@
   const uploadGalleryInput=document.getElementById('wsai-upload-gallery-input');
   const uploadFilesInput=document.getElementById('wsai-upload-files-input');
   const attachStatus=document.getElementById('wsai-attachment-status');const pluginNote=document.getElementById('wsai-plugin-note');
+  let pendingImages=[];
+  const MAX_IMAGE_BYTES=2*1024*1024;
   let storageKey='worldserva-ai-chats-v2:guest';
   let chats=[];
   let activeId=null;
@@ -192,23 +194,46 @@
   newChatBtn.addEventListener('click',createChat);
   plus.addEventListener('click',()=>{const isOpen=attachMenu.classList.toggle('open');plus.setAttribute('aria-expanded',String(isOpen));});
   attachMenu.addEventListener('click',e=>{const option=e.target.closest('[data-attach]');if(!option)return;attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');pluginNote.classList.remove('open');if(option.dataset.attach==='camera')uploadCameraInput.click();if(option.dataset.attach==='photo')uploadGalleryInput.click();if(option.dataset.attach==='files')uploadFilesInput.click();if(option.dataset.attach==='plugins')pluginNote.classList.add('open');});
-  function chosenFile(file){if(!file)return;attachStatus.textContent='Selected: '+file.name+'. Image understanding is not yet connected to WorldServa AI, so this photo will not be sent.';}
-  uploadCameraInput.addEventListener('change',()=>chosenFile(uploadCameraInput.files[0]));
-  uploadGalleryInput.addEventListener('change',()=>chosenFile(uploadGalleryInput.files[0]));
-  uploadFilesInput.addEventListener('change',()=>{const files=Array.from(uploadFilesInput.files||[]);if(!files.length)return;attachStatus.textContent='Selected '+files.length+' file(s): '+files.map(file=>file.name).join(', ')+'. File transfer to WorldServa AI is not yet connected, so these files are not sent.';});
+  function addImageFiles(fileList){
+    const files=Array.from(fileList||[]);
+    if(!files.length)return;
+    const supported=files.filter(file=>['image/jpeg','image/png','image/webp'].includes(file.type));
+    const rejected=files.filter(file=>!['image/jpeg','image/png','image/webp'].includes(file.type));
+    const oversized=supported.filter(file=>file.size>MAX_IMAGE_BYTES);
+    const accepted=supported.filter(file=>file.size>0&&file.size<=MAX_IMAGE_BYTES);
+    const room=Math.max(0,3-pendingImages.length);
+    const chosen=accepted.slice(0,room);
+    Promise.all(chosen.map(file=>new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve({name:file.name,type:file.type,dataUrl:String(reader.result)});
+      reader.onerror=()=>reject(new Error('Could not read '+file.name));
+      reader.readAsDataURL(file);
+    }))).then(items=>{
+      pendingImages=pendingImages.concat(items);
+      const names=pendingImages.map(item=>item.name).join(', ');
+      const notes=[];
+      if(rejected.length)notes.push(rejected.length+' unsupported file(s) skipped');
+      if(oversized.length)notes.push(oversized.length+' image(s) exceeded 2 MB');
+      if(accepted.length>chosen.length)notes.push('maximum of 3 images per message');
+      attachStatus.textContent=(pendingImages.length?'Ready to send: '+names+'. ':'')+notes.join('; ');
+    }).catch(error=>{attachStatus.textContent=error.message;});
+  }
+  uploadCameraInput.addEventListener('change',()=>{addImageFiles(uploadCameraInput.files);uploadCameraInput.value='';});
+  uploadGalleryInput.addEventListener('change',()=>{addImageFiles(uploadGalleryInput.files);uploadGalleryInput.value='';});
+  uploadFilesInput.addEventListener('change',()=>{addImageFiles(uploadFilesInput.files);uploadFilesInput.value='';});
   document.addEventListener('click',e=>{if(!e.target.closest('#wsai-plus-wrap')){attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open')){if(panel.classList.contains('wsai-sidebar-open'))closeSidebar();else close();}});
   function resizeInput(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px';}
   input.addEventListener('input',resizeInput);
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
   form.addEventListener('submit',async e=>{
-    e.preventDefault();const prompt=input.value.trim();if(!prompt||busy)return;
+    e.preventDefault();const prompt=input.value.trim();if((!prompt&&!pendingImages.length)||busy)return;
     if(!current())createChat();
-    const chat=current();input.value='';resizeInput();chat.messages.push({role:'user',content:prompt});chat.title=titleFor(chat.messages);chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderChat();
+    const chat=current();input.value='';resizeInput();const imageBatch=pendingImages.slice();pendingImages=[];attachStatus.textContent='';chat.messages.push({role:'user',content:prompt+(imageBatch.length?' [Attached '+imageBatch.length+' image(s): '+imageBatch.map(item=>item.name).join(', ')+']':'')});chat.title=titleFor(chat.messages);chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderChat();
     busy=true;sendBtn.disabled=true;sendBtn.textContent='…';
     const pending=bubble({role:'assistant',content:'WorldServa AI is thinking…',pending:true});
     try{
-      const response=await fetch('/api/worldserva-ai',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({messages:chat.messages.slice(-24).map(m=>({role:m.role,content:m.content}))})});
+      const response=await fetch('/api/worldserva-ai',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({messages:chat.messages.slice(-24).map((m,index,arr)=>({role:m.role,content:imageBatch.length&&index===arr.length-1?([{type:'text',text:prompt||'Please inspect the attached image(s) and describe what you can determine.'},...imageBatch.map(item=>({type:'image_url',image_url:{url:item.dataUrl}}))]):m.content}))})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.error||'WorldServa AI could not respond. Please try again.');
       const reply=data.reply||'No response was returned.';pending.textContent=reply;pending.classList.remove('pending');

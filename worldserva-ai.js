@@ -112,7 +112,7 @@
           <textarea id="wsai-input" rows="1" maxlength="6000" placeholder="Message WorldServa AI…" aria-label="Message WorldServa AI"></textarea>
           <button id="wsai-send" type="submit" aria-label="Send message">↑</button>
         </form>
-        <input id="wsai-upload-camera-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden><input id="wsai-upload-gallery-input" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="wsai-upload-files-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        <input id="wsai-upload-camera-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden><input id="wsai-upload-gallery-input" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="wsai-upload-files-input" type="file" multiple hidden>
         <div id="wsai-attachment-status"></div><div id="wsai-plugin-note">No plugins are connected yet.</div>
         <div class="wsai-compose-note">WorldServa AI can make mistakes. Check important information.</div>
       </div>
@@ -238,7 +238,7 @@
       if(!response.ok)throw new Error(data.error||'WorldServa AI could not respond. Please try again.');
       const reply=data.reply||'No response was returned.';pending.textContent=reply;pending.classList.remove('pending');
       chat.messages.push({role:'assistant',content:reply});chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderHistory();feed.scrollTop=feed.scrollHeight;
-    }catch(err){pending.textContent=err.message;pending.classList.remove('pending');pending.classList.add('error');chat.messages.pop();save();}
+    }catch(err){pending.textContent=err.message;pending.classList.remove('pending');pending.classList.add('error');chat.messages.pop();if(imageBatch.length){pendingImages=imageBatch.concat(pendingImages).slice(0,3);attachStatus.textContent='Image(s) retained for retry: '+pendingImages.map(item=>item.name).join(', ');}save();}
     finally{busy=false;sendBtn.disabled=false;sendBtn.textContent='↑';input.focus();}
   });
 })();

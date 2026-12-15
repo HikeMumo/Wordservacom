@@ -1044,5 +1044,34 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 (function(){try{const params=new URLSearchParams(location.search);if(params.get('boot')!=='1')return;const screen=document.getElementById('ws-boot-screen');if(!screen)return;window.setTimeout(function(){screen.classList.add('ws-boot-exit');const url=new URL(location.href);url.searchParams.delete('boot');history.replaceState(null,'',url.pathname+url.search+url.hash);window.setTimeout(function(){screen.remove();},750);},20000);}catch(_){}}
 )();
 </script>
+
+<style id="worldserva-ai-interface">
+#worldserva-ai-overlay{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:12px;color:#D6C29A}
+#worldserva-ai-overlay.open{display:flex}
+#worldserva-ai-panel{width:min(100%,760px);height:min(92dvh,850px);display:flex;flex-direction:column;background:#080808;border:1px solid #D6C29A;border-radius:18px;overflow:hidden;box-shadow:0 0 35px #D6C29A22}
+.wsai-header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid #D6C29A55;gap:10px}
+.wsai-brand{font-size:18px;font-weight:800;letter-spacing:2px;color:#D6C29A}.wsai-sub{font-size:11px;opacity:.75;margin-top:4px;color:#D6C29A}
+.wsai-actions{display:flex;gap:8px}.wsai-actions button,.wsai-send{border:1px solid #D6C29A;background:#080808;color:#D6C29A;border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer}
+#wsai-feed{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px}
+.wsai-message{max-width:88%;padding:12px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14px}
+.wsai-message.assistant{align-self:flex-start;background:#15120d;border:1px solid #D6C29A55;color:#D6C29A}
+.wsai-message.user{align-self:flex-end;background:#D6C29A;color:#080808}
+.wsai-message.pending{opacity:.75}.wsai-message.error{border-color:#a44;color:#f99}
+#wsai-form{display:flex;gap:8px;padding:12px;border-top:1px solid #D6C29A55}
+#wsai-input{flex:1;min-width:0;resize:none;max-height:120px;background:#111;color:#D6C29A;border:1px solid #D6C29A88;border-radius:12px;padding:12px;font:inherit;outline:none}
+#wsai-input::placeholder{color:#D6C29A99}#wsai-send:disabled{opacity:.5;cursor:wait}
+@media(max-width:480px){#worldserva-ai-overlay{padding:0}#worldserva-ai-panel{height:100dvh;border-radius:0}.wsai-brand{font-size:16px}}
+</style>
+<section id="worldserva-ai-overlay" aria-hidden="true" aria-label="WorldServa AI">
+ <div id="worldserva-ai-panel" role="dialog" aria-modal="true" aria-labelledby="wsai-title">
+  <header class="wsai-header"><div><div class="wsai-brand" id="wsai-title">WORLDSERVA AI</div><div class="wsai-sub">THE WORLD, CONNECTED.</div></div>
+   <div class="wsai-actions"><button type="button" id="wsai-clear">New chat</button><button type="button" id="wsai-close" aria-label="Close WorldServa AI">✕</button></div>
+  </header>
+  <div id="wsai-feed" aria-live="polite"><div class="wsai-message assistant">Hello. I am WorldServa AI. How can I help you today?</div></div>
+  <form id="wsai-form"><textarea id="wsai-input" rows="1" maxlength="6000" placeholder="Message WorldServa AI…" aria-label="Message WorldServa AI" required></textarea><button class="wsai-send" id="wsai-send" type="submit">Send</button></form>
+ </div>
+</section>
+<script src="/worldserva-ai.js"></script>
+
 </body>
 </html>

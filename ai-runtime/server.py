@@ -3,6 +3,9 @@ import os
 import time
 import uuid
 from typing import Literal
+import base64
+import binascii
+import re
 
 import httpx
 from fastapi import FastAPI, Header, HTTPException
@@ -11,6 +14,7 @@ from pydantic import BaseModel, Field
 API_KEY = os.environ.get("WORLDSERVA_AI_MODEL_API_KEY", "").strip()
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://ollama:11434").rstrip("/")
 DEFAULT_MODEL = os.environ.get("WORLDSERVA_AI_MODEL", "qwen2.5:3b")
+VISION_MODEL = os.environ.get("WORLDSERVA_AI_VISION_MODEL", "qwen2.5vl:3b")
 if len(API_KEY) < 32:
     raise RuntimeError("WORLDSERVA_AI_MODEL_API_KEY must be a generated secret of at least 32 characters.")
 
@@ -19,7 +23,7 @@ app = FastAPI(title="WorldServa AI Private Model Gateway", docs_url=None, redoc_
 
 class Message(BaseModel):
     role: Literal["system", "user", "assistant"]
-    content: str = Field(min_length=1, max_length=6000)
+    content: str | list[dict] = Field()
 
 
 class ChatRequest(BaseModel):
@@ -47,9 +51,55 @@ async def chat(body: ChatRequest, authorization: str | None = Header(default=Non
     if not model or len(model) > 120:
         raise HTTPException(status_code=400, detail="Invalid model name.")
 
+    ollama_messages = []
+    contains_images = False
+    for item in body.messages:
+        if isinstance(item.content, str):
+            if not item.content.strip() or len(item.content) > 6000:
+                raise HTTPException(status_code=400, detail="Invalid message text.")
+            ollama_messages.append({"role": item.role, "content": item.content})
+            continue
+        if item.role != "user" or len(item.content) < 2 or len(item.content) > 4:
+            raise HTTPException(status_code=400, detail="Invalid image message.")
+        text_parts = []
+        images = []
+        for part in item.content:
+            if part.get("type") == "text" and isinstance(part.get("text"), str):
+                text_parts.append(part["text"])
+            elif part.get("type") == "image_url":
+                url = (part.get("image_url") or {}).get("url", "")
+                match = re.fullmatch(r"data:image/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)", url)
+                if not match or len(images) >= 3 or len(match.group(1)) > 2800000:
+                    raise HTTPException(status_code=400, detail="Use up to three JPEG, PNG or WebP images, each no larger than 2 MB.")
+                try:
+                    decoded = base64.b64decode(match.group(1), validate=True)
+                except (binascii.Error, ValueError):
+                    raise HTTPException(status_code=400, detail="Invalid image encoding.")
+                if not decoded or len(decoded) > 2 * 1024 * 1024:
+                    raise HTTPException(status_code=400, detail="Each image must be no larger than 2 MB.")
+                mime = url[5:].split(";", 1)[0]
+                valid_signature = (
+                    (mime == "image/jpeg" and decoded.startswith(b"\xff\xd8\xff"))
+                    or (mime == "image/png" and decoded.startswith(b"\x89PNG\r\n\x1a\n"))
+                    or (mime == "image/webp" and len(decoded) >= 12 and decoded[:4] == b"RIFF" and decoded[8:12] == b"WEBP")
+                )
+                if not valid_signature:
+                    raise HTTPException(status_code=400, detail="The image content does not match its file type.")
+                images.append(base64.b64encode(decoded).decode("ascii"))
+                contains_images = True
+            else:
+                raise HTTPException(status_code=400, detail="Unsupported message attachment.")
+        if not text_parts or not "".join(text_parts).strip() or sum(map(len, text_parts)) > 6000 or not images:
+            raise HTTPException(status_code=400, detail="Include a question and at least one supported image.")
+        ollama_messages.append({"role": item.role, "content": "\n".join(text_parts), "images": images})
+
+    selected_model = VISION_MODEL if contains_images else model
+    if not selected_model or len(selected_model) > 120:
+        raise HTTPException(status_code=400, detail="Invalid vision model name.")
+
     payload = {
-        "model": model,
-        "messages": [item.model_dump() for item in body.messages],
+        "model": selected_model,
+        "messages": ollama_messages,
         "stream": False,
         "options": {
             "temperature": body.temperature,
@@ -77,6 +127,6 @@ async def chat(body: ChatRequest, authorization: str | None = Header(default=Non
         "id": "wsai-" + uuid.uuid4().hex,
         "object": "chat.completion",
         "created": int(time.time()),
-        "model": model,
+        "model": selected_model,
         "choices": [{"index": 0, "message": {"role": "assistant", "content": answer}, "finish_reason": "stop"}],
     }

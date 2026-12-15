@@ -299,7 +299,7 @@ async function handle(req, res) {
       return send(res, 200, { ok: true, confirmationRequired: true, message: 'Enter the verification code sent to your email address.' });
     }
     if (route === '/api/password-reset-request') {
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return send(res, 400, { error: 'Enter a valid email address.' });
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(res, 400, { error: 'Enter a valid email address.' });
       const redirect = PUBLIC_APP_URL + '/auth/confirm?mode=reset';
       const result = await supa('/auth/v1/recover?redirect_to=' + encodeURIComponent(redirect), 'POST', { email });
       if (!result.ok) return send(res, result.status === 429 ? 429 : 400, { error: result.data.msg || result.data.message || 'We could not request a password reset. Please try again later.' });
@@ -397,8 +397,8 @@ async function handle(req, res) {
   }
 
   if (route === '/auth/confirm') {
-    const user = authReady() ? await getUser(req, res) : null;
-    if (user) { res.writeHead(302, { Location: '/' }); return res.end(); }
+    // Confirmation and recovery callbacks must reach the browser handler even
+    // when a previous WORLDSERVA session cookie is still present.
     return authPage(res);
   }
 

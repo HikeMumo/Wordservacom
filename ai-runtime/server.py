@@ -79,8 +79,8 @@ async def chat(body: ChatRequest, authorization: str | None = Header(default=Non
                     raise HTTPException(status_code=400, detail="Each image must be no larger than 2 MB.")
                 mime = url[5:].split(";", 1)[0]
                 valid_signature = (
-                    (mime == "image/jpeg" and decoded.startswith(b"\xff\\xd8\xff"))
-                    or (mime == "image/png" and decoded.startswith(b"\x89PNG\r\n\\x1a\n"))
+                    (mime == "image/jpeg" and decoded.startswith(b"\xff\xd8\xff"))
+                    or (mime == "image/png" and decoded.startswith(b"\x89PNG\r\n\x1a\n"))
                     or (mime == "image/webp" and len(decoded) >= 12 and decoded[:4] == b"RIFF" and decoded[8:12] == b"WEBP")
                 )
                 if not valid_signature:

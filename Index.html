@@ -1047,7 +1047,9 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
   const screen=document.getElementById('ws-boot-screen');
   if(!screen)return;
   const params=new URLSearchParams(window.location.search);
-  if(params.get('boot')!=='1'){screen.remove();return;}
+  let sessionTrigger=false;
+  try{sessionTrigger=sessionStorage.getItem('ws_show_boot_welcome')==='1';sessionStorage.removeItem('ws_show_boot_welcome');}catch(e){}
+  if(params.get('boot')!=='1'&&!sessionTrigger){screen.remove();return;}
   screen.style.display='flex';
   document.documentElement.classList.add('ws-welcome-active');
   const started=Date.now();

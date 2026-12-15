@@ -598,6 +598,14 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
 .profile-menu-item:active,.profile-menu-item:hover{background:#17130d!important}
 .profile-menu-description{color:#D6C29A!important}
 </style>
+
+    <style id="worldserva-welcome-prepaint">
+      html.ws-welcome-preload body { visibility: hidden !important; }
+      html.ws-welcome-preload #ws-boot-screen { display: flex !important; visibility: visible !important; }
+    </style>
+    <script id="worldserva-welcome-prepaint-script">
+      document.documentElement.classList.add('ws-welcome-preload');
+    </script>
 </head>
 <body>
 <header><button class="menu-dots" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-menu"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></button><div class="logo-area"><img class="globe-icon" src="/worldserva-logo.svg" alt="WORLDSERVA logo"><span class="logo-text">WORLDSERVA</span></div><div class="profile-menu" id="profile-menu" role="menu" aria-label="Features menu"></div><svg class="search-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"></circle><line x1="21" y1="21" x2="15" y2="15"></line></svg></header>
@@ -1079,6 +1087,7 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
     window.setTimeout(function(){
       screen.remove();
       document.documentElement.classList.remove('ws-welcome-active');
+      document.documentElement.classList.remove('ws-welcome-preload');
     },950);
   }
   window.setTimeout(finish,Math.max(0,duration-(Date.now()-started)));

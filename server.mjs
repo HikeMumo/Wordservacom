@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { handleDomainsApi } from './domains/routes.mjs';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const AI_CORE_INSTRUCTIONS = fs.readFileSync(path.join(ROOT, 'ai-knowledge', 'CORE_INSTRUCTIONS.md'), 'utf8');
 
 const PORT = Number(process.env.PORT || 10000);
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
@@ -295,7 +296,7 @@ async function handle(req, res) {
           body: JSON.stringify({
             model: modelName,
             messages: [
-              { role: 'system', content: 'You are WORLDSERVA AI, the official intelligent assistant within the WORLDSERVA platform. Answer helpfully, accurately and clearly. Respect privacy and safety. Do not claim you can access user accounts, website internals or perform actions unless a tool explicitly grants that capability. Identify yourself as WorldServa AI.' },
+              { role: 'system', content: AI_CORE_INSTRUCTIONS },
               ...safeMessages
             ],
             temperature: 0.7,

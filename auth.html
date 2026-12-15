@@ -96,28 +96,31 @@ input::placeholder{color:#D6C29A!important;opacity:.7}
 .primary{background:#D6C29A!important;color:#080808!important;border-color:#D6C29A!important}
 .remember-row{display:flex;align-items:center;gap:10px;margin-top:0;color:#fff;font-size:15px;cursor:pointer}.remember-row input{width:18px;height:18px;margin:0;flex:0 0 18px;accent-color:#D6C29A}
 
-/* Auth layout aligned with WORLDSERVA Domains reference (same Times typography, 900px split layout, spacing and form treatment). */
-body{display:block!important;min-height:100dvh;padding:28px 18px!important;align-items:initial!important;justify-content:initial!important}
-.shell{width:min(100%,900px)!important;margin:0 auto!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(300px,390px)!important;column-gap:44px!important;align-content:start!important}
+/* Coherent auth layout: match Domains' 900px split panel and clean mobile stacking. */
+body{display:block!important;min-height:100dvh;padding:28px 18px!important}
+.shell{width:min(100% - 36px,900px)!important;margin:0 auto!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(300px,390px)!important;column-gap:44px!important;align-content:start!important}
 .brand{grid-column:1/-1!important;justify-content:flex-start!important;margin:0 0 8px!important;gap:12px!important}
 .brand img{width:46px!important;height:46px!important}
-.brand span{font-size:17px!important;letter-spacing:1.5px!important}
+.brand span{font-size:17px!important;letter-spacing:1.5px!important;color:#f5f3ef!important}
 .brand-tagline{grid-column:1/-1!important;margin:0 0 20px!important;text-align:left!important;color:#D6C29A!important;font-size:10px!important;letter-spacing:3.5px!important}
 .intro{grid-column:1!important;grid-row:3!important;text-align:left!important;margin:0!important;padding:10px 0 0!important}
 .intro h1{font-size:clamp(34px,5vw,48px)!important;font-weight:400!important;line-height:1.16!important;margin:0 0 12px!important;color:#D6C29A!important}
 .intro p{max-width:440px!important;color:#aaa49a!important;font-size:16px!important;line-height:1.75!important;letter-spacing:0!important;font-weight:400!important}
 .tabs{grid-column:2!important;grid-row:3!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:0!important;margin:0 0 18px!important;border-bottom:1px solid #39352e!important;align-self:start!important}
-.tabs button{padding:12px 8px!important;color:#aaa49a!important;font:inherit!important;font-size:15px!important;border:0!important;border-bottom:2px solid transparent!important}
+.tabs button{padding:12px 8px!important;color:#aaa49a!important;font:15px "Times New Roman",Times,serif!important;border:0!important;border-bottom:2px solid transparent!important}
 .tabs button.active{color:#D6C29A!important;border-bottom-color:#D6C29A!important}
 #authForm{grid-column:2!important;grid-row:4!important;display:grid!important;gap:0!important;padding:22px 26px 26px!important;background:#0d0d0d!important;border:1px solid #39352e!important}
-#authForm label{display:block!important;margin:14px 0 7px!important;color:#ded8cc!important;font-size:13px!important}
+#authForm label:not(.remember-row){display:block!important;margin:14px 0 7px!important;color:#ded8cc!important;font-size:13px!important}
 #authForm input:not([type=checkbox]){width:100%!important;min-height:46px!important;margin:0!important;padding:11px 13px!important;border:1px solid #4b463d!important;border-radius:0!important;background:#080808!important;color:#fff!important;font:16px "Times New Roman",Times,serif!important}
 #authForm input:focus{border-color:#D6C29A!important;box-shadow:0 0 0 2px #D6C29A28!important}
 #authForm .password{position:relative!important}
 #authForm .password input{padding-right:54px!important}
 #authForm .toggle{right:4px!important;top:4px!important;bottom:auto!important;width:42px!important;height:38px!important;color:#D6C29A!important}
-#authForm .remember-row{display:flex!important;align-items:flex-start!important;gap:10px!important;margin-top:16px!important;color:#aaa49a!important;font-size:12px!important;line-height:1.5!important}
-#authForm .remember-row input{margin-top:3px!important;accent-color:#D6C29A!important}
+#authForm .remember-row{display:flex!important;align-items:flex-start!important;gap:10px!important;margin:16px 0 0!important;color:#aaa49a!important;font-size:12px!important;line-height:1.55!important}
+#authForm .remember-row.hidden{display:none!important}
+#authForm .remember-row input[type=checkbox]{flex:0 0 18px!important;width:18px!important;height:18px!important;margin:3px 0 0!important;accent-color:#D6C29A!important}
+#authForm #termsWrap{white-space:normal!important;overflow-wrap:normal!important}
+#authForm #termsWrap a{display:inline!important;white-space:normal!important}
 #authForm .primary{width:100%!important;min-height:49px!important;margin-top:20px!important;padding:12px!important;border:1px solid #D6C29A!important;border-radius:0!important;background:#D6C29A!important;color:#080808!important;font:bold 15px "Times New Roman",Times,serif!important;text-transform:none!important;letter-spacing:0!important}
 #forgotPassword{grid-column:2!important;grid-row:5!important;justify-self:end!important;margin:12px 0 0!important}
 .message{grid-column:2!important;grid-row:6!important;min-height:24px!important;margin:14px 0 0!important;text-align:left!important;color:#D6C29A!important;font-size:13px!important}
@@ -125,7 +128,21 @@ body{display:block!important;min-height:100dvh;padding:28px 18px!important;align
 .shell>.hint{grid-column:2!important;grid-row:8!important;margin:14px 0 0!important;text-align:left!important;color:#89837a!important;font-size:11px!important;line-height:1.6!important}
 .trust-links{grid-column:1/-1!important;grid-row:9!important;justify-content:flex-start!important;gap:18px!important;margin:28px 0 0!important;padding-top:22px!important;border-top:1px solid #39352e!important;font-size:12px!important}
 .trust-links a{color:#D6C29A!important;text-decoration:none!important}
-@media(max-width:720px){.shell{grid-template-columns:minmax(0,1fr)!important;column-gap:0!important}.brand,.brand-tagline,.intro,.tabs,#authForm,#forgotPassword,.message,#confirmation,.shell>.hint,.trust-links{grid-column:1!important}.intro{grid-row:3!important;padding:0!important;margin:0 0 26px!important}.intro h1{font-size:34px!important}.tabs{grid-row:4!important;margin-bottom:18px!important}.tabs button{font-size:15px!important}#authForm{grid-row:5!important;padding:20px!important}#forgotPassword{grid-row:6!important}.message{grid-row:7!important}#confirmation{grid-row:8!important}.shell>.hint{grid-row:9!important}.trust-links{grid-row:10!important}.brand-tagline{margin-bottom:16px!important}}
+@media(max-width:720px){
+ body{padding:22px 18px!important}
+ .shell{grid-template-columns:minmax(0,1fr)!important;column-gap:0!important}
+ .brand,.brand-tagline,.intro,.tabs,#authForm,#forgotPassword,.message,#confirmation,.shell>.hint,.trust-links{grid-column:1!important}
+ .brand-tagline{margin-bottom:18px!important}
+ .intro{grid-row:3!important;padding:0!important;margin:0 0 26px!important}
+ .intro h1{font-size:34px!important}
+ .tabs{grid-row:4!important;margin-bottom:18px!important}
+ #authForm{grid-row:5!important;padding:20px!important}
+ #forgotPassword{grid-row:6!important}
+ .message{grid-row:7!important}
+ #confirmation{grid-row:8!important}
+ .shell>.hint{grid-row:9!important}
+ .trust-links{grid-row:10!important}
+}
 </style>
 </head>
 <body>
@@ -188,16 +205,3 @@ fetch('/api/session',{credentials:'same-origin'}).then(r=>r.json()).then(s=>{if(
 })();
 </script>
 </body></html>
-/* Mobile auth cleanup: signup must not show Remember me; consent copy wraps as one readable block. */
-#authForm #rememberWrap.hidden{display:none!important}
-#authForm #termsWrap{display:flex!important;align-items:flex-start!important;gap:10px!important;flex-wrap:nowrap!important;line-height:1.55!important}
-#authForm #termsWrap.hidden{display:none!important}
-#authForm #termsWrap input[type=checkbox]{flex:0 0 18px!important;width:18px!important;height:18px!important;margin:3px 0 0!important}
-#authForm #termsWrap a{display:inline!important;white-space:normal!important}
-#authForm #rememberWrap{display:flex!important;align-items:center!important;gap:10px!important}
-#authForm #rememberWrap input[type=checkbox]{flex:0 0 18px!important;width:18px!important;height:18px!important;margin:0!important}
-#authForm #confirmWrap.hidden{display:none!important}
-@media(max-width:720px){
- #authForm #termsWrap{font-size:12px!important;line-height:1.6!important}
- #authForm .primary{font-size:15px!important}
-}

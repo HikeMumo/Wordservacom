@@ -1046,10 +1046,9 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 (function(){
   const screen=document.getElementById('ws-boot-screen');
   if(!screen)return;
-  const params=new URLSearchParams(window.location.search);
-  let sessionTrigger=false;
-  try{sessionTrigger=sessionStorage.getItem('ws_show_boot_welcome')==='1';sessionStorage.removeItem('ws_show_boot_welcome');}catch(e){}
-  if(params.get('boot')!=='1'&&!sessionTrigger){screen.remove();return;}
+  // Show the welcome screen on every fresh visit to the homepage,
+  // not only after authentication or when a special URL parameter is present.
+  try{sessionStorage.removeItem('ws_show_boot_welcome');}catch(e){}
   screen.style.display='flex';
   document.documentElement.classList.add('ws-welcome-active');
   const started=Date.now();

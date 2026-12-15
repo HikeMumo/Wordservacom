@@ -108,9 +108,12 @@
       <div id="wsai-feed" aria-live="polite"></div>
       <div class="wsai-compose-area">
         <form id="wsai-form">
+          <div id="wsai-plus-wrap"><button id="wsai-plus" type="button" aria-label="Add attachment" aria-expanded="false">+</button><div id="wsai-attach-menu"><button class="wsai-attach-option" type="button" data-attach="camera">Take photo</button><button class="wsai-attach-option" type="button" data-attach="photo">Choose photo</button><button class="wsai-attach-option" type="button" data-attach="plugins">Plugins</button></div></div>
           <textarea id="wsai-input" rows="1" maxlength="6000" placeholder="Message WorldServa AI…" aria-label="Message WorldServa AI"></textarea>
           <button id="wsai-send" type="submit" aria-label="Send message">↑</button>
         </form>
+        <input id="wsai-camera-input" type="file" accept="image/*" capture="environment" hidden><input id="wsai-photo-input" type="file" accept="image/*" hidden>
+        <div id="wsai-attachment-status"></div><div id="wsai-plugin-note">No plugins are connected yet.</div>
         <div class="wsai-compose-note">WorldServa AI can make mistakes. Check important information.</div>
       </div>
     </section>`;

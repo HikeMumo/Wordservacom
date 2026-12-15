@@ -1,9 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="WorldServa globe emblem">
-  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="256" cy="256" r="222" stroke-width="18"/>
-    <ellipse cx="256" cy="256" rx="112" ry="222" stroke-width="14"/>
-    <ellipse cx="256" cy="256" rx="190" ry="222" stroke-width="8"/>
-    <ellipse cx="256" cy="256" rx="222" ry="78" stroke-width="10"/>
-    <ellipse cx="256" cy="256" rx="222" ry="150" stroke-width="8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="WorldServa WS emblem">
+  <defs>
+    <linearGradient id="gold" x1="72" y1="70" x2="440" y2="442" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F2E4C5"/>
+      <stop offset=".52" stop-color="#D6C29A"/>
+      <stop offset="1" stop-color="#A98E5D"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="256" cy="256" r="202" stroke-width="12"/>
+    <ellipse cx="256" cy="256" rx="232" ry="86" transform="rotate(-32 256 256)" stroke-width="13"/>
   </g>
+  <text x="256" y="292" text-anchor="middle" fill="url(#gold)" font-family="Georgia, 'Times New Roman', serif" font-size="174" font-weight="700" letter-spacing="-17">WS</text>
 </svg>

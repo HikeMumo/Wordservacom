@@ -322,7 +322,7 @@ async function handle(req, res) {
             if (textLength > 6000) return send(res, 400, { error: 'Your message is too long.' });
             parts.push({ type: 'text', text: part.text });
           } else if (part?.type === 'image_url' && typeof part.image_url?.url === 'string') {
-            const match = part.image_url.url.match(/^data:(image\\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+            const match = part.image_url.url.match(/^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
             if (!match || match[2].length > 2800000 || ++imageCount > 3) return send(res, 400, { error: 'Use up to three JPEG, PNG or WebP images, each no larger than 2 MB.' });
             parts.push({ type: 'image_url', image_url: { url: part.image_url.url } });
           } else {

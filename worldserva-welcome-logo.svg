@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" role="img" aria-label="WorldServa">
+<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F3E6C8"/><stop offset=".55" stop-color="#D6C29A"/><stop offset="1" stop-color="#B99E70"/></linearGradient></defs>
+<g transform="translate(20 18)" fill="none" stroke="#F7F7F5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="112" cy="112" r="91" stroke-width="12"/>
+<path d="M20 166C62 150 116 103 174 39C188 24 210 27 218 42C226 57 215 74 202 88" stroke-width="13"/>
+<path d="M24 157C70 129 125 88 180 35" stroke-width="8"/>
+</g>
+<text x="132" y="158" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif" font-size="104" font-weight="700" letter-spacing="-9">WC</text>
+<text x="270" y="166" fill="url(#gold)" font-family="Georgia, 'Times New Roman', serif" font-size="112" font-weight="700" letter-spacing="8">WORLDSERVA</text>
+</svg>

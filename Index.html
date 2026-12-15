@@ -1041,7 +1041,7 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 #ws-boot-screen .ws-boot-progress{width:min(66vw,280px);height:2px;margin-top:4px;background:rgba(214,194,154,.16);overflow:hidden}
 #ws-boot-screen .ws-boot-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#9d855b,#D6C29A,#f1e2c3);box-shadow:0 0 14px rgba(214,194,154,.55);animation:wsBootProgress 20s linear forwards}
 #ws-boot-screen .ws-boot-foot{margin:clamp(6px,1.4vh,14px) 0 0;color:#D6C29A;font-size:10px;letter-spacing:clamp(2px,.7vw,4px);opacity:.72;animation:wsBootFade 1.2s .8s both}
-@keyframes wsBootGlobePulse{0%,82%,100%{opacity:.2;filter:drop-shadow(0 0 18px rgba(214,194,154,.12))}88%{opacity:.78;filter:drop-shadow(0 0 28px rgba(214,194,154,.72)) drop-shadow(0 0 64px rgba(214,194,154,.48))}94%{opacity:.48;filter:drop-shadow(0 0 24px rgba(214,194,154,.42)) drop-shadow(0 0 46px rgba(214,194,154,.28))}}@keyframes wsBootSpin{to{transform:rotate(360deg)}}@keyframes wsBootProgress{to{width:100%}}@keyframes wsBootRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}@keyframes wsBootWelcome{from{opacity:0;transform:translateY(22px) scale(.94);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}@keyframes wsBootFade{from{opacity:0}to{opacity:.9}}
+@keyframes wsBootGlobePulse{0%,100%{opacity:.19;filter:drop-shadow(0 0 14px rgba(214,194,154,.10))}50%{opacity:.43;filter:drop-shadow(0 0 24px rgba(214,194,154,.34)) drop-shadow(0 0 42px rgba(214,194,154,.20))}}@keyframes wsBootSpin{to{transform:rotate(360deg)}}@keyframes wsBootProgress{to{width:100%}}@keyframes wsBootRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}@keyframes wsBootWelcome{from{opacity:0;transform:translateY(22px) scale(.94);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}@keyframes wsBootFade{from{opacity:0}to{opacity:.9}}
 @media(max-height:560px){#ws-boot-screen{gap:8px;padding:14px}#ws-boot-screen .ws-boot-emblem{width:104px;height:86px}#ws-boot-screen .ws-boot-brand{font-size:20px}#ws-boot-screen .ws-boot-welcome{font-size:58px}#ws-boot-screen .ws-boot-loader{width:24px;height:24px}}
 @media(prefers-reduced-motion:reduce){#ws-boot-screen *{animation-duration:.01ms!important;animation-iteration-count:1!important}#ws-boot-screen{transition:none}}
 </style>
@@ -1053,8 +1053,8 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 <ellipse cx="300" cy="300" rx="205" ry="246" stroke="#D6C29A" stroke-width="1.4"/>
 <path d="M65 220H535M54 300H546M65 380H535" stroke="#D6C29A" stroke-width="1.5"/>
 <path d="M91 158C180 202 420 202 509 158M91 442C180 398 420 398 509 442" stroke="#D6C29A" stroke-width="1.5"/>
-<path d="M215 112C194 151 187 181 196 210L178 236L193 258L183 281L205 302L198 329L218 350L212 378L236 405L229 438L252 466L267 500L292 527" stroke="#D6C29A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M335 75L326 112L344 139L333 166L355 187L348 214L371 233L362 258L385 278L379 307L401 328L394 356L418 376L411 405L434 427L426 455L450 478" stroke="#D6C29A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+
 <path d="M250 171C274 159 294 160 309 174L320 198L304 215L281 208L266 228L244 216Z" stroke="#D6C29A" stroke-width="1.7" stroke-linejoin="round"/>
 <path d="M354 342C378 326 402 332 412 351L402 371L378 381L359 366Z" stroke="#D6C29A" stroke-width="1.7" stroke-linejoin="round"/>
 </svg>

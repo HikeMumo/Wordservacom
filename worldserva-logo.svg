@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="WorldServa globe emblem">
   <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="256" cy="256" r="222" stroke-width="18"/>
-    <ellipse cx="256" cy="256" rx="104" ry="222" stroke-width="12"/>
-    <path d="M51 183H461M38 256H474M51 329H461" stroke-width="11"/>
-    <path d="M76 115C174 168 338 168 436 115M76 397C174 344 338 344 436 397" stroke-width="10"/>
-    <path d="M112 222L165 325C171 337 188 337 194 325L256 198L318 325C324 337 341 337 347 325L400 222" stroke-width="22"/>
+    <ellipse cx="256" cy="256" rx="112" ry="222" stroke-width="14"/>
+    <ellipse cx="256" cy="256" rx="190" ry="222" stroke-width="8"/>
+    <ellipse cx="256" cy="256" rx="222" ry="78" stroke-width="10"/>
+    <ellipse cx="256" cy="256" rx="222" ry="150" stroke-width="8"/>
   </g>
 </svg>

@@ -37,14 +37,23 @@
   .wsai-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:27px}
   .wsai-suggestion{min-height:68px;padding:13px 15px;border:1px solid rgba(214,194,154,.2);border-radius:12px;background:linear-gradient(135deg,rgba(214,194,154,.07),rgba(214,194,154,.015));color:#D6C29A;text-align:left;font:11px/1.55 Arial,sans-serif;cursor:pointer;transition:border-color .2s,background .2s}
   .wsai-suggestion:hover{border-color:rgba(214,194,154,.6);background:rgba(214,194,154,.1)}
-  .wsai-message-row{display:flex;align-items:flex-start;gap:13px;width:100%;max-width:820px;margin:0 auto;animation:wsai-rise .25s ease both}
-  .wsai-message-row.user{flex-direction:row-reverse}
-  .wsai-avatar{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(214,194,154,.36);background:#15120d;color:#D6C29A;font:700 10px Arial,sans-serif}
-  .wsai-avatar img{width:21px;height:21px;object-fit:contain}
-  .wsai-message{max-width:min(760px,calc(100% - 46px));padding:12px 15px;border-radius:4px 14px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font:13px/1.75 Arial,sans-serif;color:#E2D2B2;background:rgba(214,194,154,.055);border:1px solid rgba(214,194,154,.13)}
+  .wsai-message-row{display:flex;align-items:flex-start;width:100%;max-width:820px;margin:0 auto;animation:wsai-rise .25s ease both}
+  .wsai-message-row.user{justify-content:flex-end}
+  .wsai-message{max-width:min(760px,92%);padding:12px 15px;border-radius:4px 14px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font:13px/1.75 Arial,sans-serif;color:#E2D2B2;background:rgba(214,194,154,.055);border:1px solid rgba(214,194,154,.13)}
   .wsai-message-row.user .wsai-message{background:rgba(214,194,154,.14);border-color:rgba(214,194,154,.25);border-radius:14px 4px 14px 14px;color:#F0E4CC}
   .wsai-message.pending{opacity:.7}.wsai-message.error{border-color:#9c5a4d;color:#efb3a8}
   .wsai-compose-area{padding:12px clamp(14px,4vw,55px) 17px;background:linear-gradient(180deg,transparent,#080808 22%)}
+  #wsai-plus-wrap{position:relative;flex:0 0 38px}
+  #wsai-plus{width:38px;height:38px;border:1px solid rgba(214,194,154,.48);border-radius:50%;background:rgba(214,194,154,.08);color:#D6C29A;font:24px/1 Arial,sans-serif;cursor:pointer;transition:background .2s,transform .2s}
+  #wsai-plus:hover,#wsai-plus[aria-expanded=true]{background:rgba(214,194,154,.18);transform:rotate(45deg)}
+  #wsai-attach-menu{position:absolute;bottom:49px;left:0;width:205px;padding:7px;background:#17140f;border:1px solid rgba(214,194,154,.35);border-radius:13px;box-shadow:0 12px 35px #000b;display:none;z-index:8}
+  #wsai-attach-menu.open{display:block}
+  .wsai-attach-option{width:100%;display:flex;align-items:center;gap:11px;padding:11px 10px;border:0;border-radius:8px;background:transparent;color:#E4D4B2;text-align:left;font:12px Arial,sans-serif;cursor:pointer}
+  .wsai-attach-option:hover{background:rgba(214,194,154,.12)}
+  .wsai-attach-symbol{width:22px;text-align:center;font-size:17px;color:#D6C29A}
+  #wsai-attachment-status{max-width:850px;margin:7px auto 0;color:rgba(214,194,154,.66);font:10px Arial,sans-serif;min-height:0}
+  #wsai-plugin-note{display:none;max-width:850px;margin:8px auto 0;padding:10px 12px;border:1px solid rgba(214,194,154,.22);border-radius:9px;color:rgba(214,194,154,.8);font:11px/1.5 Arial,sans-serif}
+  #wsai-plugin-note.open{display:block}
   #wsai-form{width:100%;max-width:850px;margin:0 auto;display:flex;align-items:flex-end;gap:10px;padding:10px 11px 10px 16px;border:1px solid rgba(214,194,154,.38);border-radius:17px;background:#11100d;box-shadow:0 8px 35px rgba(0,0,0,.25);transition:border-color .2s,box-shadow .2s}
   #wsai-form:focus-within{border-color:rgba(214,194,154,.82);box-shadow:0 0 0 3px rgba(214,194,154,.07)}
   #wsai-input{flex:1;min-width:0;max-height:180px;min-height:28px;resize:none;overflow-y:auto;background:transparent;color:#F0E4CC;border:0;padding:7px 0;font:13px/1.6 Arial,sans-serif;outline:none}
@@ -114,7 +123,7 @@
   const historyList=document.getElementById('wsai-history');
   const newChatBtn=document.getElementById('wsai-new-chat');
   const menuBtn=document.getElementById('wsai-menu');
-  const scrim=document.getElementById('wsai-mobile-scrim');
+  const scrim=document.getElementById('wsai-mobile-scrim');\n  const plus=document.getElementById('wsai-plus');const attachMenu=document.getElementById('wsai-attach-menu');const cameraInput=document.getElementById('wsai-camera-input');const photoInput=document.getElementById('wsai-photo-input');const attachStatus=document.getElementById('wsai-attachment-status');const pluginNote=document.getElementById('wsai-plugin-note');
   let storageKey='worldserva-ai-chats-v2:guest';
   let chats=[];
   let activeId=null;
@@ -172,7 +181,7 @@
   overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
   menuBtn.addEventListener('click',()=>panel.classList.toggle('wsai-sidebar-open'));
   scrim.addEventListener('click',closeSidebar);
-  newChatBtn.addEventListener('click',createChat);
+  newChatBtn.addEventListener('click',createChat);\n  plus.addEventListener('click',()=>{const isOpen=attachMenu.classList.toggle('open');plus.setAttribute('aria-expanded',String(isOpen));});\n  attachMenu.addEventListener('click',e=>{const option=e.target.closest('[data-attach]');if(!option)return;attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');pluginNote.classList.remove('open');if(option.dataset.attach==='camera')cameraInput.click();if(option.dataset.attach==='photo')photoInput.click();if(option.dataset.attach==='plugins')pluginNote.classList.add('open');});\n  function chosenFile(file){if(!file)return;attachStatus.textContent='Selected: '+file.name+'. Image understanding is not yet connected to WorldServa AI, so this photo will not be sent.';}\n  cameraInput.addEventListener('change',()=>chosenFile(cameraInput.files[0]));photoInput.addEventListener('change',()=>chosenFile(photoInput.files[0]));\n  document.addEventListener('click',e=>{if(!e.target.closest('#wsai-plus-wrap')){attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open')){if(panel.classList.contains('wsai-sidebar-open'))closeSidebar();else close();}});
   function resizeInput(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px';}
   input.addEventListener('input',resizeInput);

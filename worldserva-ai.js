@@ -108,11 +108,11 @@
       <div id="wsai-feed" aria-live="polite"></div>
       <div class="wsai-compose-area">
         <form id="wsai-form">
-          <div id="wsai-plus-wrap"><button id="wsai-plus" type="button" aria-label="Add attachment" aria-expanded="false">+</button><div id="wsai-attach-menu"><button class="wsai-attach-option" type="button" data-attach="camera">Take photo</button><button class="wsai-attach-option" type="button" data-attach="photo">Choose photo</button><button class="wsai-attach-option" type="button" data-attach="plugins">Plugins</button></div></div>
+          <div id="wsai-plus-wrap"><button id="wsai-plus" type="button" aria-label="Add attachment" aria-expanded="false">+</button><div id="wsai-attach-menu"><button class="wsai-attach-option" type="button" data-attach="camera">Take photo</button><button class="wsai-attach-option" type="button" data-attach="photo">Choose photo</button><button class="wsai-attach-option" type="button" data-attach="files">Upload files</button><button class="wsai-attach-option" type="button" data-attach="plugins">Plugins</button></div></div>
           <textarea id="wsai-input" rows="1" maxlength="6000" placeholder="Message WorldServa AI…" aria-label="Message WorldServa AI"></textarea>
           <button id="wsai-send" type="submit" aria-label="Send message">↑</button>
         </form>
-        <input id="wsai-upload-camera-input" type="file" accept="image/*" capture="environment" hidden><input id="wsai-upload-gallery-input" type="file" accept="image/*" hidden>
+        <input id="wsai-upload-camera-input" type="file" accept="image/*" capture="environment" hidden><input id="wsai-upload-gallery-input" type="file" accept="image/*" hidden><input id="wsai-upload-files-input" type="file" multiple hidden>
         <div id="wsai-attachment-status"></div><div id="wsai-plugin-note">No plugins are connected yet.</div>
         <div class="wsai-compose-note">WorldServa AI can make mistakes. Check important information.</div>
       </div>
@@ -132,6 +132,7 @@
   // They are intentionally independent of WorldServa Camera and Livestream Camera.
   const uploadCameraInput=document.getElementById('wsai-upload-camera-input');
   const uploadGalleryInput=document.getElementById('wsai-upload-gallery-input');
+  const uploadFilesInput=document.getElementById('wsai-upload-files-input');
   const attachStatus=document.getElementById('wsai-attachment-status');const pluginNote=document.getElementById('wsai-plugin-note');
   let storageKey='worldserva-ai-chats-v2:guest';
   let chats=[];
@@ -190,10 +191,11 @@
   scrim.addEventListener('click',closeSidebar);
   newChatBtn.addEventListener('click',createChat);
   plus.addEventListener('click',()=>{const isOpen=attachMenu.classList.toggle('open');plus.setAttribute('aria-expanded',String(isOpen));});
-  attachMenu.addEventListener('click',e=>{const option=e.target.closest('[data-attach]');if(!option)return;attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');pluginNote.classList.remove('open');if(option.dataset.attach==='camera')uploadCameraInput.click();if(option.dataset.attach==='photo')uploadGalleryInput.click();if(option.dataset.attach==='plugins')pluginNote.classList.add('open');});
+  attachMenu.addEventListener('click',e=>{const option=e.target.closest('[data-attach]');if(!option)return;attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');pluginNote.classList.remove('open');if(option.dataset.attach==='camera')uploadCameraInput.click();if(option.dataset.attach==='photo')uploadGalleryInput.click();if(option.dataset.attach==='files')uploadFilesInput.click();if(option.dataset.attach==='plugins')pluginNote.classList.add('open');});
   function chosenFile(file){if(!file)return;attachStatus.textContent='Selected: '+file.name+'. Image understanding is not yet connected to WorldServa AI, so this photo will not be sent.';}
   uploadCameraInput.addEventListener('change',()=>chosenFile(uploadCameraInput.files[0]));
   uploadGalleryInput.addEventListener('change',()=>chosenFile(uploadGalleryInput.files[0]));
+  uploadFilesInput.addEventListener('change',()=>{const files=Array.from(uploadFilesInput.files||[]);if(!files.length)return;attachStatus.textContent='Selected '+files.length+' file(s): '+files.map(file=>file.name).join(', ')+'. File transfer to WorldServa AI is not yet connected, so these files are not sent.';});
   document.addEventListener('click',e=>{if(!e.target.closest('#wsai-plus-wrap')){attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open')){if(panel.classList.contains('wsai-sidebar-open'))closeSidebar();else close();}});
   function resizeInput(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px';}

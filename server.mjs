@@ -17,22 +17,39 @@ const AI_KNOWLEDGE_CHUNKS = AI_KNOWLEDGE_FILES.flatMap(name => {
     .filter(section => section.length > 80)
     .map(section => ({ source: name, text: section }));
 });
+const AI_SEARCH_STOPWORDS = new Set([
+  'the','and','for','are','was','were','with','that','this','from','have','has','had',
+  'what','when','where','which','who','why','how','can','could','would','should','will',
+  'you','your','our','their','them','they','his','her','its','into','about','than','then',
+  'please','help','explain','teach','show','give','make','does','did','doing','use','using',
+  'kwa','katika','hiyo','huyu','hawa','hizi','hivi','gani','nini','jinsi','nao','sana'
+]);
+function aiSearchTokens(value) {
+  return String(value || '').toLowerCase().match(/[a-z0-9]+|[\\u0600-\\u06ff]+/g) || [];
+}
 function retrieveAiKnowledge(question, limit = 5) {
-  const words = String(question || '').toLowerCase().match(/[a-z0-9]+|[\u0600-\u06ff]+/g) || [];
-  const terms = [...new Set(words.filter(word => word.length > 2))];
+  const questionTokens = aiSearchTokens(question);
+  const terms = [...new Set(questionTokens.filter(word => word.length > 2 && !AI_SEARCH_STOPWORDS.has(word)))];
   if (!terms.length) return '';
   const ranked = AI_KNOWLEDGE_CHUNKS.map(chunk => {
-    const haystack = chunk.text.toLowerCase();
+    const tokens = aiSearchTokens(chunk.text);
+    const counts = new Map();
+    for (const token of tokens) counts.set(token, (counts.get(token) || 0) + 1);
+    const heading = (chunk.text.split('\\n', 1)[0] || '').toLowerCase();
     let score = 0;
     for (const term of terms) {
-      const count = haystack.split(term).length - 1;
-      score += Math.min(count, 4);
+      const count = counts.get(term) || 0;
+      if (count) score += Math.min(count, 4) * (heading.includes(term) ? 3 : 1);
     }
-    return { ...chunk, score };
+    const matched = terms.filter(term => counts.has(term)).length;
+    const coverage = matched / terms.length;
+    return { ...chunk, score: score * (0.65 + coverage * 0.7), matched };
   }).filter(chunk => chunk.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit);
-  return ranked.map((chunk, index) => '[Reference ' + (index + 1) + ': ' + chunk.source + ']\n' + chunk.text).join('\n\n');
+    .sort((a, b) => b.score - a.score || b.matched - a.matched)
+    .slice(0, Math.max(1, Math.min(limit, 6)));
+  return ranked.map((chunk, index) =>
+    '[Reference ' + (index + 1) + ': ' + chunk.source + ']\\n' + chunk.text.slice(0, 4200)
+  ).join('\\n\\n').slice(0, 14000);
 }
 
 const PORT = Number(process.env.PORT || 10000);

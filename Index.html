@@ -1020,7 +1020,7 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 #ws-boot-screen{display:none;position:fixed;inset:0;z-index:2147483647;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.4vh,22px);padding:24px;background:#080808;color:#D6C29A;font-family:Arial,Helvetica,sans-serif;text-align:center;opacity:1;visibility:visible;transition:opacity .9s cubic-bezier(.22,.61,.36,1),visibility .9s;overflow:hidden}
 #ws-boot-screen:before{content:"";position:absolute;inset:clamp(12px,3vw,30px);border:1px solid rgba(214,194,154,.2);pointer-events:none}
 #ws-boot-screen.ws-boot-exit{opacity:0;visibility:hidden;pointer-events:none}
-#ws-boot-screen .ws-boot-emblem{width:74px;height:74px;display:grid;place-items:center;border:1px solid rgba(214,194,154,.72);border-radius:50%;color:#D6C29A;font-family:Georgia,"Times New Roman",serif;font-size:42px;font-weight:400;line-height:1;box-shadow:0 0 24px rgba(214,194,154,.12),inset 0 0 18px rgba(214,194,154,.06);animation:wsBootRise 1.25s cubic-bezier(.2,.75,.25,1) both}
+#ws-boot-screen .ws-boot-emblem{width:92px;height:76px;display:block;object-fit:contain;filter:brightness(0) saturate(100%) invert(83%) sepia(13%) saturate(630%) hue-rotate(5deg) brightness(91%) contrast(88%);animation:wsBootRise 1.25s cubic-bezier(.2,.75,.25,1) both}
 #ws-boot-screen .ws-boot-brand{margin:0;color:#D6C29A;font-size:clamp(20px,5.6vw,34px);font-weight:700;letter-spacing:clamp(3px,1vw,7px);animation:wsBootRise 1.35s .12s cubic-bezier(.2,.75,.25,1) both}
 #ws-boot-screen .ws-boot-welcome{margin:0;color:#D6C29A;font-family:"Great Vibes",cursive;font-size:clamp(54px,13vw,94px);font-weight:400;letter-spacing:1px;line-height:1.12;text-shadow:0 0 24px rgba(214,194,154,.18);animation:wsBootWelcome 1.8s .25s cubic-bezier(.16,1,.3,1) both}
 #ws-boot-screen .ws-boot-tagline{margin:0;color:#D6C29A;font-size:clamp(11px,2.8vw,15px);letter-spacing:clamp(1.5px,.5vw,3px);opacity:.9;animation:wsBootRise 1.5s .45s cubic-bezier(.2,.75,.25,1) both}
@@ -1033,7 +1033,7 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 @media(prefers-reduced-motion:reduce){#ws-boot-screen *{animation-duration:.01ms!important;animation-iteration-count:1!important}#ws-boot-screen{transition:none}}
 </style>
 <div id="ws-boot-screen" role="status" aria-live="polite" aria-label="Welcome to WorldServa. Loading your home page for 20 seconds.">
-<div class="ws-boot-emblem" aria-hidden="true">W</div>
+<img class="ws-boot-emblem" src="/worldserva-logo.svg" alt="WorldServa logo">
 <p class="ws-boot-brand">WORLDSERVA</p>
 <p class="ws-boot-welcome">WELCOME</p>
 <p class="ws-boot-tagline">THE WORLD, CONNECTED.</p>

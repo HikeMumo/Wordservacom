@@ -146,6 +146,14 @@ body{display:block!important;min-height:100dvh;padding:28px 18px!important}
  .shell>.hint{order:8!important;margin:14px 0 0!important}
  .trust-links{order:9!important;display:flex!important;flex-wrap:wrap!important;margin:24px 0 0!important;padding-top:18px!important}
 }
+
+/* Explicitly beat the form-label display rule for hidden fields. */
+#authForm>label#confirmWrap.hidden{display:none!important}
+#authForm>label#nameWrap[style*="display: none"]{display:none!important}
+/* Center password visibility controls vertically inside the input border. */
+#authForm>label.password{position:relative!important}
+#authForm>label.password>.toggle{top:auto!important;bottom:10px!important;right:4px!important;width:38px!important;height:38px!important;display:grid!important;place-items:center!important;padding:6px!important}
+#authForm>label.password>input{box-sizing:border-box!important;padding-right:52px!important}
 </style>
 </head>
 <body>

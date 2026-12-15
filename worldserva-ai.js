@@ -123,7 +123,8 @@
   const historyList=document.getElementById('wsai-history');
   const newChatBtn=document.getElementById('wsai-new-chat');
   const menuBtn=document.getElementById('wsai-menu');
-  const scrim=document.getElementById('wsai-mobile-scrim');\n  const plus=document.getElementById('wsai-plus');const attachMenu=document.getElementById('wsai-attach-menu');const cameraInput=document.getElementById('wsai-camera-input');const photoInput=document.getElementById('wsai-photo-input');const attachStatus=document.getElementById('wsai-attachment-status');const pluginNote=document.getElementById('wsai-plugin-note');
+  const scrim=document.getElementById('wsai-mobile-scrim');
+  const plus=document.getElementById('wsai-plus');const attachMenu=document.getElementById('wsai-attach-menu');const cameraInput=document.getElementById('wsai-camera-input');const photoInput=document.getElementById('wsai-photo-input');const attachStatus=document.getElementById('wsai-attachment-status');const pluginNote=document.getElementById('wsai-plugin-note');
   let storageKey='worldserva-ai-chats-v2:guest';
   let chats=[];
   let activeId=null;
@@ -181,7 +182,12 @@
   overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
   menuBtn.addEventListener('click',()=>panel.classList.toggle('wsai-sidebar-open'));
   scrim.addEventListener('click',closeSidebar);
-  newChatBtn.addEventListener('click',createChat);\n  plus.addEventListener('click',()=>{const isOpen=attachMenu.classList.toggle('open');plus.setAttribute('aria-expanded',String(isOpen));});\n  attachMenu.addEventListener('click',e=>{const option=e.target.closest('[data-attach]');if(!option)return;attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');pluginNote.classList.remove('open');if(option.dataset.attach==='camera')cameraInput.click();if(option.dataset.attach==='photo')photoInput.click();if(option.dataset.attach==='plugins')pluginNote.classList.add('open');});\n  function chosenFile(file){if(!file)return;attachStatus.textContent='Selected: '+file.name+'. Image understanding is not yet connected to WorldServa AI, so this photo will not be sent.';}\n  cameraInput.addEventListener('change',()=>chosenFile(cameraInput.files[0]));photoInput.addEventListener('change',()=>chosenFile(photoInput.files[0]));\n  document.addEventListener('click',e=>{if(!e.target.closest('#wsai-plus-wrap')){attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');}});
+  newChatBtn.addEventListener('click',createChat);
+  plus.addEventListener('click',()=>{const isOpen=attachMenu.classList.toggle('open');plus.setAttribute('aria-expanded',String(isOpen));});
+  attachMenu.addEventListener('click',e=>{const option=e.target.closest('[data-attach]');if(!option)return;attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');pluginNote.classList.remove('open');if(option.dataset.attach==='camera')cameraInput.click();if(option.dataset.attach==='photo')photoInput.click();if(option.dataset.attach==='plugins')pluginNote.classList.add('open');});
+  function chosenFile(file){if(!file)return;attachStatus.textContent='Selected: '+file.name+'. Image understanding is not yet connected to WorldServa AI, so this photo will not be sent.';}
+  cameraInput.addEventListener('change',()=>chosenFile(cameraInput.files[0]));photoInput.addEventListener('change',()=>chosenFile(photoInput.files[0]));
+  document.addEventListener('click',e=>{if(!e.target.closest('#wsai-plus-wrap')){attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open')){if(panel.classList.contains('wsai-sidebar-open'))closeSidebar();else close();}});
   function resizeInput(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px';}
   input.addEventListener('input',resizeInput);

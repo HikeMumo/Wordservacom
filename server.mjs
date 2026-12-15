@@ -500,12 +500,12 @@ async function handle(req, res) {
   if (route === '/login' || route === '/signup') { res.writeHead(302, { Location: '/' }); return res.end(); }
 
   const file = route === '/' || route === '/index.html' ? 'Index.html' : path.basename(route);
-  const allowed = new Set(['Index.html', 'worldserva-ai-icon.svg', 'worldserva-globe.svg', 'worldserva-logo.svg']);
+  const allowed = new Set(['Index.html', 'worldserva-ai.js', 'worldserva-ai-icon.svg', 'worldserva-globe.svg', 'worldserva-logo.svg']);
   if (!allowed.has(file)) return send(res, 404, '<!doctype html><title>Not found</title>');
   const full = path.join(ROOT, file);
   try {
     let body = fs.readFileSync(full);
-    const type = file.endsWith('.svg') ? 'image/svg+xml' : 'text/html; charset=utf-8';
+    const type = file.endsWith('.svg') ? 'image/svg+xml' : file.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/html; charset=utf-8';
     let csp = null;
     if (type.startsWith('text/html')) {
       const nonce = crypto.randomBytes(18).toString('base64');

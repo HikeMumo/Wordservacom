@@ -188,3 +188,16 @@ fetch('/api/session',{credentials:'same-origin'}).then(r=>r.json()).then(s=>{if(
 })();
 </script>
 </body></html>
+/* Mobile auth cleanup: signup must not show Remember me; consent copy wraps as one readable block. */
+#authForm #rememberWrap.hidden{display:none!important}
+#authForm #termsWrap{display:flex!important;align-items:flex-start!important;gap:10px!important;flex-wrap:nowrap!important;line-height:1.55!important}
+#authForm #termsWrap.hidden{display:none!important}
+#authForm #termsWrap input[type=checkbox]{flex:0 0 18px!important;width:18px!important;height:18px!important;margin:3px 0 0!important}
+#authForm #termsWrap a{display:inline!important;white-space:normal!important}
+#authForm #rememberWrap{display:flex!important;align-items:center!important;gap:10px!important}
+#authForm #rememberWrap input[type=checkbox]{flex:0 0 18px!important;width:18px!important;height:18px!important;margin:0!important}
+#authForm #confirmWrap.hidden{display:none!important}
+@media(max-width:720px){
+ #authForm #termsWrap{font-size:12px!important;line-height:1.6!important}
+ #authForm .primary{font-size:15px!important}
+}

@@ -23,9 +23,9 @@
   .wsai-history-delete:hover{background:rgba(214,194,154,.12);color:#E6D6B5}
   .wsai-side-foot{padding:15px 18px;border-top:1px solid rgba(214,194,154,.14);font:10px Arial,sans-serif;color:rgba(214,194,154,.55);line-height:1.6}
   #wsai-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;background:radial-gradient(ellipse at 50% 0%,rgba(116,89,43,.11),transparent 42%),#080808}
-  .wsai-topbar{height:66px;flex:0 0 66px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid rgba(214,194,154,.15)}
+  .wsai-topbar{height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border:0;background:transparent}
   .wsai-top-left{display:flex;align-items:center;gap:12px}.wsai-mobile-menu{display:none}
-  .wsai-model-name{font-size:13px;font-weight:700;letter-spacing:.6px;color:#E3D2AF}.wsai-model-sub{font:10px Arial,sans-serif;color:rgba(214,194,154,.55);margin-top:4px}
+  .wsai-model-lockup{display:flex;align-items:center;gap:10px}.wsai-model-mark{width:27px;height:27px;object-fit:contain;filter:brightness(0) saturate(100%) invert(83%) sepia(14%) saturate(498%) hue-rotate(2deg) brightness(94%) contrast(88%)}.wsai-model-name{font-size:13px;font-weight:700;letter-spacing:.6px;color:#E3D2AF}
   .wsai-top-actions{display:flex;align-items:center;gap:9px}
   .wsai-icon-btn{width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(214,194,154,.25);border-radius:10px;background:rgba(214,194,154,.04);color:#D6C29A;font-size:17px;cursor:pointer}
   .wsai-icon-btn:hover{background:rgba(214,194,154,.13)}
@@ -39,8 +39,8 @@
   .wsai-suggestion:hover{border-color:rgba(214,194,154,.6);background:rgba(214,194,154,.1)}
   .wsai-message-row{display:flex;align-items:flex-start;width:100%;max-width:820px;margin:0 auto;animation:wsai-rise .25s ease both}
   .wsai-message-row.user{justify-content:flex-end}
-  .wsai-message{max-width:min(760px,92%);padding:12px 15px;border-radius:4px 14px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font:13px/1.75 Arial,sans-serif;color:#E2D2B2;background:rgba(214,194,154,.055);border:1px solid rgba(214,194,154,.13)}
-  .wsai-message-row.user .wsai-message{background:rgba(214,194,154,.14);border-color:rgba(214,194,154,.25);border-radius:14px 4px 14px 14px;color:#F0E4CC}
+  .wsai-message{max-width:min(760px,92%);padding:11px 15px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font:13px/1.8 Arial,sans-serif;color:#E2D2B2;background:transparent;border:0}
+  .wsai-message-row.user .wsai-message{background:rgba(214,194,154,.10);border:0;border-radius:13px;color:#F0E4CC}
   .wsai-message.pending{opacity:.7}.wsai-message.error{border-color:#9c5a4d;color:#efb3a8}
   .wsai-compose-area{padding:12px clamp(14px,4vw,55px) 17px;background:linear-gradient(180deg,transparent,#080808 22%)}
   #wsai-plus-wrap{position:relative;flex:0 0 38px}
@@ -89,7 +89,7 @@
   panel.innerHTML=`
     <aside id="wsai-sidebar" aria-label="Chat history">
       <div class="wsai-side-top">
-        <div class="wsai-brand-lockup"><img class="wsai-brand-mark" src="/worldserva-logo.svg" alt=""><div><div class="wsai-brand-name">WORLDSERVA AI</div><div class="wsai-brand-caption">THE WORLD, CONNECTED.</div></div></div>
+        <div class="wsai-brand-lockup"><img class="wsai-brand-mark" src="/worldserva-ai-icon.svg" alt=""><div><div class="wsai-brand-name">WORLDSERVA AI</div><div class="wsai-brand-caption">THE WORLD, CONNECTED.</div></div></div>
         <button id="wsai-new-chat" type="button"><span aria-hidden="true">＋</span> New chat</button>
       </div>
       <div class="wsai-history-label">Recent conversations</div>
@@ -101,16 +101,19 @@
       <header class="wsai-topbar">
         <div class="wsai-top-left">
           <button class="wsai-icon-btn wsai-mobile-menu" id="wsai-menu" type="button" aria-label="Open chat history">☰</button>
-          <div><div class="wsai-model-name">WorldServa AI</div><div class="wsai-model-sub">Your intelligent workspace</div></div>
+          <div class="wsai-model-lockup"><img class="wsai-model-mark" src="/worldserva-ai-icon.svg" alt=""><div class="wsai-model-name">WorldServa AI</div></div>
         </div>
         <div class="wsai-top-actions"><button class="wsai-icon-btn" id="wsai-close" type="button" aria-label="Close WorldServa AI">×</button></div>
       </header>
       <div id="wsai-feed" aria-live="polite"></div>
       <div class="wsai-compose-area">
         <form id="wsai-form">
+          <div id="wsai-plus-wrap"><button id="wsai-plus" type="button" aria-label="Add attachment" aria-expanded="false">+</button><div id="wsai-attach-menu"><button class="wsai-attach-option" type="button" data-attach="camera">Take photo</button><button class="wsai-attach-option" type="button" data-attach="photo">Choose photo</button><button class="wsai-attach-option" type="button" data-attach="plugins">Plugins</button></div></div>
           <textarea id="wsai-input" rows="1" maxlength="6000" placeholder="Message WorldServa AI…" aria-label="Message WorldServa AI"></textarea>
           <button id="wsai-send" type="submit" aria-label="Send message">↑</button>
         </form>
+        <input id="wsai-camera-input" type="file" accept="image/*" capture="environment" hidden><input id="wsai-photo-input" type="file" accept="image/*" hidden>
+        <div id="wsai-attachment-status"></div><div id="wsai-plugin-note">No plugins are connected yet.</div>
         <div class="wsai-compose-note">WorldServa AI can make mistakes. Check important information.</div>
       </div>
     </section>`;
@@ -147,7 +150,7 @@
   }
   function addWelcome(){
     const wrap=document.createElement('div');wrap.className='wsai-welcome';
-    const img=document.createElement('img');img.className='wsai-welcome-emblem';img.src='/worldserva-logo.svg';img.alt='WorldServa';
+    const img=document.createElement('img');img.className='wsai-welcome-emblem';img.src='/worldserva-ai-icon.svg';img.alt='WorldServa AI';img.style.filter='brightness(0) saturate(100%) invert(83%) sepia(14%) saturate(498%) hue-rotate(2deg) brightness(94%) contrast(88%)';
     const heading=document.createElement('h2');heading.textContent='What shall we explore today?';
     const sub=document.createElement('p');sub.textContent='Ask a question, learn something new, or work through an idea. Let’s make progress together.';
     const suggestions=document.createElement('div');suggestions.className='wsai-suggestions';
@@ -156,10 +159,8 @@
   }
   function bubble(message){
     const row=document.createElement('div');row.className='wsai-message-row '+message.role;
-    const avatar=document.createElement('div');avatar.className='wsai-avatar';
-    if(message.role==='assistant'){const img=document.createElement('img');img.src='/worldserva-ai-icon.svg';img.alt='AI';avatar.appendChild(img);}else avatar.textContent='YOU';
     const body=document.createElement('div');body.className='wsai-message '+(message.error?'error':'')+(message.pending?' pending':'');body.textContent=message.content;
-    row.append(avatar,body);feed.appendChild(row);feed.scrollTop=feed.scrollHeight;return body;
+    row.appendChild(body);feed.appendChild(row);feed.scrollTop=feed.scrollHeight;return body;
   }
   function renderChat(){
     feed.replaceChildren();const chat=current();

@@ -283,6 +283,11 @@ async function handle(req, res) {
       const target = '/auth/v1/signup?redirect_to=' + encodeURIComponent(baseUrl(req) + '/auth/confirm');
       const result = await supa(target, 'POST', { email, password, data: { display_name: String(input.name || '').trim().slice(0, 80) } });
       if (!result.ok) return send(res, result.status === 429 ? 429 : 400, { error: result.data.msg || result.data.message || result.data.error_description || 'We could not create the account. Check the details and try again.' });
+      // Supabase masks repeat signups for privacy by returning a user with no
+      // identities. Avoid telling an existing account holder that an OTP was sent.
+      if (result.data.user && Array.isArray(result.data.user.identities) && result.data.user.identities.length === 0) {
+        return send(res, 409, { error: 'An account with this email already exists. Please sign in with your password.' });
+      }
       if (result.data.access_token && result.data.refresh_token) {
         const createdUser = await supa('/auth/v1/user', 'GET', undefined, result.data.access_token);
         if (createdUser.ok && createdUser.data?.id && createdUser.data.email_confirmed_at) {

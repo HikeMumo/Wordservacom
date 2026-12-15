@@ -815,19 +815,23 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
 </script>
 <script>
 (function(){
-  let startDistance=0, isPinching=false;
+  let startDistance=0, isPinching=false, excludedCameraPinch=false;
   const page=document.body;
   function distance(t){
     return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
   }
+  function isCameraArea(target){
+    return !!(target&&target.closest&&target.closest('#world-camera-overlay.open, #world-live-overlay.open'));
+  }
   document.addEventListener('touchstart',function(e){
     if(e.touches.length===2){
+      excludedCameraPinch=isCameraArea(e.target);
       startDistance=distance(e.touches);isPinching=true;
-      page.style.transition='none';
+      if(!excludedCameraPinch)page.style.transition='none';
     }
   },{passive:true});
   document.addEventListener('touchmove',function(e){
-    if(!isPinching||e.touches.length!==2||!startDistance)return;
+    if(!isPinching||e.touches.length!==2||!startDistance||excludedCameraPinch)return;
     e.preventDefault();
     const scale=Math.min(1.5,Math.max(.75,distance(e.touches)/startDistance));
     page.style.setProperty('--gesture-zoom',scale.toFixed(3));
@@ -835,8 +839,11 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
   function reset(){
     if(!isPinching)return;
     isPinching=false;startDistance=0;
-    page.style.transition='transform .18s ease-out';
-    page.style.setProperty('--gesture-zoom','1');
+    if(!excludedCameraPinch){
+      page.style.transition='transform .18s ease-out';
+      page.style.setProperty('--gesture-zoom','1');
+    }
+    excludedCameraPinch=false;
   }
   document.addEventListener('touchend',function(e){if(e.touches.length<2)reset();},{passive:true});
   document.addEventListener('touchcancel',reset,{passive:true});

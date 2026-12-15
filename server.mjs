@@ -279,7 +279,7 @@ async function handle(req, res) {
         safeMessages.push({ role: item.role, content: item.content.trim() });
       }
       if (safeMessages[safeMessages.length - 1].role !== 'user') return send(res, 400, { error: 'The latest message must be from you.' });
-      const modelUrl = String(process.env.WORLDSERVA_AI_MODEL_URL || '').trim().replace(/\\/+$/, '');
+      const modelUrl = String(process.env.WORLDSERVA_AI_MODEL_URL || '').trim().replace(/\/+$/, '');
       const modelKey = String(process.env.WORLDSERVA_AI_MODEL_API_KEY || '').trim();
       const modelName = String(process.env.WORLDSERVA_AI_MODEL || 'qwen2.5:3b').trim();
       if (!modelUrl || !modelKey) return send(res, 503, { error: 'WorldServa AI is being prepared for its private model server. Please try again later.' });
@@ -289,7 +289,7 @@ async function handle(req, res) {
         if (!['https:', 'http:'].includes(target.protocol) || target.username || target.password) throw new Error();
       } catch { return send(res, 503, { error: 'WorldServa AI model connection is not configured correctly.' }); }
       try {
-        const aiResponse = await fetch(target.origin + target.pathname.replace(/\\/$/, '') + '/v1/chat/completions', {
+        const aiResponse = await fetch(target.origin + target.pathname.replace(/\/$/, '') + '/v1/chat/completions', {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + modelKey, 'Content-Type': 'application/json' },
           body: JSON.stringify({

@@ -1,0 +1,48 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: worldserva-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    # Deliberately no published ports: Ollama stays on the private Docker network.
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: worldserva-ai-gateway
+    restart: unless-stopped
+    environment:
+      WORLDSERVA_AI_MODEL_API_KEY: ${WORLDSERVA_AI_MODEL_API_KEY:?Set WORLDSERVA_AI_MODEL_API_KEY in ai-runtime/.env}
+      WORLDSERVA_AI_MODEL: ${WORLDSERVA_AI_MODEL:-qwen2.5:3b}
+      WORLDSERVA_AI_VISION_MODEL: ${WORLDSERVA_AI_VISION_MODEL:-qwen2.5vl:3b}
+      OLLAMA_URL: http://ollama:11434
+    depends_on:
+      ollama:
+        condition: service_healthy
+    # Deliberately no published ports: only cloudflared can reach the gateway.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/healthz', timeout=4)"]
+      interval: 30s
+      timeout: 8s
+      retries: 5
+      start_period: 15s
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: worldserva-ai-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in ai-runtime/.env}
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+volumes:
+  ollama_data:

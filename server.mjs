@@ -7,7 +7,34 @@ import { handleDomainsApi } from './domains/routes.mjs';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const AI_CORE_INSTRUCTIONS = fs.readFileSync(path.join(ROOT, 'ai-knowledge', 'CORE_INSTRUCTIONS.md'), 'utf8');
 const AI_PLATFORM_KNOWLEDGE = fs.readFileSync(path.join(ROOT, 'ai-knowledge', 'PLATFORM_KNOWLEDGE.md'), 'utf8');
-const AI_FOUNDATIONAL_SUBJECTS = fs.readFileSync(path.join(ROOT, 'ai-knowledge', 'FOUNDATIONAL_SUBJECTS.md'), 'utf8');
+const AI_KNOWLEDGE_DIR = path.join(ROOT, 'ai-knowledge');
+const AI_KNOWLEDGE_FILES = fs.readdirSync(AI_KNOWLEDGE_DIR)
+  .filter(name => name.endsWith('.md') && !['CORE_INSTRUCTIONS.md', 'PLATFORM_KNOWLEDGE.md'].includes(name))
+  .sort();
+const AI_KNOWLEDGE_CHUNKS = AI_KNOWLEDGE_FILES.flatMap(name => {
+  const content = fs.readFileSync(path.join(AI_KNOWLEDGE_DIR, name), 'utf8');
+  return content.split(/(?=^#{1,3} )/m).map(section => section.trim())
+    .filter(section => section.length > 80)
+    .map(section => ({ source: name, text: section }));
+});
+function retrieveAiKnowledge(question, limit = 5) {
+  const words = String(question || '').toLowerCase().match(/[a-z0-9]+|[\u0600-\u06ff]+/g) || [];
+  const terms = [...new Set(words.filter(word => word.length > 2))];
+  if (!terms.length) return '';
+  const ranked = AI_KNOWLEDGE_CHUNKS.map(chunk => {
+    const haystack = chunk.text.toLowerCase();
+    let score = 0;
+    for (const term of terms) {
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\const AI_FOUNDATIONAL_SUBJECTS = fs.readFileSync(path.join(ROOT, 'ai-knowledge', 'FOUNDATIONAL_SUBJECTS.md'), 'utf8');');
+      const matches = haystack.match(new RegExp('\\b' + escaped + '\\b', 'g'));
+      if (matches) score += Math.min(matches.length, 4);
+    }
+    return { ...chunk, score };
+  }).filter(chunk => chunk.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit);
+  return ranked.map((chunk, index) => '[Reference ' + (index + 1) + ': ' + chunk.source + ']\\n' + chunk.text).join('\\n\\n');
+}
 
 const PORT = Number(process.env.PORT || 10000);
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');

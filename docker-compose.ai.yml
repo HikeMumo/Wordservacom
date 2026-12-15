@@ -1,0 +1,43 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: worldserva-ai-ollama
+    restart: unless-stopped
+    volumes:
+      - worldserva_ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  model-pull:
+    image: ollama/ollama:latest
+    profiles: ["setup"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["ollama pull \"$$OLLAMA_MODEL\""]
+    restart: "no"
+
+  worldserva-ai-runtime:
+    build:
+      context: ./ai-runtime
+    container_name: worldserva-ai-runtime
+    restart: unless-stopped
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      WORLDSERVA_AI_MODEL: ${WORLDSERVA_AI_MODEL:-qwen2.5:3b}
+      WORLDSERVA_AI_MODEL_API_KEY: ${WORLDSERVA_AI_MODEL_API_KEY:?Set WORLDSERVA_AI_MODEL_API_KEY in .env}
+    ports:
+      - "127.0.0.1:8088:8088"
+
+volumes:
+  worldserva_ollama:

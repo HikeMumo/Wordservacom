@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { handleDomainsApi } from './domains/routes.mjs';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const AI_CORE_INSTRUCTIONS = fs.readFileSync(path.join(ROOT, 'ai-knowledge', 'CORE_INSTRUCTIONS.md'), 'utf8');
+const AI_PLATFORM_KNOWLEDGE = fs.readFileSync(path.join(ROOT, 'ai-knowledge', 'PLATFORM_KNOWLEDGE.md'), 'utf8');
 
 const PORT = Number(process.env.PORT || 10000);
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
@@ -296,7 +297,7 @@ async function handle(req, res) {
           body: JSON.stringify({
             model: modelName,
             messages: [
-              { role: 'system', content: AI_CORE_INSTRUCTIONS },
+              { role: 'system', content: AI_CORE_INSTRUCTIONS + '\n\n--- VERIFIED WORLDSERVA PLATFORM KNOWLEDGE ---\n' + AI_PLATFORM_KNOWLEDGE },
               ...safeMessages
             ],
             temperature: 0.7,

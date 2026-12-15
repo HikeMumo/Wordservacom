@@ -266,6 +266,46 @@ async function handle(req, res) {
     if (!allowedAttempt) return send(res, 429, { error: 'Too many attempts. Please wait and try again.' });
     let input;
     try { input = await readJson(req); } catch { return send(res, 400, { error: 'Invalid request.' }); }
+    if (route === '/api/worldserva-ai') {
+      const user = await getUser(req, res);
+      if (!user) return send(res, 401, { error: 'Please sign in to use WorldServa AI.' });
+      const apiKey = String(process.env.OPENAI_API_KEY || '').trim();
+      if (!apiKey) return send(res, 503, { error: 'WorldServa AI is being configured. The secure AI service key has not yet been added.' });
+      const messages = Array.isArray(input.messages) ? input.messages.slice(-24) : [];
+      if (!messages.length || messages.length > 24) return send(res, 400, { error: 'Send a message to WorldServa AI.' });
+      const safeMessages = [];
+      for (const item of messages) {
+        if (!item || !['user', 'assistant'].includes(item.role) || typeof item.content !== 'string' || !item.content.trim() || item.content.length > 6000) {
+          return send(res, 400, { error: 'Message format is invalid or too long.' });
+        }
+        safeMessages.push({ role: item.role, content: item.content.trim() });
+      }
+      if (safeMessages[safeMessages.length - 1].role !== 'user') return send(res, 400, { error: 'The latest message must be from you.' });
+      try {
+        const aiResponse = await fetch('https://api.openai.com/v1/responses', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
+            instructions: 'You are WORLDSERVA AI, the official intelligent assistant within the WORLDSERVA platform. Answer helpfully, accurately, and clearly. Respect privacy and safety. Do not claim you can access the user account, website internals, or perform actions unless a tool explicitly grants that capability. Brand your identity as WorldServa AI.',
+            input: safeMessages,
+            max_output_tokens: 1000
+          }),
+          signal: AbortSignal.timeout(45000)
+        });
+        const payload = await aiResponse.json().catch(() => ({}));
+        if (!aiResponse.ok) {
+          console.error('WorldServa AI provider returned status', aiResponse.status);
+          return send(res, aiResponse.status === 429 ? 429 : 502, { error: aiResponse.status === 429 ? 'WorldServa AI is busy. Please wait a moment and try again.' : 'WorldServa AI could not complete the request. Please try again.' });
+        }
+        const reply = String(payload.output_text || (Array.isArray(payload.output) ? payload.output.flatMap(item => Array.isArray(item.content) ? item.content : []).filter(part => part.type === 'output_text' || part.type === 'text').map(part => part.text || '').join('') : '')).trim();
+        if (!reply) return send(res, 502, { error: 'WorldServa AI returned an empty response. Please retry.' });
+        return send(res, 200, { reply });
+      } catch (error) {
+        console.error('WorldServa AI request failed:', error.name);
+        return send(res, 502, { error: error.name === 'TimeoutError' ? 'WorldServa AI took too long to respond. Please retry.' : 'WorldServa AI is temporarily unavailable.' });
+      }
+    }
     if (route.startsWith('/api/v1/domains/')) {
       const user = await getUser(req, res);
       if (!user) return send(res, 401, { error: 'Sign in to use WORLDSERVA DOMAINS.' });

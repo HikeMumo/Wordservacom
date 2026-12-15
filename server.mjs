@@ -260,7 +260,7 @@ async function handle(req, res) {
       return send(res, 200, { authenticated: Boolean(user), email: user?.email || null });
     }
     if (!authReady()) return send(res, 503, { error: 'Authentication setup is still being completed.' });
-    const attemptLimit = route === '/api/signup' ? 5 : route === '/api/resend-otp' ? 3 : 8;
+    const attemptLimit = route === '/api/signup' ? 5 : (route === '/api/resend-otp' || route === '/api/password-reset-request') ? 3 : 8;
     const allowedAttempt = await rateLimit(req, route, attemptLimit, 10 * 60 * 1000);
     if (allowedAttempt === null) return send(res, 503, { error: 'Security checks are temporarily unavailable. Please try again shortly.' });
     if (!allowedAttempt) return send(res, 429, { error: 'Too many attempts. Please wait and try again.' });
@@ -298,6 +298,30 @@ async function handle(req, res) {
       }
       return send(res, 200, { ok: true, confirmationRequired: true, message: 'Enter the verification code sent to your email address.' });
     }
+    if (route === '/api/password-reset-request') {
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return send(res, 400, { error: 'Enter a valid email address.' });
+      const redirect = PUBLIC_APP_URL + '/auth/confirm?mode=reset';
+      const result = await supa('/auth/v1/recover?redirect_to=' + encodeURIComponent(redirect), 'POST', { email });
+      if (!result.ok) return send(res, result.status === 429 ? 429 : 400, { error: result.data.msg || result.data.message || 'We could not request a password reset. Please try again later.' });
+      return send(res, 200, { ok: true, message: 'If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.' });
+    }
+    if (route === '/api/update-password') {
+      const nextPassword = String(input.password || '');
+      if (nextPassword !== String(input.confirmPassword || '')) return send(res, 400, { error: 'Your passwords do not match.' });
+      if (nextPassword.length < 12 || !/[a-z]/.test(nextPassword) || !/[A-Z]/.test(nextPassword) || !/[0-9]/.test(nextPassword) || !/[^A-Za-z0-9]/.test(nextPassword)) {
+        return send(res, 400, { error: 'Use at least 12 characters with uppercase, lowercase, a number and a symbol.' });
+      }
+      const user = await getUser(req, res);
+      if (!user) return send(res, 401, { error: 'Your password reset session has expired. Request a new reset link.' });
+      const value = parseCookies(req.headers.cookie || '')[COOKIE];
+      const session = value && unseal(value);
+      const updated = await supa('/auth/v1/user', 'PUT', { password: nextPassword }, session?.access_token);
+      if (!updated.ok) return send(res, updated.status === 429 ? 429 : 400, { error: updated.data.msg || updated.data.message || 'Password could not be updated. Request a new reset link.' });
+      if (session?.sid) await sessionRpc('revoke', session.sid);
+      if (session?.access_token) await supa('/auth/v1/logout?scope=local', 'POST', {}, session.access_token).catch(() => ({ ok: false }));
+      res.setHeader('Set-Cookie', clearCookie());
+      return send(res, 200, { ok: true, message: 'Your password has been updated. Please sign in with your new password.' });
+    }
     if (route === '/api/login') {
       if (!email || !password) return send(res, 400, { error: 'Enter your email and password.' });
       const result = await supa('/auth/v1/token?grant_type=password', 'POST', { email, password });
@@ -325,7 +349,7 @@ async function handle(req, res) {
     if (route === '/api/verify-email') {
       const tokenHash = String(input.token_hash || '');
       const type = String(input.type || 'signup');
-      if (!tokenHash || !['signup', 'email'].includes(type)) return send(res, 400, { error: 'This confirmation link is invalid or expired.' });
+      if (!tokenHash || !['signup', 'email', 'recovery'].includes(type)) return send(res, 400, { error: 'This confirmation link is invalid or expired.' });
       const result = await supa('/auth/v1/verify', 'POST', { token_hash: tokenHash, type });
       if (!result.ok || !result.data.access_token) return send(res, 400, { error: 'This confirmation link is invalid or expired. Request a new one.' });
       const verified = await supa('/auth/v1/user', 'GET', undefined, result.data.access_token);

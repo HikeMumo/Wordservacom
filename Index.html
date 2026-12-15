@@ -1020,6 +1020,9 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 /* Full-viewport welcome experience: no card, panel, inset frame or boxed container. */
 #ws-boot-screen{display:none;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;flex-direction:column;align-items:center;justify-content:center;gap:clamp(13px,2.5vh,24px);padding:clamp(24px,6vw,64px);background:radial-gradient(ellipse at 50% 43%,rgba(91,70,35,.24) 0%,rgba(28,22,13,.12) 30%,transparent 66%),linear-gradient(145deg,#050505 0%,#0c0b09 48%,#030303 100%);color:#D6C29A;font-family:Arial,Helvetica,sans-serif;text-align:center;opacity:1;visibility:visible;transition:opacity .9s cubic-bezier(.22,.61,.36,1),visibility .9s;overflow:hidden;isolation:isolate;border:0;border-radius:0;box-shadow:none}
 #ws-boot-screen:before,#ws-boot-screen:after{content:none!important;display:none!important}
+#ws-boot-screen .ws-boot-globe{position:absolute;z-index:0;width:min(94vw,690px);height:auto;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.2;pointer-events:none;filter:drop-shadow(0 0 18px rgba(214,194,154,.12))}
+#ws-boot-screen .ws-boot-globe svg{display:block;width:100%;height:100%}
+#ws-boot-screen>*:not(.ws-boot-globe){position:relative;z-index:1}
 #ws-boot-screen.ws-boot-exit{opacity:0;visibility:hidden;pointer-events:none}
 #ws-boot-screen .ws-boot-emblem{width:clamp(150px,34vw,230px);height:clamp(124px,29vw,190px);display:block;object-fit:contain;shape-rendering:geometricPrecision;image-rendering:auto;filter:brightness(0) saturate(100%) invert(83%) sepia(13%) saturate(630%) hue-rotate(5deg) brightness(91%) contrast(100%);animation:wsBootRise 1.25s cubic-bezier(.2,.75,.25,1) both}
 #ws-boot-screen .ws-boot-brand{margin:0;color:#D6C29A;font-size:clamp(22px,5.8vw,38px);font-weight:700;letter-spacing:clamp(4px,1.2vw,9px);text-indent:clamp(4px,1.2vw,9px);text-shadow:0 2px 18px rgba(214,194,154,.1);animation:wsBootRise 1.35s .12s cubic-bezier(.2,.75,.25,1) both}
@@ -1035,6 +1038,19 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 @media(prefers-reduced-motion:reduce){#ws-boot-screen *{animation-duration:.01ms!important;animation-iteration-count:1!important}#ws-boot-screen{transition:none}}
 </style>
 <div id="ws-boot-screen" role="status" aria-live="polite" aria-label="Welcome to WorldServa. Loading your home page for 20 seconds.">
+<div class="ws-boot-globe" aria-hidden="true">
+<svg viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="300" cy="300" r="246" stroke="#D6C29A" stroke-width="2.2"/>
+<ellipse cx="300" cy="300" rx="112" ry="246" stroke="#D6C29A" stroke-width="1.8"/>
+<ellipse cx="300" cy="300" rx="205" ry="246" stroke="#D6C29A" stroke-width="1.4"/>
+<path d="M65 220H535M54 300H546M65 380H535" stroke="#D6C29A" stroke-width="1.5"/>
+<path d="M91 158C180 202 420 202 509 158M91 442C180 398 420 398 509 442" stroke="#D6C29A" stroke-width="1.5"/>
+<path d="M215 112C194 151 187 181 196 210L178 236L193 258L183 281L205 302L198 329L218 350L212 378L236 405L229 438L252 466L267 500L292 527" stroke="#D6C29A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M335 75L326 112L344 139L333 166L355 187L348 214L371 233L362 258L385 278L379 307L401 328L394 356L418 376L411 405L434 427L426 455L450 478" stroke="#D6C29A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M250 171C274 159 294 160 309 174L320 198L304 215L281 208L266 228L244 216Z" stroke="#D6C29A" stroke-width="1.7" stroke-linejoin="round"/>
+<path d="M354 342C378 326 402 332 412 351L402 371L378 381L359 366Z" stroke="#D6C29A" stroke-width="1.7" stroke-linejoin="round"/>
+</svg>
+</div>
 <img class="ws-boot-emblem" src="/worldserva-logo.svg" alt="WorldServa logo">
 <p class="ws-boot-brand">WORLDSERVA</p>
 <p class="ws-boot-welcome">WELCOME</p>

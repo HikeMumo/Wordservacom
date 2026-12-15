@@ -157,6 +157,9 @@ body{display:block!important;min-height:100dvh;padding:28px 18px!important}
 /* Precisely align eye button with the input itself, not the whole label box. */
 #authForm>label.password{line-height:16px!important}
 #authForm>label.password>.toggle{top:27px!important;bottom:auto!important;transform:none!important}
+/* Full-name field should be absent in login mode; mode JS controls inline display. */
+#authForm>label#nameWrap[style*="display: none"]{display:none!important}
+#authForm>label#nameWrap.hidden{display:none!important}
 </style>
 </head>
 <body>

@@ -269,8 +269,6 @@ async function handle(req, res) {
     if (route === '/api/worldserva-ai') {
       const user = await getUser(req, res);
       if (!user) return send(res, 401, { error: 'Please sign in to use WorldServa AI.' });
-      const apiKey = String(process.env.OPENAI_API_KEY || '').trim();
-      if (!apiKey) return send(res, 503, { error: 'WorldServa AI is being configured. The secure AI service key has not yet been added.' });
       const messages = Array.isArray(input.messages) ? input.messages.slice(-24) : [];
       if (!messages.length || messages.length > 24) return send(res, 400, { error: 'Send a message to WorldServa AI.' });
       const safeMessages = [];
@@ -281,28 +279,41 @@ async function handle(req, res) {
         safeMessages.push({ role: item.role, content: item.content.trim() });
       }
       if (safeMessages[safeMessages.length - 1].role !== 'user') return send(res, 400, { error: 'The latest message must be from you.' });
+      const modelUrl = String(process.env.WORLDSERVA_AI_MODEL_URL || '').trim().replace(/\\/+$/, '');
+      const modelKey = String(process.env.WORLDSERVA_AI_MODEL_API_KEY || '').trim();
+      const modelName = String(process.env.WORLDSERVA_AI_MODEL || 'qwen2.5:3b').trim();
+      if (!modelUrl || !modelKey) return send(res, 503, { error: 'WorldServa AI is being prepared for its private model server. Please try again later.' });
+      let target;
       try {
-        const aiResponse = await fetch('https://api.openai.com/v1/responses', {
+        target = new URL(modelUrl);
+        if (!['https:', 'http:'].includes(target.protocol) || target.username || target.password) throw new Error();
+      } catch { return send(res, 503, { error: 'WorldServa AI model connection is not configured correctly.' }); }
+      try {
+        const aiResponse = await fetch(target.origin + target.pathname.replace(/\\/$/, '') + '/v1/chat/completions', {
           method: 'POST',
-          headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+          headers: { Authorization: 'Bearer ' + modelKey, 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
-            instructions: 'You are WORLDSERVA AI, the official intelligent assistant within the WORLDSERVA platform. Answer helpfully, accurately, and clearly. Respect privacy and safety. Do not claim you can access the user account, website internals, or perform actions unless a tool explicitly grants that capability. Brand your identity as WorldServa AI.',
-            input: safeMessages,
-            max_output_tokens: 1000
+            model: modelName,
+            messages: [
+              { role: 'system', content: 'You are WORLDSERVA AI, the official intelligent assistant within the WORLDSERVA platform. Answer helpfully, accurately and clearly. Respect privacy and safety. Do not claim you can access user accounts, website internals or perform actions unless a tool explicitly grants that capability. Identify yourself as WorldServa AI.' },
+              ...safeMessages
+            ],
+            temperature: 0.7,
+            max_tokens: 1000,
+            stream: false
           }),
-          signal: AbortSignal.timeout(45000)
+          signal: AbortSignal.timeout(90000)
         });
         const payload = await aiResponse.json().catch(() => ({}));
         if (!aiResponse.ok) {
-          console.error('WorldServa AI provider returned status', aiResponse.status);
-          return send(res, aiResponse.status === 429 ? 429 : 502, { error: aiResponse.status === 429 ? 'WorldServa AI is busy. Please wait a moment and try again.' : 'WorldServa AI could not complete the request. Please try again.' });
+          console.error('WorldServa AI private model returned status', aiResponse.status);
+          return send(res, aiResponse.status === 429 ? 429 : 502, { error: aiResponse.status === 429 ? 'WorldServa AI is busy. Please try again shortly.' : 'WorldServa AI could not complete the request. Please try again.' });
         }
-        const reply = String(payload.output_text || (Array.isArray(payload.output) ? payload.output.flatMap(item => Array.isArray(item.content) ? item.content : []).filter(part => part.type === 'output_text' || part.type === 'text').map(part => part.text || '').join('') : '')).trim();
+        const reply = String(payload.choices?.[0]?.message?.content || '').trim();
         if (!reply) return send(res, 502, { error: 'WorldServa AI returned an empty response. Please retry.' });
         return send(res, 200, { reply });
       } catch (error) {
-        console.error('WorldServa AI request failed:', error.name);
+        console.error('WorldServa AI private model request failed:', error.name);
         return send(res, 502, { error: error.name === 'TimeoutError' ? 'WorldServa AI took too long to respond. Please retry.' : 'WorldServa AI is temporarily unavailable.' });
       }
     }

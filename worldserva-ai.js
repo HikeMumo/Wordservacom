@@ -52,6 +52,15 @@
   .wsai-attach-option:hover{background:rgba(214,194,154,.12)}
   .wsai-attach-symbol{width:22px;text-align:center;font-size:17px;color:#D6C29A}
   #wsai-attachment-status{max-width:850px;margin:7px auto 0;color:rgba(214,194,154,.66);font:10px Arial,sans-serif;min-height:0}
+  #wsai-preview-strip{display:flex;flex-wrap:wrap;gap:8px;max-width:850px;margin:0 auto 8px}
+  .wsai-preview{position:relative;width:64px;height:64px;border:1px solid #D6C29A66;border-radius:9px;overflow:hidden;background:#17140f}
+  .wsai-preview img{width:100%;height:100%;object-fit:cover}
+  .wsai-preview-remove{position:absolute;right:2px;top:2px;width:19px;height:19px;border:0;border-radius:50%;background:#080808dd;color:#D6C29A;font-size:14px;line-height:19px;padding:0;cursor:pointer}
+  #wsai-mic{width:38px;height:38px;flex:0 0 38px;border:1px solid #D6C29A88;border-radius:11px;background:#080808;color:#D6C29A;font-size:17px;cursor:pointer}
+  #wsai-mic.recording{background:#5b1717;color:#fff;border-color:#d66}
+  .wsai-message-tools{display:flex;gap:8px;margin:5px 0 0 3px}
+  .wsai-message-tools button{border:0;background:transparent;color:#D6C29A99;font:11px Arial,sans-serif;padding:4px 6px;cursor:pointer}
+  .wsai-message-tools button:hover{color:#D6C29A}
   #wsai-plugin-note{display:none;max-width:850px;margin:8px auto 0;padding:10px 12px;border:1px solid rgba(214,194,154,.22);border-radius:9px;color:rgba(214,194,154,.8);font:11px/1.5 Arial,sans-serif}
   #wsai-plugin-note.open{display:block}
   #wsai-form{width:100%;max-width:850px;margin:0 auto;display:flex;align-items:flex-end;gap:10px;padding:10px 11px 10px 16px;border:1px solid rgba(214,194,154,.38);border-radius:17px;background:#11100d;box-shadow:0 8px 35px rgba(0,0,0,.25);transition:border-color .2s,box-shadow .2s}
@@ -110,10 +119,11 @@
         <form id="wsai-form">
           <div id="wsai-plus-wrap"><button id="wsai-plus" type="button" aria-label="Add attachment" aria-expanded="false">+</button><div id="wsai-attach-menu"><button class="wsai-attach-option" type="button" data-attach="camera">Take photo</button><button class="wsai-attach-option" type="button" data-attach="photo">Choose photo</button><button class="wsai-attach-option" type="button" data-attach="files">Upload files</button><button class="wsai-attach-option" type="button" data-attach="plugins">Plugins</button></div></div>
           <textarea id="wsai-input" rows="1" maxlength="6000" placeholder="Message WorldServa AI…" aria-label="Message WorldServa AI"></textarea>
+          <button id="wsai-mic" type="button" aria-label="Start voice input" title="Speak a message">🎙</button>
           <button id="wsai-send" type="submit" aria-label="Send message">↑</button>
         </form>
         <input id="wsai-upload-camera-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden><input id="wsai-upload-gallery-input" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="wsai-upload-files-input" type="file" multiple hidden>
-        <div id="wsai-attachment-status"></div><div id="wsai-plugin-note">No plugins are connected yet.</div>
+        <div id="wsai-preview-strip" aria-live="polite"></div><div id="wsai-attachment-status" aria-live="polite"></div><div id="wsai-plugin-note">No plugins are connected yet.</div>
         <div class="wsai-compose-note">WorldServa AI can make mistakes. Check important information.</div>
       </div>
     </section>`;
@@ -134,7 +144,8 @@
   const uploadGalleryInput=document.getElementById('wsai-upload-gallery-input');
   const uploadFilesInput=document.getElementById('wsai-upload-files-input');
   const attachStatus=document.getElementById('wsai-attachment-status');const pluginNote=document.getElementById('wsai-plugin-note');
-  let pendingImages=[];
+  const previewStrip=document.getElementById('wsai-preview-strip');const micBtn=document.getElementById('wsai-mic');
+  let pendingImages=[];let speechRecognition=null;let listening=false;
   const MAX_IMAGE_BYTES=2*1024*1024;
   let storageKey='worldserva-ai-chats-v2:guest';
   let chats=[];
@@ -166,7 +177,15 @@
   function bubble(message){
     const row=document.createElement('div');row.className='wsai-message-row '+message.role;
     const body=document.createElement('div');body.className='wsai-message '+(message.error?'error':'')+(message.pending?' pending':'');body.textContent=message.content;
-    row.appendChild(body);feed.appendChild(row);feed.scrollTop=feed.scrollHeight;return body;
+    row.appendChild(body);
+    if(message.role==='assistant'&&!message.pending&&!message.error){
+      const tools=document.createElement('div');tools.className='wsai-message-tools';
+      const speak=document.createElement('button');speak.type='button';speak.textContent='🔊 Read aloud';speak.setAttribute('aria-label','Read answer aloud');
+      speak.addEventListener('click',()=>{if(!('speechSynthesis' in window)){attachStatus.textContent='Read aloud is not supported by this browser.';return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(message.content);utterance.lang='en-US';window.speechSynthesis.speak(utterance);});
+      const copy=document.createElement('button');copy.type='button';copy.textContent='Copy';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(message.content);copy.textContent='Copied';}catch(_){attachStatus.textContent='Clipboard access is unavailable.';}});
+      tools.append(speak,copy);row.appendChild(tools);
+    }
+    feed.appendChild(row);feed.scrollTop=feed.scrollHeight;return body;
   }
   function renderChat(){
     feed.replaceChildren();const chat=current();
@@ -207,7 +226,7 @@
       reader.onerror=()=>reject(new Error('Could not read '+file.name));
       reader.readAsDataURL(file);
     }))).then(items=>{
-      pendingImages=pendingImages.concat(items);
+      pendingImages=pendingImages.concat(items);renderPreviews();
       const names=pendingImages.map(item=>item.name).join(', ');
       const notes=[];
       if(rejected.length)notes.push(rejected.length+' unsupported file(s) skipped');
@@ -219,6 +238,28 @@
   uploadCameraInput.addEventListener('change',()=>{addImageFiles(uploadCameraInput.files);uploadCameraInput.value='';});
   uploadGalleryInput.addEventListener('change',()=>{addImageFiles(uploadGalleryInput.files);uploadGalleryInput.value='';});
   uploadFilesInput.addEventListener('change',()=>{addImageFiles(uploadFilesInput.files);uploadFilesInput.value='';});
+  function renderPreviews(){
+    previewStrip.replaceChildren();
+    pendingImages.forEach((item,index)=>{
+      const tile=document.createElement('div');tile.className='wsai-preview';
+      const image=document.createElement('img');image.src=item.dataUrl;image.alt=item.name||'Selected image';tile.appendChild(image);
+      const remove=document.createElement('button');remove.type='button';remove.className='wsai-preview-remove';remove.textContent='×';remove.setAttribute('aria-label','Remove '+(item.name||'image'));
+      remove.addEventListener('click',()=>{pendingImages.splice(index,1);renderPreviews();attachStatus.textContent=pendingImages.length?'Ready to send '+pendingImages.length+' image(s).':'';});
+      tile.appendChild(remove);previewStrip.appendChild(tile);
+    });
+  }
+  function stopVoiceInput(){if(speechRecognition){try{speechRecognition.stop();}catch(_){}}listening=false;micBtn.classList.remove('recording');micBtn.textContent='🎙';micBtn.setAttribute('aria-label','Start voice input');}
+  micBtn.addEventListener('click',()=>{
+    const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(listening){stopVoiceInput();return;}
+    if(!SpeechRecognition){attachStatus.textContent='Voice input is not supported in this browser. Try an updated Chrome browser.';return;}
+    speechRecognition=new SpeechRecognition();speechRecognition.lang='en-US';speechRecognition.continuous=true;speechRecognition.interimResults=true;
+    let finalTranscript='';
+    speechRecognition.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const phrase=event.results[i][0].transcript;if(event.results[i].isFinal)finalTranscript+=phrase+' ';else interim+=phrase;}input.value=(finalTranscript+interim).trim();resizeInput();};
+    speechRecognition.onerror=event=>{attachStatus.textContent=event.error==='not-allowed'?'Microphone permission was denied. Allow microphone access in browser settings.':'Voice input error: '+event.error;stopVoiceInput();};
+    speechRecognition.onend=()=>{listening=false;micBtn.classList.remove('recording');micBtn.textContent='🎙';micBtn.setAttribute('aria-label','Start voice input');};
+    try{speechRecognition.start();listening=true;micBtn.classList.add('recording');micBtn.textContent='■';micBtn.setAttribute('aria-label','Stop voice input');attachStatus.textContent='Listening… speak, then tap the microphone to stop. Review the transcript before sending.';}catch(_){attachStatus.textContent='Could not start microphone. Check browser permission.';stopVoiceInput();}
+  });
   document.addEventListener('click',e=>{if(!e.target.closest('#wsai-plus-wrap')){attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open')){if(panel.classList.contains('wsai-sidebar-open'))closeSidebar();else close();}});
   function resizeInput(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px';}
@@ -228,7 +269,7 @@
     e.preventDefault();const prompt=input.value.trim();if((!prompt&&!pendingImages.length)||busy)return;
     if(!current())createChat();
     const chat=current();input.value='';resizeInput();const imageBatch=pendingImages.slice();pendingImages=[];attachStatus.textContent='';chat.messages.push({role:'user',content:prompt+(imageBatch.length?' [Attached '+imageBatch.length+' image(s): '+imageBatch.map(item=>item.name).join(', ')+']':'')});chat.title=titleFor(chat.messages);chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderChat();
-    busy=true;sendBtn.disabled=true;sendBtn.textContent='…';
+    renderPreviews();busy=true;sendBtn.disabled=true;sendBtn.textContent='…';
     const pending=bubble({role:'assistant',content:'WorldServa AI is thinking…',pending:true});
     try{
       const response=await fetch('/api/worldserva-ai',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({messages:chat.messages.slice(-24).map((m,index,arr)=>({role:m.role,content:imageBatch.length&&index===arr.length-1?([{type:'text',text:prompt||'Please inspect the attached image(s) and describe what you can determine.'},...imageBatch.map(item=>({type:'image_url',image_url:{url:item.dataUrl}}))]):m.content}))})});
@@ -237,6 +278,6 @@
       const reply=data.reply||'No response was returned.';pending.textContent=reply;pending.classList.remove('pending');
       chat.messages.push({role:'assistant',content:reply});chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderHistory();feed.scrollTop=feed.scrollHeight;
     }catch(err){pending.textContent=err.message;pending.classList.remove('pending');pending.classList.add('error');chat.messages.pop();if(imageBatch.length){pendingImages=imageBatch.concat(pendingImages).slice(0,3);attachStatus.textContent='Image(s) retained for retry: '+pendingImages.map(item=>item.name).join(', ');}save();}
-    finally{busy=false;sendBtn.disabled=false;sendBtn.textContent='↑';input.focus();}
+    finally{busy=false;sendBtn.disabled=false;sendBtn.textContent='↑';renderPreviews();input.focus();}
   });
 })();

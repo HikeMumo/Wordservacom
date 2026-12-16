@@ -233,7 +233,7 @@
     const accepted=supported.filter(file=>file.size>0&&file.size<=MAX_IMAGE_BYTES);
     const room=Math.max(0,3-pendingImages.length);
     const chosen=accepted.slice(0,room);
-    Promise.all(chosen.map(file=>new Promise((resolve,reject)=>{
+    pendingReads++;Promise.all(chosen.map(file=>new Promise((resolve,reject)=>{
       const reader=new FileReader();
       reader.onload=()=>resolve({name:file.name,type:file.type,dataUrl:String(reader.result)});
       reader.onerror=()=>reject(new Error('Could not read '+file.name));
@@ -246,7 +246,7 @@
       if(oversized.length)notes.push(oversized.length+' image(s) exceeded 2 MB');
       if(accepted.length>chosen.length)notes.push('maximum of 3 images per message');
       attachStatus.textContent=(pendingImages.length?'Ready to send: '+names+'. ':'')+notes.join('; ');
-    }).catch(error=>{attachStatus.textContent=error.message;});
+    }).catch(error=>{attachStatus.textContent=error.message;}).finally(()=>{pendingReads=Math.max(0,pendingReads-1);});
   }
   uploadCameraInput.addEventListener('change',()=>{addImageFiles(uploadCameraInput.files);uploadCameraInput.value='';});
   uploadGalleryInput.addEventListener('change',()=>{addImageFiles(uploadGalleryInput.files);uploadGalleryInput.value='';});

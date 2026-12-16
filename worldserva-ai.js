@@ -331,7 +331,7 @@
       if(!response.ok)throw new Error(data.error||'WorldServa AI could not respond. Please try again.');
       const reply=data.reply||'No response was returned.';pending.textContent=reply;pending.classList.remove('pending');
       chat.messages.push({role:'assistant',content:reply});chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderHistory();feed.scrollTop=feed.scrollHeight;
-    }catch(err){pending.textContent=err.message;pending.classList.remove('pending');pending.classList.add('error');chat.messages.pop();if(imageBatch.length){pendingImages=imageBatch.concat(pendingImages).slice(0,3);attachStatus.textContent='Image(s) retained for retry: '+pendingImages.map(item=>item.name).join(', ');}if(fileBatch.length){pendingFiles=fileBatch.concat(pendingFiles).slice(0,5);attachStatus.textContent='Files retained for retry: '+pendingFiles.map(item=>item.name).join(', ');}if(sentVoice){voiceNote=sentVoice;voiceNote.url=URL.createObjectURL(sentVoice.blob);voiceTranscript=voiceTranscriptText;setVoiceComposerLock(true);attachStatus.textContent='Voice note retained. Note: WorldServa AI receives its speech transcript; audio playback is available before sending.';}save();}
+    }catch(err){pending.textContent=err.message;pending.classList.remove('pending');pending.classList.add('error');chat.messages.pop();attachStatus.textContent='The message could not be delivered. Its attachments have been cleared; please attach them again if you retry.';save();}
     finally{busy=false;sendBtn.disabled=false;sendBtn.textContent='↑';renderPreviews();input.focus();}
   });
 })();

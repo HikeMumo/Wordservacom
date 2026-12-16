@@ -57,7 +57,7 @@
   .wsai-preview img{width:100%;height:100%;object-fit:cover}
   .wsai-preview-remove{position:absolute;right:2px;top:2px;width:19px;height:19px;border:0;border-radius:50%;background:#080808dd;color:#D6C29A;font-size:14px;line-height:19px;padding:0;cursor:pointer}
   .wsai-voice-preview{width:100%;min-height:48px;display:flex;align-items:center;gap:10px;padding:6px 9px;border:1px solid rgba(214,194,154,.42);border-radius:12px;background:rgba(214,194,154,.07);box-sizing:border-box;color:#D6C29A}
-  .wsai-voice-discard,.wsai-voice-play{width:34px;height:34px;flex:0 0 34px;border:1px solid rgba(214,194,154,.6);border-radius:50%;background:#11100d;color:#D6C29A;display:grid;place-items:center;font-size:15px;cursor:pointer}
+  .wsai-voice-discard,.wsai-voice-play{width:34px;height:34px;flex:0 0 34px;border:1px solid rgba(214,194,154,.6);border-radius:50%;background:#11100d;color:#D6C29A;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1;padding:0;font-size:15px;cursor:pointer}.wsai-voice-play{order:0}.wsai-voice-meta{order:1}.wsai-voice-discard{order:2}
   .wsai-voice-meta{flex:1;min-width:0;font:11px Arial,sans-serif;color:#D6C29A}
   .wsai-voice-meta small{display:block;margin-top:4px;color:rgba(214,194,154,.62);font-size:9px}
   .wsai-voice-progress{width:100%;height:3px;margin-top:6px;border-radius:5px;background:rgba(214,194,154,.2);overflow:hidden}
@@ -157,6 +157,7 @@
   const uploadFilesInput=document.getElementById('wsai-upload-files-input');
   const attachStatus=document.getElementById('wsai-attachment-status');const pluginNote=document.getElementById('wsai-plugin-note');
   const previewStrip=document.getElementById('wsai-preview-strip');const micBtn=document.getElementById('wsai-mic');
+  function setVoiceComposerLock(locked){input.disabled=locked;input.placeholder=locked?'Discard the voice note to type a message':'Message WorldServa AI…';input.setAttribute('aria-label',locked?'Text input locked while a voice note is attached':'Message WorldServa AI');input.style.opacity=locked?'.45':'';}
   let pendingImages=[];let speechRecognition=null;let listening=false;let mediaRecorder=null;let recordingStream=null;let voiceChunks=[];let voiceNote=null;let voiceTranscript='';let voiceRecognition=null;let voiceListening=false;
   const MAX_IMAGE_BYTES=2*1024*1024;
   let storageKey='worldserva-ai-chats-v2:guest';
@@ -254,9 +255,9 @@
     previewStrip.replaceChildren();
     if(voiceNote){
       const bar=document.createElement('div');bar.className='wsai-voice-preview';
+      const play=document.createElement('button');play.type='button';play.className='wsai-voice-play';play.textContent='▶';play.setAttribute('aria-label','Play voice note');
       const discard=document.createElement('button');discard.type='button';discard.className='wsai-voice-discard';discard.textContent='×';discard.setAttribute('aria-label','Discard voice note');
       discard.addEventListener('click',discardVoiceNote);
-      const play=document.createElement('button');play.type='button';play.className='wsai-voice-play';play.textContent='▶';play.setAttribute('aria-label','Play voice note');
       const audio=document.createElement('audio');audio.src=voiceNote.url;audio.preload='metadata';audio.hidden=true;
       const meta=document.createElement('div');meta.className='wsai-voice-meta';meta.textContent='Voice note';
       const detail=document.createElement('small');detail.textContent=voiceTranscript.trim()?'Transcript ready':'Audio recorded';
@@ -264,7 +265,7 @@
       meta.append(detail,progress);play.addEventListener('click',()=>{if(audio.paused){audio.play().catch(()=>{});play.textContent='Ⅱ';play.setAttribute('aria-label','Pause voice note');}else{audio.pause();play.textContent='▶';play.setAttribute('aria-label','Play voice note');}});
       audio.addEventListener('timeupdate',()=>{fill.style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+'%';});
       audio.addEventListener('ended',()=>{play.textContent='▶';play.setAttribute('aria-label','Play voice note');});
-      bar.append(discard,play,meta,audio);previewStrip.appendChild(bar);
+      bar.append(play,meta,discard,audio);previewStrip.appendChild(bar);
     }
     pendingImages.forEach((item,index)=>{
       const tile=document.createElement('div');tile.className='wsai-preview';
@@ -274,7 +275,7 @@
       tile.appendChild(remove);previewStrip.appendChild(tile);
     });
   }
-  function discardVoiceNote(){if(voiceNote){URL.revokeObjectURL(voiceNote.url);voiceNote=null;}voiceTranscript='';voiceChunks=[];renderPreviews();attachStatus.textContent='Voice note discarded.';}
+  function discardVoiceNote(){if(voiceNote){URL.revokeObjectURL(voiceNote.url);voiceNote=null;}voiceTranscript='';voiceChunks=[];setVoiceComposerLock(false);renderPreviews();attachStatus.textContent='Voice note discarded.';}
   async function startVoiceNote(){
     if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){attachStatus.textContent='Audio recording is not supported by this browser.';return;}
     try{
@@ -282,7 +283,7 @@
       const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(type=>MediaRecorder.isTypeSupported(type));
       mediaRecorder=new MediaRecorder(recordingStream,mime?{mimeType:mime}:undefined);
       mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data);};
-      mediaRecorder.onstop=()=>{const blob=new Blob(voiceChunks,{type:mediaRecorder.mimeType||'audio/webm'});recordingStream?.getTracks().forEach(track=>track.stop());recordingStream=null;if(blob.size){if(voiceNote)URL.revokeObjectURL(voiceNote.url);voiceNote={blob,url:URL.createObjectURL(blob),name:'voice-note'};renderPreviews();attachStatus.textContent='Voice note ready. Play it, discard it, or send it with your message.';}else attachStatus.textContent='No audio was recorded.';};
+      mediaRecorder.onstop=()=>{const blob=new Blob(voiceChunks,{type:mediaRecorder.mimeType||'audio/webm'});recordingStream?.getTracks().forEach(track=>track.stop());recordingStream=null;if(blob.size){if(voiceNote)URL.revokeObjectURL(voiceNote.url);voiceNote={blob,url:URL.createObjectURL(blob),name:'voice-note'};setVoiceComposerLock(true);renderPreviews();attachStatus.textContent='Voice note ready. Play it, discard it, or send it.';}else attachStatus.textContent='No audio was recorded.';};
       mediaRecorder.start();listening=true;micBtn.classList.add('recording');micBtn.setAttribute('aria-label','Stop voice recording');attachStatus.textContent='Recording voice note… tap the gold microphone to stop.';
       const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
       if(SR){voiceRecognition=new SR();voiceRecognition.lang='en-US';voiceRecognition.continuous=true;voiceRecognition.interimResults=true;voiceTranscript='';voiceRecognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)voiceTranscript+=e.results[i][0].transcript+' ';};voiceRecognition.onerror=()=>{};try{voiceRecognition.start();voiceListening=true;}catch(_){voiceListening=false;}}
@@ -296,9 +297,9 @@
   input.addEventListener('input',resizeInput);
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
   form.addEventListener('submit',async e=>{
-    e.preventDefault();const typedPrompt=input.value.trim();const prompt=typedPrompt||(voiceNote?voiceTranscript.trim():'');if((!prompt&&!pendingImages.length&&!voiceNote)||busy)return;
+    e.preventDefault();const typedPrompt=voiceNote?'':input.value.trim();const prompt=voiceNote?voiceTranscript.trim():typedPrompt;if((!prompt&&!pendingImages.length&&!voiceNote)||busy)return;
     if(!current())createChat();
-    const chat=current();input.value='';resizeInput();const imageBatch=pendingImages.slice();pendingImages=[];const sentVoice=voiceNote;const voiceTranscriptText=voiceTranscript.trim();if(sentVoice){URL.revokeObjectURL(sentVoice.url);voiceNote=null;voiceTranscript='';}attachStatus.textContent='';chat.messages.push({role:'user',content:prompt+(sentVoice?' [Voice note recorded; transcript: '+(voiceTranscriptText||'No transcript available')+']':'')+(imageBatch.length?' [Attached '+imageBatch.length+' image(s): '+imageBatch.map(item=>item.name).join(', ')+']':'')});chat.title=titleFor(chat.messages);chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderChat();
+    const chat=current();input.value='';resizeInput();const imageBatch=pendingImages.slice();pendingImages=[];const sentVoice=voiceNote;const voiceTranscriptText=voiceTranscript.trim();if(sentVoice){URL.revokeObjectURL(sentVoice.url);voiceNote=null;voiceTranscript='';setVoiceComposerLock(false);}attachStatus.textContent='';chat.messages.push({role:'user',content:prompt+(sentVoice?' [Voice note recorded; transcript: '+(voiceTranscriptText||'No transcript available')+']':'')+(imageBatch.length?' [Attached '+imageBatch.length+' image(s): '+imageBatch.map(item=>item.name).join(', ')+']':'')});chat.title=titleFor(chat.messages);chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderChat();
     renderPreviews();busy=true;sendBtn.disabled=true;sendBtn.textContent='…';
     const pending=bubble({role:'assistant',content:'WorldServa AI is thinking…',pending:true});
     try{
@@ -307,7 +308,7 @@
       if(!response.ok)throw new Error(data.error||'WorldServa AI could not respond. Please try again.');
       const reply=data.reply||'No response was returned.';pending.textContent=reply;pending.classList.remove('pending');
       chat.messages.push({role:'assistant',content:reply});chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderHistory();feed.scrollTop=feed.scrollHeight;
-    }catch(err){pending.textContent=err.message;pending.classList.remove('pending');pending.classList.add('error');chat.messages.pop();if(imageBatch.length){pendingImages=imageBatch.concat(pendingImages).slice(0,3);attachStatus.textContent='Image(s) retained for retry: '+pendingImages.map(item=>item.name).join(', ');}if(sentVoice){voiceNote=sentVoice;voiceNote.url=URL.createObjectURL(sentVoice.blob);voiceTranscript=voiceTranscriptText;attachStatus.textContent='Voice note retained. Note: WorldServa AI receives its speech transcript; audio playback is available before sending.';}save();}
+    }catch(err){pending.textContent=err.message;pending.classList.remove('pending');pending.classList.add('error');chat.messages.pop();if(imageBatch.length){pendingImages=imageBatch.concat(pendingImages).slice(0,3);attachStatus.textContent='Image(s) retained for retry: '+pendingImages.map(item=>item.name).join(', ');}if(sentVoice){voiceNote=sentVoice;voiceNote.url=URL.createObjectURL(sentVoice.blob);voiceTranscript=voiceTranscriptText;setVoiceComposerLock(true);attachStatus.textContent='Voice note retained. Note: WorldServa AI receives its speech transcript; audio playback is available before sending.';}save();}
     finally{busy=false;sendBtn.disabled=false;sendBtn.textContent='↑';renderPreviews();input.focus();}
   });
 })();

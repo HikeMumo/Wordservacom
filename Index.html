@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
     <title>Worldserva</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Ballet&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <style>
@@ -1032,20 +1032,12 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 #ws-boot-screen .ws-boot-globe svg{display:block;width:100%;height:100%}
 #ws-boot-screen>*:not(.ws-boot-globe){position:absolute;z-index:1;left:0;width:100%;box-sizing:border-box;transform:none}
 #ws-boot-screen.ws-boot-exit{opacity:0;visibility:hidden;pointer-events:none}
-#ws-boot-screen .ws-boot-brand-lockup{top:4%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;padding:0 8vw;animation:wsBootRise 1.25s cubic-bezier(.2,.75,.25,1) both}
-#ws-boot-screen .ws-boot-emblem{position:relative;display:block;width:min(58vw,380px);height:22vh;max-height:none;object-fit:contain;object-position:center top;shape-rendering:geometricPrecision;image-rendering:auto;filter:drop-shadow(0 0 10px rgba(214,194,154,.18))}
-#ws-boot-screen .ws-boot-brand{display:none}
-#ws-boot-screen .ws-boot-welcome{top:36%;left:50%;width:min(88vw,760px);height:auto;max-height:22vh;margin:0;transform:translateX(-50%);overflow:visible;opacity:0;visibility:hidden;position:absolute;filter:drop-shadow(0 0 0 rgba(214,194,154,0));}
-#ws-boot-screen .ws-boot-welcome path{fill:none;stroke:url(#wsWelcomeGold);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 2px rgba(255,226,159,.4));}
-#ws-boot-screen .ws-boot-welcome .hairline{stroke-width:3.2;opacity:.92}
-#ws-boot-screen.ws-boot-reveal .ws-boot-welcome .letter-1{animation:wsLetterWrite .48s .02s ease-out forwards}
-#ws-boot-screen .ws-boot-welcome .letter-2{animation:wsLetterWrite .42s .38s ease-out forwards}
-#ws-boot-screen .ws-boot-welcome .letter-3{animation:wsLetterWrite .38s .72s ease-out forwards}
-#ws-boot-screen .ws-boot-welcome .letter-4{animation:wsLetterWrite .43s 1.02s ease-out forwards}
-#ws-boot-screen .ws-boot-welcome .letter-5{animation:wsLetterWrite .48s 1.34s ease-out forwards}
-#ws-boot-screen .ws-boot-welcome .letter-6{animation:wsLetterWrite .62s 1.72s ease-out forwards}
-#ws-boot-screen .ws-boot-welcome .letter-7{animation:wsLetterWrite .48s 2.2s ease-out forwards}
-#ws-boot-screen.ws-boot-reveal .ws-boot-welcome .flourish{animation:wsLetterWrite .72s 2.55s ease-out forwards}
+#ws-boot-screen .ws-boot-brand-lockup{top:7%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;padding:0 8vw;animation:wsBootRise 1.25s cubic-bezier(.2,.75,.25,1) both}
+#ws-boot-screen .ws-boot-emblem{position:relative;display:block;width:min(24vw,148px);height:auto;max-height:13vh;object-fit:contain;object-position:center;shape-rendering:geometricPrecision;image-rendering:auto;filter:none}
+#ws-boot-screen .ws-boot-brand{display:block;margin:0;color:#D6C29A;font-family:Georgia,serif;font-size:clamp(15px,3.4vw,23px);font-weight:600;letter-spacing:.28em;line-height:1.25;text-align:center}
+#ws-boot-screen .ws-boot-welcome{top:39%;left:50%;width:min(82vw,650px);height:auto;max-height:18vh;margin:0;transform:translateX(-50%);overflow:visible;opacity:0;visibility:hidden;position:absolute;filter:none}
+#ws-boot-screen .ws-boot-welcome text{font-family:"Great Vibes",cursive;font-size:200px;font-weight:400;text-anchor:middle;fill:url(#wsWelcomeGold);stroke:rgba(255,239,197,.52);stroke-width:1.1;paint-order:stroke fill;opacity:0;clip-path:inset(0 100% 0 0);filter:drop-shadow(0 1px 3px rgba(255,224,151,.42))}
+#ws-boot-screen.ws-boot-reveal .ws-boot-welcome text{animation:wsWelcomeWrite 2.8s .08s cubic-bezier(.22,.72,.25,1) forwards}
 #ws-boot-screen .ws-boot-splash{opacity:0;transform-origin:center;filter:drop-shadow(0 0 8px rgba(255,220,140,.95))}
 #ws-boot-screen.ws-boot-reveal .ws-boot-welcome{opacity:1;visibility:visible;animation:wsWelcomeGlow 3.8s ease-out both}
 #ws-boot-screen.ws-boot-reveal .ws-boot-splash{animation:wsGoldSplash .8s ease-out 3.25s both}
@@ -1065,7 +1057,7 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 @keyframes wsGoldSplash{0%{opacity:0;transform:scale(.1)}18%{opacity:1;transform:scale(1.25)}58%{opacity:.85;transform:scale(.85)}100%{opacity:0;transform:scale(.15)}}
 @keyframes wsWelcomeWrite{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 @keyframes wsBootFade{from{opacity:0}to{opacity:.9}}
-@media(max-height:560px){#ws-boot-screen .ws-boot-brand-lockup{top:2%}#ws-boot-screen .ws-boot-emblem{width:min(42vw,260px);height:17vh}#ws-boot-screen .ws-boot-globe{width:min(62vw,360px)}#ws-boot-screen .ws-boot-welcome{top:34%;width:min(90vw,620px);max-height:20vh}#ws-boot-screen .ws-boot-tagline{top:54%}#ws-boot-screen .ws-boot-status{top:64%}#ws-boot-screen .ws-boot-progress{top:72%}#ws-boot-screen .ws-boot-foot{top:78%}}
+@media(max-height:560px){#ws-boot-screen .ws-boot-brand-lockup{top:2%}#ws-boot-screen .ws-boot-emblem{width:min(42vw,260px);height:17vh}#ws-boot-screen .ws-boot-globe{width:min(62vw,360px)}#ws-boot-screen .ws-boot-emblem{width:min(24vw,128px);max-height:12vh}#ws-boot-screen .ws-boot-brand-lockup{top:3%;gap:5px}#ws-boot-screen .ws-boot-brand{font-size:clamp(13px,3vw,18px)}#ws-boot-screen .ws-boot-welcome{top:37%;width:min(88vw,560px);max-height:18vh}#ws-boot-screen .ws-boot-tagline{top:54%}#ws-boot-screen .ws-boot-status{top:64%}#ws-boot-screen .ws-boot-progress{top:72%}#ws-boot-screen .ws-boot-foot{top:78%}}
 @media(prefers-reduced-motion:reduce){#ws-boot-screen *{animation-duration:.01ms!important;animation-iteration-count:1!important}#ws-boot-screen{transition:none}}
 </style>
 <div id="ws-boot-screen" role="status" aria-live="polite" aria-label="Welcome to WorldServa. Loading your home page.">
@@ -1087,17 +1079,8 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 </div>
 <svg class="ws-boot-welcome" viewBox="0 0 1000 230" role="img" aria-label="Welcome" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="wsWelcomeGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFF8E4"/><stop offset=".24" stop-color="#F5D98F"/><stop offset=".52" stop-color="#D6A64E"/><stop offset=".78" stop-color="#F2D58B"/><stop offset="1" stop-color="#A8752C"/></linearGradient></defs>
-<g>
-<path class="letter-1" pathLength="1" d="M42 153 C65 83 78 42 91 36 C105 29 119 126 139 158 C151 177 165 99 184 54 C197 23 208 35 224 83 C239 129 252 157 270 155 C285 153 293 133 305 116"/>
-<path class="letter-2" pathLength="1" d="M286 132 C305 109 331 103 347 117 C361 131 348 151 326 154 C303 157 296 139 307 121 C319 102 347 93 369 105 C382 112 390 124 399 135"/>
-<path class="letter-3" pathLength="1" d="M395 135 C415 110 427 78 433 48 C438 24 451 18 461 30 C472 43 449 105 445 137 C442 157 454 166 472 151"/>
-<path class="letter-4" pathLength="1" d="M471 137 C492 111 520 105 537 119 C554 133 538 151 516 154 C493 157 483 139 495 120 C507 102 536 94 557 107 C570 115 579 128 587 139"/>
-<path class="letter-5" pathLength="1" d="M578 135 C599 111 626 103 643 117 C661 132 643 152 621 154 C599 156 590 139 602 120 C615 101 642 94 664 108 C678 117 685 133 694 145"/>
-<path class="letter-6" pathLength="1" d="M682 141 C706 112 735 100 752 116 C769 131 752 151 731 153 C709 155 700 139 713 120 C727 101 754 96 776 111 C791 122 800 143 810 154 C824 169 842 158 855 143 C871 125 882 105 893 85 C902 69 915 67 923 78 C931 90 912 120 900 145 C890 167 902 177 920 164"/>
-<path class="letter-7" pathLength="1" d="M851 132 C872 108 899 101 916 115 C934 130 918 150 895 153 C873 156 864 139 876 120 C888 102 916 94 938 108 C951 116 960 129 970 141"/>
-<path class="hairline flourish" pathLength="1" d="M35 174 C190 210 337 192 478 184 C642 175 792 187 957 166"/>
-</g>
-<g class="ws-boot-splash" fill="#F5D98F"><circle cx="965" cy="132" r="5"/><circle cx="945" cy="113" r="3"/><circle cx="978" cy="157" r="2.5"/><circle cx="929" cy="145" r="2"/></g>
+<text x="500" y="166">Welcome</text>
+<g class="ws-boot-splash" fill="#FFF0BE"><circle cx="966" cy="111" r="5"/><circle cx="944" cy="91" r="3"/><circle cx="981" cy="145" r="2.8"/><circle cx="929" cy="129" r="2.2"/><circle cx="958" cy="160" r="1.8"/></g>
 </svg>
 <p class="ws-boot-tagline">THE WORLD, CONNECTED.</p>
 <p class="ws-boot-status">Preparing your WorldServa experience…</p>

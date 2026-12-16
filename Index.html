@@ -1064,41 +1064,48 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 </style>
 <div id="ws-boot-screen" role="status" aria-live="polite" aria-label="Welcome to WorldServa. Loading your home page.">
 <div class="ws-boot-globe" aria-hidden="true">
-<svg viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
-<circle cx="300" cy="300" r="246" stroke="#D6C29A" stroke-width="2.2"/>
-<ellipse cx="300" cy="300" rx="112" ry="246" stroke="#D6C29A" stroke-width="1.8"/>
-<ellipse cx="300" cy="300" rx="205" ry="246" stroke="#D6C29A" stroke-width="1.4"/>
-<path d="M65 220H535M54 300H546M65 380H535" stroke="#D6C29A" stroke-width="1.5"/>
-<path d="M91 158C180 202 420 202 509 158M91 442C180 398 420 398 509 442" stroke="#D6C29A" stroke-width="1.5"/>
-
-
-<g fill="#D6C29A" stroke="#D6C29A" stroke-width="1.4" stroke-linejoin="round" opacity=".92">
-<!-- North America -->
-<path d="M133 194L151 174 174 166 188 151 211 158 225 174 247 178 259 195 251 211 265 225 250 240 235 244 225 263 207 269 195 291 178 281 170 260 153 247 145 226 129 215Z"/>
-<path d="M256 143L270 132 291 138 300 153 291 169 276 166Z"/>
-<!-- Greenland -->
-<path d="M269 113L291 103 311 115 315 135 299 148 280 143Z"/>
-<!-- South America -->
-<path d="M220 286L239 278 257 286 270 303 266 326 278 346 269 369 260 392 250 418 237 444 225 425 221 400 211 380 215 357 204 338 208 315Z"/>
-<!-- Europe -->
-<path d="M292 196L310 185 328 188 339 199 355 199 364 213 353 224 337 221 326 232 311 226 299 215Z"/>
-<!-- Africa -->
-<path d="M306 235L329 228 350 237 365 256 361 279 372 299 359 325 350 352 335 378 319 363 312 338 299 316 294 291 300 268Z"/>
-<!-- Asia -->
-<path d="M356 190L378 178 403 182 423 175 446 185 465 201 485 213 478 231 459 236 448 252 429 249 416 265 396 257 380 268 365 250 350 235 362 218Z"/>
-<path d="M390 267L409 263 424 276 419 292 402 296 390 284Z"/>
-<!-- India and Southeast Asia -->
-<path d="M371 270L389 279 394 299 384 319 372 307 365 289Z"/>
-<path d="M421 294L439 299 451 313 444 325 428 316Z"/>
-<!-- Japan and Indonesia -->
-<path d="M471 258L478 267 475 281 468 275Z"/>
-<path d="M421 337L439 341 451 350 443 357 426 351Z"/>
-<!-- Australia -->
-<path d="M422 371L443 359 466 366 482 383 474 402 455 414 433 408 418 393Z"/>
-<!-- Madagascar -->
-<path d="M365 365L371 377 367 394 361 382Z"/>
+<svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="presentation">
+<defs>
+ <radialGradient id="wsEarthBody" cx="34%" cy="27%" r="76%">
+  <stop offset="0" stop-color="#fff0c9"/><stop offset=".16" stop-color="#d9c08f"/><stop offset=".43" stop-color="#80643a"/><stop offset=".72" stop-color="#302416"/><stop offset="1" stop-color="#080705"/>
+ </radialGradient>
+ <linearGradient id="wsLandGold" x1="0" y1="0" x2="1" y2="1">
+  <stop stop-color="#fff0c7"/><stop offset=".28" stop-color="#e8d2a4"/><stop offset=".58" stop-color="#c4a36c"/><stop offset="1" stop-color="#76552c"/>
+ </linearGradient>
+ <radialGradient id="wsEarthSheen" cx="25%" cy="18%" r="78%">
+  <stop offset="0" stop-color="#fff8e8" stop-opacity=".52"/><stop offset=".34" stop-color="#f3dfb7" stop-opacity=".13"/><stop offset=".7" stop-color="#090806" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".78"/>
+ </radialGradient>
+ <linearGradient id="wsAtmosphere" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c9"/><stop offset=".45" stop-color="#d6c29a"/><stop offset="1" stop-color="#6f512b"/></linearGradient>
+ <clipPath id="wsEarthClip"><circle cx="300" cy="300" r="246"/></clipPath>
+ <filter id="wsEarthGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<circle cx="300" cy="300" r="257" fill="none" stroke="url(#wsAtmosphere)" stroke-width="5" opacity=".62" filter="url(#wsEarthGlow)"/>
+<circle cx="300" cy="300" r="249" fill="#d6c29a" opacity=".22"/>
+<circle cx="300" cy="300" r="246" fill="url(#wsEarthBody)" stroke="#f0ddb8" stroke-width="2.5"/>
+<g clip-path="url(#wsEarthClip)">
+ <g fill="none" stroke="#f2dfba" stroke-width="1.25" opacity=".17">
+  <ellipse cx="300" cy="300" rx="92" ry="246"/><ellipse cx="300" cy="300" rx="176" ry="246"/>
+  <path d="M55 220 Q300 300 545 220M54 300H546M55 380 Q300 300 545 380"/>
+ </g>
+ <g fill="url(#wsLandGold)" stroke="#fff0cb" stroke-width="1.5" stroke-linejoin="round" opacity=".98">
+  <path d="M91 191l21-20 28-7 17-17 29 5 19 15 25 4 22 20-8 19 13 17-17 18-19 4-12 22-21 7-13 25-20-11-9-23-20-14-9-24-18-13z"/>
+  <path d="M244 137l17-14 25 6 11 18-11 20-18-4zM270 105l24-12 23 13 5 24-19 16-22-6z"/>
+  <path d="M209 284l23-10 21 10 15 20-5 27 13 23-11 27-11 27-15 31-15-23-5-29-12-23 4-27-13-21 4-28z"/>
+  <path d="M290 192l21-13 21 4 13 13 18 1 10 16-13 14-19-3-13 12-18-7-14-13z"/>
+  <path d="M305 232l27-9 24 11 17 23-5 27 12 22-15 30-11 31-18 30-19-17-8-29-15-25-6-29 7-27z"/>
+  <path d="M354 187l25-14 29 5 23-9 27 12 22 19 24 14-8 21-23 6-13 19-22-4-15 19-24-10-19 13-18-22-18-17 13-21z"/>
+  <path d="M388 265l22-5 17 15-6 19-20 5-14-15zM368 268l20 10 6 23-12 24-14-15-8-21z"/>
+  <path d="M420 293l21 6 14 16-8 15-19-10zM470 255l9 11-4 17-8-7zM416 337l24 4 14 12-9 9-20-7z"/>
+  <path d="M416 372l27-16 27 8 19 20-9 23-22 14-26-7-18-18z"/>
+  <path d="M360 365l8 13-5 21-7-14z"/>
+ </g>
+ <circle cx="300" cy="300" r="246" fill="url(#wsEarthSheen)"/>
+ <path d="M82 226C111 113 215 54 320 54" fill="none" stroke="#fff4d8" stroke-width="3" stroke-linecap="round" opacity=".28"/>
+ <path d="M88 395C145 505 279 558 390 531" fill="none" stroke="#e2c895" stroke-width="2" opacity=".12"/>
 </g>
+<circle cx="300" cy="300" r="246" fill="none" stroke="#f2dfbd" stroke-width="1.8" opacity=".72"/>
 </svg>
+</div>
 </div>
 <div class="ws-boot-brand-lockup">
 <img class="ws-boot-emblem" src="/worldserva-logo.svg?v=2" alt="WorldServa WS orbital emblem">

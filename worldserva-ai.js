@@ -56,10 +56,16 @@
   .wsai-preview{position:relative;width:64px;height:64px;border:1px solid #D6C29A66;border-radius:9px;overflow:hidden;background:#17140f}
   .wsai-preview img{width:100%;height:100%;object-fit:cover}
   .wsai-preview-remove{position:absolute;right:2px;top:2px;width:19px;height:19px;border:0;border-radius:50%;background:#080808dd;color:#D6C29A;font-size:14px;line-height:19px;padding:0;cursor:pointer}
+  .wsai-voice-preview{width:100%;min-height:48px;display:flex;align-items:center;gap:10px;padding:6px 9px;border:1px solid rgba(214,194,154,.42);border-radius:12px;background:rgba(214,194,154,.07);box-sizing:border-box;color:#D6C29A}
+  .wsai-voice-discard,.wsai-voice-play{width:34px;height:34px;flex:0 0 34px;border:1px solid rgba(214,194,154,.6);border-radius:50%;background:#11100d;color:#D6C29A;display:grid;place-items:center;font-size:15px;cursor:pointer}
+  .wsai-voice-meta{flex:1;min-width:0;font:11px Arial,sans-serif;color:#D6C29A}
+  .wsai-voice-meta small{display:block;margin-top:4px;color:rgba(214,194,154,.62);font-size:9px}
+  .wsai-voice-progress{width:100%;height:3px;margin-top:6px;border-radius:5px;background:rgba(214,194,154,.2);overflow:hidden}
+  .wsai-voice-progress span{display:block;width:0;height:100%;background:#D6C29A}
   #wsai-mic{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid #D6C29A;border-radius:11px;background:rgba(214,194,154,.08);color:#D6C29A;cursor:pointer}
   #wsai-mic svg{width:19px;height:19px;display:block;stroke:#D6C29A;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  #wsai-mic.recording{background:#5b1717;color:#fff;border-color:#d66}
-  #wsai-mic.recording svg{stroke:#fff}
+  #wsai-mic.recording{background:rgba(214,194,154,.16);color:#D6C29A;border-color:#D6C29A}
+  #wsai-mic.recording svg{stroke:#D6C29A}
   .wsai-message-tools{display:flex;gap:8px;margin:5px 0 0 3px}
   .wsai-message-tools button{border:0;background:transparent;color:#D6C29A99;font:11px Arial,sans-serif;padding:4px 6px;cursor:pointer}
   .wsai-message-tools button:hover{color:#D6C29A}
@@ -151,7 +157,7 @@
   const uploadFilesInput=document.getElementById('wsai-upload-files-input');
   const attachStatus=document.getElementById('wsai-attachment-status');const pluginNote=document.getElementById('wsai-plugin-note');
   const previewStrip=document.getElementById('wsai-preview-strip');const micBtn=document.getElementById('wsai-mic');
-  let pendingImages=[];let speechRecognition=null;let listening=false;
+  let pendingImages=[];let speechRecognition=null;let listening=false;let mediaRecorder=null;let recordingStream=null;let voiceChunks=[];let voiceNote=null;let voiceTranscript='';let voiceRecognition=null;let voiceListening=false;
   const MAX_IMAGE_BYTES=2*1024*1024;
   let storageKey='worldserva-ai-chats-v2:guest';
   let chats=[];
@@ -246,6 +252,20 @@
   uploadFilesInput.addEventListener('change',()=>{addImageFiles(uploadFilesInput.files);uploadFilesInput.value='';});
   function renderPreviews(){
     previewStrip.replaceChildren();
+    if(voiceNote){
+      const bar=document.createElement('div');bar.className='wsai-voice-preview';
+      const discard=document.createElement('button');discard.type='button';discard.className='wsai-voice-discard';discard.textContent='×';discard.setAttribute('aria-label','Discard voice note');
+      discard.addEventListener('click',discardVoiceNote);
+      const play=document.createElement('button');play.type='button';play.className='wsai-voice-play';play.textContent='▶';play.setAttribute('aria-label','Play voice note');
+      const audio=document.createElement('audio');audio.src=voiceNote.url;audio.preload='metadata';audio.hidden=true;
+      const meta=document.createElement('div');meta.className='wsai-voice-meta';meta.textContent='Voice note';
+      const detail=document.createElement('small');detail.textContent=voiceTranscript.trim()?'Transcript ready':'Audio recorded';
+      const progress=document.createElement('div');progress.className='wsai-voice-progress';const fill=document.createElement('span');progress.appendChild(fill);
+      meta.append(detail,progress);play.addEventListener('click',()=>{if(audio.paused){audio.play().catch(()=>{});play.textContent='Ⅱ';play.setAttribute('aria-label','Pause voice note');}else{audio.pause();play.textContent='▶';play.setAttribute('aria-label','Play voice note');}});
+      audio.addEventListener('timeupdate',()=>{fill.style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+'%';});
+      audio.addEventListener('ended',()=>{play.textContent='▶';play.setAttribute('aria-label','Play voice note');});
+      bar.append(discard,play,meta,audio);previewStrip.appendChild(bar);
+    }
     pendingImages.forEach((item,index)=>{
       const tile=document.createElement('div');tile.className='wsai-preview';
       const image=document.createElement('img');image.src=item.dataUrl;image.alt=item.name||'Selected image';tile.appendChild(image);
@@ -254,27 +274,31 @@
       tile.appendChild(remove);previewStrip.appendChild(tile);
     });
   }
-  function stopVoiceInput(){if(speechRecognition){try{speechRecognition.stop();}catch(_){}}listening=false;micBtn.classList.remove('recording');micBtn.textContent='🎙';micBtn.setAttribute('aria-label','Start voice input');}
-  micBtn.addEventListener('click',()=>{
-    const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(listening){stopVoiceInput();return;}
-    if(!SpeechRecognition){attachStatus.textContent='Voice input is not supported in this browser. Try an updated Chrome browser.';return;}
-    speechRecognition=new SpeechRecognition();speechRecognition.lang='en-US';speechRecognition.continuous=true;speechRecognition.interimResults=true;
-    let finalTranscript='';
-    speechRecognition.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const phrase=event.results[i][0].transcript;if(event.results[i].isFinal)finalTranscript+=phrase+' ';else interim+=phrase;}input.value=(finalTranscript+interim).trim();resizeInput();};
-    speechRecognition.onerror=event=>{attachStatus.textContent=event.error==='not-allowed'?'Microphone permission was denied. Allow microphone access in browser settings.':'Voice input error: '+event.error;stopVoiceInput();};
-    speechRecognition.onend=()=>{listening=false;micBtn.classList.remove('recording');micBtn.textContent='🎙';micBtn.setAttribute('aria-label','Start voice input');};
-    try{speechRecognition.start();listening=true;micBtn.classList.add('recording');micBtn.textContent='■';micBtn.setAttribute('aria-label','Stop voice input');attachStatus.textContent='Listening… speak, then tap the microphone to stop. Review the transcript before sending.';}catch(_){attachStatus.textContent='Could not start microphone. Check browser permission.';stopVoiceInput();}
-  });
+  function discardVoiceNote(){if(voiceNote){URL.revokeObjectURL(voiceNote.url);voiceNote=null;}voiceTranscript='';voiceChunks=[];renderPreviews();attachStatus.textContent='Voice note discarded.';}
+  async function startVoiceNote(){
+    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){attachStatus.textContent='Audio recording is not supported by this browser.';return;}
+    try{
+      recordingStream=await navigator.mediaDevices.getUserMedia({audio:true});voiceChunks=[];
+      const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(type=>MediaRecorder.isTypeSupported(type));
+      mediaRecorder=new MediaRecorder(recordingStream,mime?{mimeType:mime}:undefined);
+      mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data);};
+      mediaRecorder.onstop=()=>{const blob=new Blob(voiceChunks,{type:mediaRecorder.mimeType||'audio/webm'});recordingStream?.getTracks().forEach(track=>track.stop());recordingStream=null;if(blob.size){if(voiceNote)URL.revokeObjectURL(voiceNote.url);voiceNote={blob,url:URL.createObjectURL(blob),name:'voice-note'};renderPreviews();attachStatus.textContent='Voice note ready. Play it, discard it, or send it with your message.';}else attachStatus.textContent='No audio was recorded.';};
+      mediaRecorder.start();listening=true;micBtn.classList.add('recording');micBtn.setAttribute('aria-label','Stop voice recording');attachStatus.textContent='Recording voice note… tap the gold microphone to stop.';
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(SR){voiceRecognition=new SR();voiceRecognition.lang='en-US';voiceRecognition.continuous=true;voiceRecognition.interimResults=true;voiceTranscript='';voiceRecognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)voiceTranscript+=e.results[i][0].transcript+' ';};voiceRecognition.onerror=()=>{};try{voiceRecognition.start();voiceListening=true;}catch(_){voiceListening=false;}}
+    }catch(_){recordingStream?.getTracks().forEach(track=>track.stop());recordingStream=null;listening=false;micBtn.classList.remove('recording');attachStatus.textContent='Could not access the microphone. Allow microphone access and try again.';}
+  }
+  function stopVoiceNote(){if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();if(voiceListening&&voiceRecognition){try{voiceRecognition.stop();}catch(_){}}voiceListening=false;listening=false;micBtn.classList.remove('recording');micBtn.setAttribute('aria-label','Start voice recording');}
+  micBtn.addEventListener('click',()=>{if(listening){stopVoiceNote();return;}startVoiceNote();});
   document.addEventListener('click',e=>{if(!e.target.closest('#wsai-plus-wrap')){attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open')){if(panel.classList.contains('wsai-sidebar-open'))closeSidebar();else close();}});
   function resizeInput(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px';}
   input.addEventListener('input',resizeInput);
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
   form.addEventListener('submit',async e=>{
-    e.preventDefault();const prompt=input.value.trim();if((!prompt&&!pendingImages.length)||busy)return;
+    e.preventDefault();const typedPrompt=input.value.trim();const prompt=typedPrompt||(voiceNote?voiceTranscript.trim():'');if((!prompt&&!pendingImages.length&&!voiceNote)||busy)return;
     if(!current())createChat();
-    const chat=current();input.value='';resizeInput();const imageBatch=pendingImages.slice();pendingImages=[];attachStatus.textContent='';chat.messages.push({role:'user',content:prompt+(imageBatch.length?' [Attached '+imageBatch.length+' image(s): '+imageBatch.map(item=>item.name).join(', ')+']':'')});chat.title=titleFor(chat.messages);chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderChat();
+    const chat=current();input.value='';resizeInput();const imageBatch=pendingImages.slice();pendingImages=[];const sentVoice=voiceNote;const voiceTranscriptText=voiceTranscript.trim();if(sentVoice){URL.revokeObjectURL(sentVoice.url);voiceNote=null;voiceTranscript='';}attachStatus.textContent='';chat.messages.push({role:'user',content:prompt+(sentVoice?' [Voice note recorded; transcript: '+(voiceTranscriptText||'No transcript available')+']':'')+(imageBatch.length?' [Attached '+imageBatch.length+' image(s): '+imageBatch.map(item=>item.name).join(', ')+']':'')});chat.title=titleFor(chat.messages);chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderChat();
     renderPreviews();busy=true;sendBtn.disabled=true;sendBtn.textContent='…';
     const pending=bubble({role:'assistant',content:'WorldServa AI is thinking…',pending:true});
     try{
@@ -283,7 +307,7 @@
       if(!response.ok)throw new Error(data.error||'WorldServa AI could not respond. Please try again.');
       const reply=data.reply||'No response was returned.';pending.textContent=reply;pending.classList.remove('pending');
       chat.messages.push({role:'assistant',content:reply});chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderHistory();feed.scrollTop=feed.scrollHeight;
-    }catch(err){pending.textContent=err.message;pending.classList.remove('pending');pending.classList.add('error');chat.messages.pop();if(imageBatch.length){pendingImages=imageBatch.concat(pendingImages).slice(0,3);attachStatus.textContent='Image(s) retained for retry: '+pendingImages.map(item=>item.name).join(', ');}save();}
+    }catch(err){pending.textContent=err.message;pending.classList.remove('pending');pending.classList.add('error');chat.messages.pop();if(imageBatch.length){pendingImages=imageBatch.concat(pendingImages).slice(0,3);attachStatus.textContent='Image(s) retained for retry: '+pendingImages.map(item=>item.name).join(', ');}if(sentVoice){voiceNote=sentVoice;voiceNote.url=URL.createObjectURL(sentVoice.blob);voiceTranscript=voiceTranscriptText;attachStatus.textContent='Voice note retained. Note: WorldServa AI receives its speech transcript; audio playback is available before sending.';}save();}
     finally{busy=false;sendBtn.disabled=false;sendBtn.textContent='↑';renderPreviews();input.focus();}
   });
 })();

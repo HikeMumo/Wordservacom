@@ -161,9 +161,7 @@
     const img=document.createElement('img');img.className='wsai-welcome-emblem';img.src='/worldserva-ai-icon.svg';img.alt='WorldServa AI';img.style.filter='brightness(0) saturate(100%) invert(83%) sepia(14%) saturate(498%) hue-rotate(2deg) brightness(94%) contrast(88%)';
     const heading=document.createElement('h2');heading.textContent='What shall we explore today?';
     const sub=document.createElement('p');sub.textContent='Ask a question, learn something new, or work through an idea. Let’s make progress together.';
-    const suggestions=document.createElement('div');suggestions.className='wsai-suggestions';
-    ['Explain a difficult topic in simple steps','Help me write or improve something','Create a study plan for my next exam','Help me think through a new idea'].forEach(label=>{const b=document.createElement('button');b.type='button';b.className='wsai-suggestion';b.textContent=label;b.addEventListener('click',()=>{input.value=label;input.focus();resizeInput();});suggestions.appendChild(b);});
-    wrap.append(img,heading,sub,suggestions);feed.appendChild(wrap);
+    wrap.append(img,heading,sub);feed.appendChild(wrap);
   }
   function bubble(message){
     const row=document.createElement('div');row.className='wsai-message-row '+message.role;

@@ -1055,7 +1055,7 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 @keyframes wsLetterWrite{to{stroke-dashoffset:0;filter:drop-shadow(0 0 7px rgba(255,226,159,.95)) drop-shadow(0 0 15px rgba(214,162,64,.72))}}
 @keyframes wsWelcomeGlow{0%{filter:drop-shadow(0 0 0 rgba(214,194,154,0))}45%{filter:drop-shadow(0 0 15px rgba(255,231,166,.95)) drop-shadow(0 0 30px rgba(214,162,64,.9))}100%{filter:drop-shadow(0 0 7px rgba(255,231,166,.7)) drop-shadow(0 0 19px rgba(214,162,64,.6))}}
 @keyframes wsGoldSplash{0%{opacity:0;transform:scale(.1)}18%{opacity:1;transform:scale(1.25)}58%{opacity:.85;transform:scale(.85)}100%{opacity:0;transform:scale(.15)}}
-@keyframes wsWelcomeWrite{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes wsWelcomeWrite{from{opacity:1;clip-path:inset(0 100% 0 0);transform:translateY(8px)}to{opacity:1;clip-path:inset(0 0 0 0);transform:translateY(0)}}
 @keyframes wsBootFade{from{opacity:0}to{opacity:.9}}
 @media(max-height:560px){#ws-boot-screen .ws-boot-brand-lockup{top:2%}#ws-boot-screen .ws-boot-emblem{width:min(42vw,260px);height:17vh}#ws-boot-screen .ws-boot-globe{width:min(62vw,360px)}#ws-boot-screen .ws-boot-emblem{width:min(24vw,128px);max-height:12vh}#ws-boot-screen .ws-boot-brand-lockup{top:3%;gap:5px}#ws-boot-screen .ws-boot-brand{font-size:clamp(13px,3vw,18px)}#ws-boot-screen .ws-boot-welcome{top:37%;width:min(88vw,560px);max-height:18vh}#ws-boot-screen .ws-boot-tagline{top:54%}#ws-boot-screen .ws-boot-status{top:64%}#ws-boot-screen .ws-boot-progress{top:72%}#ws-boot-screen .ws-boot-foot{top:78%}}
 @media(prefers-reduced-motion:reduce){#ws-boot-screen *{animation-duration:.01ms!important;animation-iteration-count:1!important}#ws-boot-screen{transition:none}}
@@ -1076,6 +1076,7 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 </div>
 <div class="ws-boot-brand-lockup">
 <img class="ws-boot-emblem" src="/worldserva-logo.svg?v=2" alt="WorldServa WS orbital emblem">
+<div class="ws-boot-brand">WORLDSERVA</div>
 </div>
 <svg class="ws-boot-welcome" viewBox="0 0 1000 230" role="img" aria-label="Welcome" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="wsWelcomeGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFF8E4"/><stop offset=".24" stop-color="#F5D98F"/><stop offset=".52" stop-color="#D6A64E"/><stop offset=".78" stop-color="#F2D58B"/><stop offset="1" stop-color="#A8752C"/></linearGradient></defs>

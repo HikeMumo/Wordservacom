@@ -67,7 +67,7 @@ function send(res, status, data, headers = {}) {
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=()',
     'Cross-Origin-Resource-Policy': 'same-origin',
     'Content-Security-Policy': "default-src 'self'; object-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self' data:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests",
     ...headers
@@ -272,7 +272,7 @@ async function handle(req, res) {
       return send(res, 200, { authenticated: Boolean(user), email: user?.email || null });
     }
     if (!authReady()) return send(res, 503, { error: 'Authentication setup is still being completed.' });
-    const attemptLimit = route === '/api/worldserva-ai' ? 30 : route === '/api/signup' ? 5 : (route === '/api/resend-otp' || route === '/api/password-reset-request') ? 3 : 8;
+    const attemptLimit = route === '/api/worldserva-ai' ? 60 : route === '/api/signup' ? 5 : (route === '/api/resend-otp' || route === '/api/password-reset-request') ? 3 : 8;
     const allowedAttempt = await rateLimit(req, route, attemptLimit, 10 * 60 * 1000);
     if (allowedAttempt === null) return send(res, 503, { error: 'Security checks are temporarily unavailable. Please try again shortly.' });
     if (!allowedAttempt) return send(res, 429, { error: 'Too many attempts. Please wait and try again.' });

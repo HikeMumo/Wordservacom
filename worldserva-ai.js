@@ -52,21 +52,24 @@
   .wsai-attach-option:hover{background:rgba(214,194,154,.12)}
   .wsai-attach-symbol{width:22px;text-align:center;font-size:17px;color:#D6C29A}
   #wsai-attachment-status{max-width:850px;margin:7px auto 0;color:rgba(214,194,154,.66);font:10px Arial,sans-serif;min-height:0}
-  #wsai-preview-strip{display:flex;flex-wrap:wrap;gap:8px;max-width:850px;margin:0 auto 8px}
+  #wsai-preview-strip{width:100%;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
   .wsai-preview{position:relative;width:64px;height:64px;border:1px solid #D6C29A66;border-radius:9px;overflow:hidden;background:#17140f}
   .wsai-preview img{width:100%;height:100%;object-fit:cover}
   .wsai-preview-remove{position:absolute;right:2px;top:2px;width:19px;height:19px;border:0;border-radius:50%;background:#080808dd;color:#D6C29A;font-size:14px;line-height:19px;padding:0;cursor:pointer}
-  #wsai-mic{width:38px;height:38px;flex:0 0 38px;border:1px solid #D6C29A88;border-radius:11px;background:#080808;color:#D6C29A;font-size:17px;cursor:pointer}
+  #wsai-mic{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid #D6C29A;border-radius:11px;background:rgba(214,194,154,.08);color:#D6C29A;cursor:pointer}
+  #wsai-mic svg{width:19px;height:19px;display:block;stroke:#D6C29A;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   #wsai-mic.recording{background:#5b1717;color:#fff;border-color:#d66}
+  #wsai-mic.recording svg{stroke:#fff}
   .wsai-message-tools{display:flex;gap:8px;margin:5px 0 0 3px}
   .wsai-message-tools button{border:0;background:transparent;color:#D6C29A99;font:11px Arial,sans-serif;padding:4px 6px;cursor:pointer}
   .wsai-message-tools button:hover{color:#D6C29A}
   #wsai-plugin-note{display:none;max-width:850px;margin:8px auto 0;padding:10px 12px;border:1px solid rgba(214,194,154,.22);border-radius:9px;color:rgba(214,194,154,.8);font:11px/1.5 Arial,sans-serif}
   #wsai-plugin-note.open{display:block}
-  #wsai-form{width:100%;max-width:850px;margin:0 auto;display:flex;align-items:flex-end;gap:10px;padding:10px 11px 10px 16px;border:1px solid rgba(214,194,154,.38);border-radius:17px;background:#11100d;box-shadow:0 8px 35px rgba(0,0,0,.25);transition:border-color .2s,box-shadow .2s}
+  #wsai-form{width:100%;max-width:850px;min-width:0;box-sizing:border-box;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px 11px 10px 14px;border:1px solid rgba(214,194,154,.38);border-radius:17px;background:#11100d;box-shadow:0 8px 35px rgba(0,0,0,.25);transition:border-color .2s,box-shadow .2s}
   #wsai-form:focus-within{border-color:rgba(214,194,154,.82);box-shadow:0 0 0 3px rgba(214,194,154,.07)}
-  #wsai-input{flex:1;min-width:0;max-height:180px;min-height:28px;resize:none;overflow-y:auto;background:transparent;color:#F0E4CC;border:0;padding:7px 0;font:13px/1.6 Arial,sans-serif;outline:none}
-  #wsai-input::placeholder{color:rgba(214,194,154,.48)}
+  .wsai-form-controls{width:100%;min-width:0;display:flex;align-items:center;gap:10px}
+  #wsai-input{display:block;flex:1 1 auto;width:100%;min-width:0;box-sizing:border-box;max-height:180px;min-height:44px;height:44px;align-self:stretch;resize:none;overflow-y:auto;background:transparent;color:#F0E4CC;border:0;padding:11px 0;font:13px/1.55 Arial,sans-serif;outline:none}
+  #wsai-input::placeholder{color:rgba(214,194,154,.7);opacity:1;line-height:1.55}
   #wsai-send{width:38px;height:38px;flex:0 0 38px;border:1px solid #D6C29A;border-radius:11px;background:#D6C29A;color:#080808;font-size:18px;font-weight:700;cursor:pointer;transition:transform .2s,opacity .2s}
   #wsai-send:hover{transform:translateY(-2px)}#wsai-send:disabled{opacity:.45;cursor:wait;transform:none}
   .wsai-compose-note{text-align:center;margin:9px 0 0;color:rgba(214,194,154,.4);font:9px Arial,sans-serif;letter-spacing:.25px}
@@ -117,13 +120,16 @@
       <div id="wsai-feed" aria-live="polite"></div>
       <div class="wsai-compose-area">
         <form id="wsai-form">
-          <div id="wsai-plus-wrap"><button id="wsai-plus" type="button" aria-label="Add attachment" aria-expanded="false">+</button><div id="wsai-attach-menu"><button class="wsai-attach-option" type="button" data-attach="camera">Take photo</button><button class="wsai-attach-option" type="button" data-attach="photo">Choose photo</button><button class="wsai-attach-option" type="button" data-attach="files">Upload files</button><button class="wsai-attach-option" type="button" data-attach="plugins">Plugins</button></div></div>
-          <textarea id="wsai-input" rows="1" maxlength="6000" placeholder="Message WorldServa AI…" aria-label="Message WorldServa AI"></textarea>
-          <button id="wsai-mic" type="button" aria-label="Start voice input" title="Speak a message">🎙</button>
-          <button id="wsai-send" type="submit" aria-label="Send message">↑</button>
+          <div id="wsai-preview-strip" aria-live="polite"></div>
+          <div class="wsai-form-controls">
+            <div id="wsai-plus-wrap"><button id="wsai-plus" type="button" aria-label="Add attachment" aria-expanded="false">+</button><div id="wsai-attach-menu"><button class="wsai-attach-option" type="button" data-attach="camera">Take photo</button><button class="wsai-attach-option" type="button" data-attach="photo">Choose photo</button><button class="wsai-attach-option" type="button" data-attach="files">Upload files</button><button class="wsai-attach-option" type="button" data-attach="plugins">Plugins</button></div></div>
+            <textarea id="wsai-input" rows="1" maxlength="6000" placeholder="Message WorldServa AI…" aria-label="Message WorldServa AI"></textarea>
+            <button id="wsai-mic" type="button" aria-label="Start voice input" title="Speak a message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"></path></svg></button>
+            <button id="wsai-send" type="submit" aria-label="Send message">↑</button>
+          </div>
         </form>
         <input id="wsai-upload-camera-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden><input id="wsai-upload-gallery-input" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="wsai-upload-files-input" type="file" multiple hidden>
-        <div id="wsai-preview-strip" aria-live="polite"></div><div id="wsai-attachment-status" aria-live="polite"></div><div id="wsai-plugin-note">No plugins are connected yet.</div>
+        <div id="wsai-attachment-status" aria-live="polite"></div><div id="wsai-plugin-note">No plugins are connected yet.</div>
         <div class="wsai-compose-note">WorldServa AI can make mistakes. Check important information.</div>
       </div>
     </section>`;

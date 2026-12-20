@@ -180,9 +180,9 @@ function publicInfoPage(route) {
   const pages = {
     '/about': {
       title: 'About WORLDSERVA',
-      intro: 'One platform to learn, connect, communicate and discover online services.',
+      intro: 'WORLDSERVA is a developing digital platform bringing learning, communities, communication and online services together in one place.',
       sections: [
-        ['Our purpose', 'WORLDSERVA is being developed as a connected destination for learning, communities, communication and useful online services. It is intended for people who want one place to learn, connect, communicate and discover online services. Features are released progressively; availability may vary while the platform is under development.'],
+        ['What the platform is for', 'WORLDSERVA is being developed to bring several everyday online activities into one connected destination: learning and study support, communities and social connection, communication, and access to useful online services. The platform also includes WorldServa AI and is developing WORLDSERVA Domains. Each feature is released progressively; this staging site does not imply that every planned service is already available.'],
         ['Project ownership', 'WORLDSERVA is an independently operated digital project. This staging website is not an announcement of affiliation with any other organization or service using a similar name. Legal operator and business contact details will be published here before public launch.'],
         ['Authentication in practice', 'Sign-in and registration requests are checked by the WORLDSERVA server against the configured identity provider. Email confirmation is required. After verification, the server issues an encrypted HttpOnly Secure session cookie; the server checks the session and account status before granting access.'],
         ['Use the official site', 'This is the WORLDSERVA staging service hosted on Render. Confirm the exact website address before entering account credentials.']

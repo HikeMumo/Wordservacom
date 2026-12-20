@@ -1,10 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" role="img" aria-label="WorldServa">
-<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F3E6C8"/><stop offset=".55" stop-color="#D6C29A"/><stop offset="1" stop-color="#B99E70"/></linearGradient></defs>
-<g transform="translate(20 18)" fill="none" stroke="#F7F7F5" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="112" cy="112" r="91" stroke-width="12"/>
-<path d="M20 166C62 150 116 103 174 39C188 24 210 27 218 42C226 57 215 74 202 88" stroke-width="13"/>
-<path d="M24 157C70 129 125 88 180 35" stroke-width="8"/>
-</g>
-<text x="132" y="158" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif" font-size="104" font-weight="700" letter-spacing="-9">WC</text>
-<text x="270" y="166" fill="url(#gold)" font-family="Georgia, 'Times New Roman', serif" font-size="112" font-weight="700" letter-spacing="8">WORLDSERVA</text>
+<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF0B7"/><stop offset=".3" stop-color="#E8C46D"/><stop offset=".65" stop-color="#B77B25"/><stop offset="1" stop-color="#F5D98A"/></linearGradient></defs>
+<g transform="translate(8 6) scale(.47)"><circle cx="256" cy="256" r="184" fill="none" stroke="url(#gold)" stroke-width="17"/><ellipse cx="256" cy="256" rx="225" ry="76" transform="rotate(-32 256 256)" fill="none" stroke="url(#gold)" stroke-width="20"/><path d="M105 163 L168 163 L211 292 L264 163 L315 163 L355 266 L388 163 L425 163 L372 338 L321 338 L286 243 L247 338 L194 338 Z" fill="url(#gold)" stroke="#F9E3A0" stroke-width="4"/><path d="M303 224 C320 184 374 174 397 203 C420 232 400 270 365 289 L342 266 C365 251 375 235 367 224 C357 210 337 215 328 235 Z M339 301 C362 285 390 287 404 306 C424 334 404 369 375 382 C348 394 319 385 300 368 L323 343 C337 355 354 361 367 353 C380 345 378 330 366 325 C356 321 348 328 340 337 Z" fill="url(#gold)" stroke="#F9E3A0" stroke-width="4"/></g>
+<text x="285" y="165" fill="url(#gold)" font-family="Georgia, 'Times New Roman', serif" font-size="112" font-weight="700" letter-spacing="7">WORLDSERVA</text>
 </svg>

@@ -1032,14 +1032,14 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 #ws-boot-screen{display:none;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:0;background:linear-gradient(145deg,#050505 0%,#0c0b09 48%,#030303 100%);color:#D6C29A;font-family:Arial,Helvetica,sans-serif;text-align:center;opacity:1;visibility:visible;transition:opacity .9s cubic-bezier(.22,.61,.36,1),visibility .9s;overflow:hidden;isolation:isolate;border:0;border-radius:0;box-shadow:none}
 #ws-boot-screen:before,#ws-boot-screen:after{content:none!important;display:none!important}
 #ws-boot-screen .ws-boot-globe{position:absolute;z-index:0;width:min(72vw,500px);height:auto;aspect-ratio:1;left:50%;top:46%;transform:translate(-50%,-50%);opacity:1;pointer-events:none;filter:none;animation:none}
-#ws-boot-screen .ws-boot-globe img{display:block;width:100%;height:100%;object-fit:contain;opacity:1;filter:brightness(1.08) saturate(1.08);animation:wsBootGlobePulse 5s ease-in-out infinite;will-change:filter}
+#ws-boot-screen .ws-boot-globe img{display:block;width:100%;height:100%;object-fit:contain;opacity:1;filter:brightness(1.16) saturate(1.2) drop-shadow(0 0 3px rgba(255,220,145,.75)) drop-shadow(0 0 8px rgba(214,166,78,.48));animation:wsBootGlobePulse 5s ease-in-out infinite;will-change:filter}
 #ws-boot-screen>*:not(.ws-boot-globe){position:absolute;z-index:1;left:0;width:100%;box-sizing:border-box;transform:none}
 #ws-boot-screen.ws-boot-exit{opacity:0;visibility:hidden;pointer-events:none}
 #ws-boot-screen .ws-boot-brand-lockup{top:7%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;padding:0 8vw;animation:wsBootRise 1.25s cubic-bezier(.2,.75,.25,1) both}
 #ws-boot-screen .ws-boot-emblem{position:relative;display:block;width:min(24vw,148px);height:auto;max-height:13vh;object-fit:contain;object-position:center;shape-rendering:geometricPrecision;image-rendering:auto;filter:none}
 #ws-boot-screen .ws-boot-brand{display:block;margin:0;color:#D6C29A;font-family:Georgia,serif;font-size:clamp(15px,3.4vw,23px);font-weight:600;letter-spacing:.28em;line-height:1.25;text-align:center}
 #ws-boot-screen .ws-boot-welcome{top:39%;left:50%;width:min(82vw,650px);height:auto;max-height:18vh;margin:0;transform:translateX(-50%);overflow:visible;opacity:0;visibility:hidden;position:absolute;filter:none}
-#ws-boot-screen .ws-boot-welcome text{font-family:"Great Vibes",cursive;font-size:200px;font-weight:400;text-anchor:middle;fill:url(#wsWelcomeGold);stroke:rgba(255,239,197,.52);stroke-width:1.1;paint-order:stroke fill;opacity:0;clip-path:inset(0 100% 0 0);filter:brightness(1.08) saturate(1.08)}
+#ws-boot-screen .ws-boot-welcome text{font-family:"Great Vibes",cursive;font-size:200px;font-weight:400;text-anchor:middle;fill:url(#wsWelcomeGold);stroke:rgba(255,239,197,.52);stroke-width:1.1;paint-order:stroke fill;opacity:0;clip-path:inset(0 100% 0 0);filter:brightness(1.12) saturate(1.12) drop-shadow(0 0 3px rgba(255,231,174,.9)) drop-shadow(0 0 8px rgba(214,166,78,.65))}
 #ws-boot-screen.ws-boot-reveal .ws-boot-welcome text{animation:wsWelcomeWrite 6.5s .08s cubic-bezier(.22,.72,.25,1) forwards,wsWelcomeTextGlow 5s 6.58s ease-in-out infinite}
 #ws-boot-screen .ws-boot-splash{opacity:0;transform-origin:center;filter:drop-shadow(0 0 8px rgba(255,220,140,.95))}
 #ws-boot-screen.ws-boot-reveal .ws-boot-welcome{opacity:1;visibility:visible;animation:none}
@@ -1051,7 +1051,7 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 #ws-boot-screen .ws-boot-progress{top:71%;left:50%;transform:translateX(-50%);width:min(66vw,280px);height:3px;margin:0;background:rgba(214,194,154,.24);overflow:hidden}
 #ws-boot-screen .ws-boot-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#9d855b,#D6C29A,#f1e2c3);box-shadow:0 0 14px rgba(214,194,154,.55);animation:wsBootProgress 20s linear forwards}
 #ws-boot-screen .ws-boot-foot{top:77%;margin:0;color:#D6C29A;font-size:10px;letter-spacing:clamp(2px,.7vw,4px);opacity:.82;animation:wsBootFade 1.2s .8s both}
-@keyframes wsBootGlobePulse{0%,100%{filter:brightness(1.04) saturate(1.04) drop-shadow(0 0 2px rgba(255,226,160,.18))}50%{filter:brightness(1.42) saturate(1.28) drop-shadow(0 0 5px rgba(255,239,190,.42))}}
+@keyframes wsBootGlobePulse{0%,100%{filter:brightness(1.16) saturate(1.18) drop-shadow(0 0 3px rgba(255,226,160,.72)) drop-shadow(0 0 8px rgba(214,166,78,.42))}50%{filter:brightness(1.62) saturate(1.48) drop-shadow(0 0 6px rgba(255,239,190,.98)) drop-shadow(0 0 16px rgba(214,166,78,.72))}}
 @keyframes wsBootProgress{to{width:100%}}
 @keyframes wsBootRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @keyframes wsBootWelcome{from{opacity:0;transform:translateY(22px) scale(.94);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
@@ -1059,7 +1059,7 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 
 @keyframes wsGoldSplash{0%{opacity:0;transform:scale(.1)}18%{opacity:1;transform:scale(1.25)}58%{opacity:.85;transform:scale(.85)}100%{opacity:0;transform:scale(.15)}}
 @keyframes wsWelcomeWrite{from{opacity:1;clip-path:inset(0 100% 0 0);transform:translateY(8px)}to{opacity:1;clip-path:inset(0 0 0 0);transform:translateY(0)}}
-@keyframes wsWelcomeTextGlow{0%,100%{filter:brightness(1.08) saturate(1.08) contrast(1.02)}50%{filter:brightness(1.55) saturate(1.32) contrast(1.08)}}
+@keyframes wsWelcomeTextGlow{0%,100%{filter:brightness(1.18) saturate(1.16) contrast(1.04) drop-shadow(0 0 3px rgba(255,231,174,.85)) drop-shadow(0 0 7px rgba(214,166,78,.55))}50%{filter:brightness(1.72) saturate(1.42) contrast(1.1) drop-shadow(0 0 5px rgba(255,239,190,1)) drop-shadow(0 0 13px rgba(214,166,78,.8))}}
 @keyframes wsBootFade{from{opacity:0}to{opacity:.9}}
 @media(max-height:560px){#ws-boot-screen .ws-boot-brand-lockup{top:2%}#ws-boot-screen .ws-boot-emblem{width:min(42vw,260px);height:17vh}#ws-boot-screen .ws-boot-globe{width:min(62vw,360px)}#ws-boot-screen .ws-boot-emblem{width:min(24vw,128px);max-height:12vh}#ws-boot-screen .ws-boot-brand-lockup{top:3%;gap:5px}#ws-boot-screen .ws-boot-brand{font-size:clamp(13px,3vw,18px)}#ws-boot-screen .ws-boot-welcome{top:37%;width:min(88vw,560px);max-height:18vh}#ws-boot-screen .ws-boot-tagline{top:54%}#ws-boot-screen .ws-boot-status{top:64%}#ws-boot-screen .ws-boot-progress{top:72%}#ws-boot-screen .ws-boot-foot{top:78%}}
 @media(prefers-reduced-motion:reduce){#ws-boot-screen *{animation-duration:.01ms!important;animation-iteration-count:1!important}#ws-boot-screen{transition:none}}

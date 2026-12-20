@@ -82,7 +82,8 @@ async function supa(endpoint, method = 'GET', body, accessToken) {
     headers: {
       apikey: SUPABASE_KEY,
       ...(accessToken ? { Authorization: 'Bearer ' + accessToken } : {}),
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) })
   });

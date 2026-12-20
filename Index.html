@@ -966,7 +966,7 @@ restorePostHistory();document.querySelectorAll('nav .nav-item').forEach(t=>t.add
  function closeInbox(){root.classList.remove('open');root.setAttribute('aria-hidden','true');closeThread();closePanels();}
  function closePanels(){root.querySelectorAll('.wi-panel').forEach(p=>p.classList.remove('open'));}
  function panel(id){closePanels();$(id).classList.add('open');}
- function current(){return state.conversations.find(c=>c.id===activeId);}
+ function current(){return state.conversations.find(c=>c.id===activeId)||remoteRows.find(c=>c.id===activeId);}
  function renderList(){
   const q=$('wi-search-input').value.trim().toLowerCase();
   let rows=state.conversations.concat(remoteRows).filter(c=>{

@@ -1030,7 +1030,7 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 /* Full-viewport welcome experience: no card, panel, inset frame or boxed container. */
 #ws-boot-screen{display:none;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:0;background:linear-gradient(145deg,#050505 0%,#0c0b09 48%,#030303 100%);color:#D6C29A;font-family:Arial,Helvetica,sans-serif;text-align:center;opacity:1;visibility:visible;transition:opacity .9s cubic-bezier(.22,.61,.36,1),visibility .9s;overflow:hidden;isolation:isolate;border:0;border-radius:0;box-shadow:none}
 #ws-boot-screen:before,#ws-boot-screen:after{content:none!important;display:none!important}
-#ws-boot-screen .ws-boot-globe{position:absolute;z-index:0;width:min(72vw,500px);height:auto;aspect-ratio:1;left:50%;top:46%;transform:translate(-50%,-50%);opacity:.14;pointer-events:none;filter:drop-shadow(0 0 18px rgba(214,194,154,.12));animation:wsBootGlobePulse 5s ease-in-out infinite;will-change:opacity,filter}
+#ws-boot-screen .ws-boot-globe{position:absolute;z-index:0;width:min(72vw,500px);height:auto;aspect-ratio:1;left:50%;top:46%;transform:translate(-50%,-50%);opacity:1;mix-blend-mode:screen;pointer-events:none;filter:drop-shadow(0 0 22px rgba(214,194,154,.3));animation:wsBootGlobePulse 5s ease-in-out infinite;will-change:opacity,filter}
 #ws-boot-screen .ws-boot-globe img{display:block;width:100%;height:100%;object-fit:contain}
 #ws-boot-screen>*:not(.ws-boot-globe){position:absolute;z-index:1;left:0;width:100%;box-sizing:border-box;transform:none}
 #ws-boot-screen.ws-boot-exit{opacity:0;visibility:hidden;pointer-events:none}

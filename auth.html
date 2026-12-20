@@ -164,6 +164,17 @@ body{display:block!important;min-height:100dvh;padding:28px 18px!important}
 /* Full-name field should be absent in login mode; mode JS controls inline display. */
 #authForm>label#nameWrap[style*="display: none"]{display:none!important}
 #authForm>label#nameWrap.hidden{display:none!important}
+
+/* Fixed WORLDSERVA palette: do not inherit browser light/dark appearance preferences. */
+:root{color-scheme:dark!important;forced-color-adjust:none;accent-color:#D6C29A!important}
+html,body{background-color:#080808!important;color:#FFFFFF!important;color-scheme:dark!important}
+.brand span,.intro h1,label{color:#FFFFFF!important}
+.brand-tagline,.tabs button.active,.toggle,.secondary,.message,.trust-links a{color:#D6C29A!important}
+.intro p,.hint{color:#C9C3B7!important;opacity:1!important}
+.tabs button{color:#AAA49A!important}
+#authForm{background:#0D0D0D!important;border-color:#39352E!important}
+#authForm input:not([type=checkbox]),#confirmation input{background:#080808!important;color:#FFFFFF!important;border-color:#514632!important;color-scheme:dark!important}
+#authForm .primary{background:#D6C29A!important;color:#080808!important;border-color:#D6C29A!important}
 </style>
 </head>
 <body>

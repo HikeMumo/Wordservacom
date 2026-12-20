@@ -1,12 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="WorldServa WS orbital emblem">
-  <defs>
-    <linearGradient id="champagne" x1="70" y1="60" x2="440" y2="450" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#F3E6C8"/><stop offset=".55" stop-color="#D6C29A"/><stop offset="1" stop-color="#B49A69"/>
-    </linearGradient>
-  </defs>
-  <g fill="none" stroke="url(#champagne)" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="256" cy="256" r="184" stroke-width="13"/>
-    <ellipse cx="256" cy="256" rx="226" ry="76" transform="rotate(-32 256 256)" stroke-width="15"/>
-  </g>
-  <text x="256" y="307" text-anchor="middle" fill="url(#champagne)" font-family="Arial, Helvetica, sans-serif" font-size="178" font-weight="700" letter-spacing="-15">WS</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="WorldServa gold WS orbital emblem">
+<defs>
+ <linearGradient id="goldFace" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF0B7"/><stop offset=".24" stop-color="#E8C46D"/><stop offset=".52" stop-color="#B77B25"/><stop offset=".76" stop-color="#F5D98A"/><stop offset="1" stop-color="#9A641C"/></linearGradient>
+ <linearGradient id="goldEdge" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#FFF2BD"/><stop offset=".42" stop-color="#C18A32"/><stop offset="1" stop-color="#F4D88B"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dx="2" dy="4" result="o"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g fill="none" stroke="url(#goldEdge)" stroke-linecap="round" stroke-linejoin="round" filter="url(#shadow)">
+ <circle cx="256" cy="256" r="184" stroke-width="17"/>
+ <ellipse cx="256" cy="256" rx="225" ry="76" transform="rotate(-32 256 256)" stroke-width="20"/>
+</g>
+<g filter="url(#shadow)">
+ <path d="M105 171 L168 171 L211 300 L264 171 L315 171 L355 274 L388 171 L425 171 L372 346 L321 346 L286 251 L247 346 L194 346 Z" fill="#8A5717" opacity=".9" transform="translate(0 8)"/>
+ <path d="M105 163 L168 163 L211 292 L264 163 L315 163 L355 266 L388 163 L425 163 L372 338 L321 338 L286 243 L247 338 L194 338 Z" fill="url(#goldFace)" stroke="#F9E3A0" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M119 176 L160 176 L207 318 L195 318 Z M275 176 L307 176 L354 286 L339 303 Z" fill="#FFF0B7" opacity=".48"/>
+ <path d="M303 224 C320 184 374 174 397 203 C420 232 400 270 365 289 L342 266 C365 251 375 235 367 224 C357 210 337 215 328 235 Z" fill="url(#goldFace)" stroke="#F9E3A0" stroke-width="4"/>
+ <path d="M339 301 C362 285 390 287 404 306 C424 334 404 369 375 382 C348 394 319 385 300 368 L323 343 C337 355 354 361 367 353 C380 345 378 330 366 325 C356 321 348 328 340 337 Z" fill="url(#goldFace)" stroke="#F9E3A0" stroke-width="4"/>
+</g>
 </svg>

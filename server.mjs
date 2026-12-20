@@ -269,7 +269,16 @@ async function handle(req, res) {
     if (route === '/api/session' && req.method === 'GET') {
       if (!authReady()) return send(res, 503, { error: 'Authentication setup is still being completed.' });
       const user = await getUser(req, res);
-      return send(res, 200, { authenticated: Boolean(user), email: user?.email || null });
+      let userNumber = null;
+      if (user?.id) {
+        const cookieValue = parseCookies(req.headers.cookie || '')[COOKIE];
+        const session = cookieValue && unseal(cookieValue);
+        if (session?.access_token) {
+          const profile = await supa('/rest/v1/worldserva_profiles?user_id=eq.' + encodeURIComponent(user.id) + '&select=user_number', 'GET', undefined, session.access_token);
+          if (profile.ok && Array.isArray(profile.data) && profile.data[0]?.user_number != null) userNumber = String(profile.data[0].user_number);
+        }
+      }
+      return send(res, 200, { authenticated: Boolean(user), email: user?.email || null, userNumber });
     }
     if (!authReady()) return send(res, 503, { error: 'Authentication setup is still being completed.' });
     const attemptLimit = route === '/api/worldserva-ai' ? 60 : route === '/api/signup' ? 5 : (route === '/api/resend-otp' || route === '/api/password-reset-request') ? 3 : 8;

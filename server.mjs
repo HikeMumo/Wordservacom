@@ -153,7 +153,7 @@ async function getUser(req, res) {
   }
   if (!(await sessionRpc('check', session.sid))) { res.setHeader('Set-Cookie', clearCookie()); return null; }
   let result = await supa('/auth/v1/user', 'GET', undefined, session.access_token);
-  if (result.ok && result.data && result.data.id && result.data.email_confirmed_at) return result.data;
+  if (result.ok && result.data && result.data.id && result.data.email_confirmed_at) { result.data._worldservaAccessToken = session.access_token; return result.data; }
   if (result.ok && result.data && result.data.id && !result.data.email_confirmed_at) { res.setHeader('Set-Cookie', clearCookie()); return null; }
   const refreshed = await supa('/auth/v1/token?grant_type=refresh_token', 'POST', { refresh_token: session.refresh_token });
   if (!refreshed.ok || !refreshed.data.access_token || !refreshed.data.refresh_token) {
@@ -162,7 +162,7 @@ async function getUser(req, res) {
   }
   saveSession(res, refreshed.data, session.sid, session.remember);
   result = await supa('/auth/v1/user', 'GET', undefined, refreshed.data.access_token);
-  if (result.ok && result.data && result.data.id && result.data.email_confirmed_at) return result.data;
+  if (result.ok && result.data && result.data.id && result.data.email_confirmed_at) { result.data._worldservaAccessToken = refreshed.data.access_token; return result.data; }
   res.setHeader('Set-Cookie', clearCookie());
   return null;
 }
@@ -287,6 +287,74 @@ async function handle(req, res) {
     if (!allowedAttempt) return send(res, 429, { error: 'Too many attempts. Please wait and try again.' });
     let input;
     try { input = await readJson(req, route === '/api/worldserva-ai' ? 10 * 1024 * 1024 : 12000); } catch { return send(res, 400, { error: 'Invalid request or attachment is too large.' }); }
+    if (route.startsWith('/api/dm/')) {
+      const user = await getUser(req, res);
+      if (!user) return send(res, 401, { error: 'Sign in to use WorldServa messaging.' });
+      const token = user._worldservaAccessToken;
+      const profile = await supa('/rest/v1/worldserva_profiles?user_id=eq.' + encodeURIComponent(user.id) + '&select=user_number', 'GET', undefined, token);
+      if (!profile.ok || !profile.data?.[0]) return send(res, 503, { error: 'Your WorldServa ID is not available yet.' });
+      const myNumber = String(profile.data[0].user_number);
+      if (route === '/api/dm/lookup') {
+        const number = String(input.userNumber || '').trim();
+        if (!/^\\d{6,18}$/.test(number)) return send(res, 400, { error: 'Enter a valid numeric WorldServa ID.' });
+        if (number === myNumber) return send(res, 400, { error: 'That is your own WorldServa ID.' });
+        const found = await supa('/rest/v1/rpc/worldserva_lookup_user_number', 'POST', { p_user_number: number }, token);
+        if (!found.ok) return send(res, 502, { error: 'Could not look up that WorldServa ID.' });
+        if (!Array.isArray(found.data) || !found.data[0]) return send(res, 404, { error: 'No WorldServa account was found for that ID.' });
+        return send(res, 200, { found: true, userNumber: String(found.data[0].user_number) });
+      }
+      if (route === '/api/dm/request') {
+        const number = String(input.userNumber || '').trim();
+        const message = String(input.message || '').trim();
+        if (!/^\\d{6,18}$/.test(number) || !message || message.length > 2000) return send(res, 400, { error: 'Enter a valid WorldServa ID and a message (up to 2,000 characters).' });
+        const found = await supa('/rest/v1/rpc/worldserva_lookup_user_number', 'POST', { p_user_number: number }, token);
+        if (!found.ok || !Array.isArray(found.data) || !found.data[0]) return send(res, 404, { error: 'No WorldServa account was found for that ID.' });
+        const recipientId = found.data[0].user_id;
+        if (recipientId === user.id) return send(res, 400, { error: 'You cannot send a request to yourself.' });
+        const prior = await supa('/rest/v1/worldserva_dm_requests?select=id,status&or=(and(sender_id.eq.' + user.id + ',recipient_id.eq.' + recipientId + '),and(sender_id.eq.' + recipientId + ',recipient_id.eq.' + user.id + '))&order=created_at.desc&limit=1', 'GET', undefined, token);
+        if (!prior.ok) return send(res, 502, { error: 'Could not check existing message requests.' });
+        if (prior.data?.[0]?.status === 'pending') return send(res, 409, { error: 'A message request is already pending between these accounts.' });
+        if (prior.data?.[0]?.status === 'accepted') return send(res, 409, { error: 'You already have an accepted conversation with this account.' });
+        const created = await supa('/rest/v1/worldserva_dm_requests', 'POST', { sender_id: user.id, recipient_id: recipientId, initial_message: message, status: 'pending' }, token);
+        if (!created.ok) return send(res, 400, { error: created.data?.message || 'The message request could not be sent.' });
+        return send(res, 200, { ok: true, requestId: created.data?.[0]?.id || null, message: 'Message request sent. The recipient must approve it before you can chat.' });
+      }
+      if (route === '/api/dm/list') {
+        const rows = await supa('/rest/v1/worldserva_dm_requests?select=id,sender_id,recipient_id,status,initial_message,created_at,updated_at&or=(sender_id.eq.' + user.id + ',recipient_id.eq.' + user.id + ')&order=updated_at.desc&limit=100', 'GET', undefined, token);
+        if (!rows.ok) return send(res, 502, { error: 'Could not load message requests.' });
+        const ids = [...new Set((rows.data || []).flatMap(r => [r.sender_id, r.recipient_id]).filter(id => id !== user.id))];
+        let numbers = {};
+        if (ids.length) {
+          const found = await supa('/rest/v1/worldserva_profiles?select=user_id,user_number&user_id=in.(' + ids.join(',') + ')', 'GET', undefined, token);
+          if (found.ok) for (const p of found.data || []) numbers[p.user_id] = String(p.user_number);
+        }
+        return send(res, 200, { requests: (rows.data || []).map(r => ({ id:r.id, status:r.status, incoming:r.recipient_id===user.id, otherUserNumber:numbers[r.sender_id===user.id?r.recipient_id:r.sender_id] || '', message:r.initial_message, createdAt:r.created_at })) });
+      }
+      if (route === '/api/dm/respond') {
+        const id = String(input.requestId || '');
+        const status = input.decision === 'accept' ? 'accepted' : input.decision === 'decline' ? 'declined' : '';
+        if (!/^[0-9a-f-]{36}$/i.test(id) || !status) return send(res, 400, { error: 'Choose whether to accept or decline this request.' });
+        const updated = await supa('/rest/v1/worldserva_dm_requests?id=eq.' + id + '&recipient_id=eq.' + user.id + '&status=eq.pending', 'PATCH', { status, updated_at: new Date().toISOString() }, token);
+        if (!updated.ok) return send(res, 400, { error: 'This request is no longer pending or could not be updated.' });
+        if (!updated.data?.length) return send(res, 404, { error: 'Message request not found.' });
+        return send(res, 200, { ok:true, status });
+      }
+      if (route === '/api/dm/messages') {
+        const id = String(input.requestId || '');
+        if (!/^[0-9a-f-]{36}$/i.test(id)) return send(res, 400, { error: 'Choose a valid conversation.' });
+        if (req.headers['x-http-method-override'] === 'GET') {
+          const rows = await supa('/rest/v1/worldserva_dm_messages?request_id=eq.' + id + '&select=id,sender_id,body,created_at&order=created_at.asc&limit=200', 'GET', undefined, token);
+          if (!rows.ok) return send(res, 403, { error: 'Messages are available only after the request is accepted.' });
+          return send(res, 200, { messages:(rows.data||[]).map(m=>({ id:m.id, mine:m.sender_id===user.id, text:m.body, createdAt:m.created_at })) });
+        }
+        const body = String(input.message || '').trim();
+        if (!body || body.length > 5000) return send(res, 400, { error: 'Write a message of up to 5,000 characters.' });
+        const created = await supa('/rest/v1/worldserva_dm_messages', 'POST', { request_id:id, sender_id:user.id, body }, token);
+        if (!created.ok) return send(res, 403, { error: 'You can send messages only in an accepted conversation.' });
+        return send(res, 200, { ok:true, messageId:created.data?.[0]?.id || null });
+      }
+      return send(res, 404, { error: 'Messaging endpoint not found.' });
+    }
     if (route === '/api/worldserva-ai') {
       const user = await getUser(req, res);
       if (!user) return send(res, 401, { error: 'Please sign in to use WorldServa AI.' });

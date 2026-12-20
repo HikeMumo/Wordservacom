@@ -510,7 +510,7 @@ async function handle(req, res) {
   if (route === '/login' || route === '/signup') { res.writeHead(302, { Location: '/' }); return res.end(); }
 
   const file = route === '/' || route === '/index.html' ? 'Index.html' : path.basename(route);
-  const allowed = new Set(['Index.html', 'worldserva-ai.js', 'worldserva-ai-icon.svg', 'worldserva-globe.svg', 'worldserva-logo.svg', 'worldserva-welcome-logo.svg']);
+  const allowed = new Set(['Index.html', 'worldserva-ai.js', 'worldserva-ai-icon.svg', 'worldserva-globe.svg', 'worldserva-logo.svg', 'worldserva-welcome-logo.svg', 'worldserva-welcome-globe.svg']);
   if (!allowed.has(file)) return send(res, 404, '<!doctype html><title>Not found</title>');
   const full = path.join(ROOT, file);
   try {

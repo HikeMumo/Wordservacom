@@ -84,9 +84,6 @@
         .profile-menu-section{padding:14px 18px 8px;font-size:12px;letter-spacing:1.6px;font-weight:700;color:#fff}
 
         .profile-menu-item{display:block;width:100%;padding:14px 18px;text-align:left;border:0;background:#000;color:#fff;font:inherit;cursor:pointer}
-        
-        .profile-edit-options{border-left:2px solid #555;margin-left:18px;padding-left:0}
-        .profile-edit-options[hidden]{display:none}
 .profile-menu-item:active{background:#222}
         .profile-menu-title{display:block;font-size:14px;font-weight:700;line-height:1.4}
         .profile-menu-description{display:block;margin-top:4px;font-family:Arial,sans-serif;font-size:12px;line-height:1.4;color:#ddd}
@@ -627,13 +624,7 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
 </head>
 <body>
 <header><button class="menu-dots" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-menu"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></button><div class="logo-area"><img class="globe-icon" src="/worldserva-logo.svg?v=3" alt="WORLDSERVA logo"><span class="logo-text">WORLDSERVA</span></div><div class="profile-menu" id="profile-menu" role="menu" aria-label="Profile menu">
-<button class="profile-menu-item" id="menu-edit-profile" type="button" role="menuitem" aria-expanded="false" aria-controls="profile-edit-options">Edit profile</button>
-<div id="profile-edit-options" class="profile-edit-options" hidden>
-<button class="profile-menu-item" id="menu-edit-photo" type="button" role="menuitem">Edit profile photo</button>
-<button class="profile-menu-item" id="menu-edit-video" type="button" role="menuitem">Edit profile video</button>
-<button class="profile-menu-item" id="menu-edit-name" type="button" role="menuitem">Edit profile name</button>
-<button class="profile-menu-item" id="menu-edit-bio" type="button" role="menuitem">Edit bio</button>
-</div>
+<button class="profile-menu-item" id="menu-edit-profile" type="button" role="menuitem">Edit profile</button>
 <button class="profile-menu-item" id="menu-share-profile" type="button" role="menuitem">Share profile</button>
 <a class="profile-menu-item" href="/privacy" role="menuitem">Privacy</a>
 <button class="profile-menu-item" id="menu-settings" type="button" role="menuitem">Settings</button>
@@ -823,19 +814,8 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
    const isOpen=profileMenu.classList.toggle("open");
    profileMenuButton.setAttribute("aria-expanded",isOpen?"true":"false");
  });
- const editProfileToggle=document.getElementById("menu-edit-profile"),editProfileOptions=document.getElementById("profile-edit-options");
- editProfileToggle.addEventListener("click",function(){
-   const expanded=editProfileToggle.getAttribute("aria-expanded")==="true";
-   editProfileToggle.setAttribute("aria-expanded",expanded?"false":"true");
-   editProfileOptions.hidden=expanded;
- });
- const menuPhoto=document.getElementById("menu-edit-photo"),menuVideo=document.getElementById("menu-edit-video");
  function closeProfileMenu(){profileMenu.classList.remove("open");profileMenuButton.setAttribute("aria-expanded","false");}
- function openProfileEditor(field){openEditor();closeProfileMenu();const target=field?document.getElementById(field):null;if(target)target.focus();}
- menuPhoto.addEventListener("click",function(){closeProfileMenu();photoInput.click();});
- menuVideo.addEventListener("click",function(){closeProfileMenu();videoInput.click();});
- document.getElementById("menu-edit-name").addEventListener("click",function(){openProfileEditor("edit-full-name");});
- document.getElementById("menu-edit-bio").addEventListener("click",function(){openProfileEditor("edit-bio");});
+ document.getElementById("menu-edit-profile").addEventListener("click",function(){closeProfileMenu();openEditor();});
  document.getElementById("menu-share-profile").addEventListener("click",async function(){
    closeProfileMenu();const shareData={title:"WORLDSERVA profile",text:"View my WORLDSERVA profile",url:location.origin+location.pathname};
    try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(shareData.url);alert("Profile link copied.");}else alert("Profile link: "+shareData.url);}catch(error){if(error.name!=="AbortError")alert("Could not share the profile link.");}

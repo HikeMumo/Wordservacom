@@ -612,6 +612,15 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
     <script id="worldserva-welcome-prepaint-script">
       document.documentElement.classList.add('ws-welcome-preload');
     </script>
+
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WorldServa">
+<link rel="icon" type="image/svg+xml" href="/worldserva-app-icon.svg?v=1">
+<link rel="apple-touch-icon" href="/worldserva-app-icon.svg">
 </head>
 <body>
 <header><button class="menu-dots" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-menu"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></button><div class="logo-area"><img class="globe-icon" src="/worldserva-logo.svg?v=3" alt="WORLDSERVA logo"><span class="logo-text">WORLDSERVA</span></div><div class="profile-menu" id="profile-menu" role="menu" aria-label="Profile menu">
@@ -1196,5 +1205,9 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 #wi-new-panel > button{display:block;width:max-content;max-width:100%;margin:10px 0 0;text-align:left;}
 #wi-new-panel > button[data-panel-close]{margin:0 0 12px;}
 </style>
+
+<script id="worldserva-pwa-registration">
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/service-worker.js',{scope:'/'}).catch(err=>console.warn('WorldServa offline support could not be enabled:',err));});}
+</script>
 </body>
 </html>

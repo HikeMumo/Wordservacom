@@ -422,7 +422,7 @@ async function handle(req, res) {
       if (!result.ok || !result.data.access_token) return send(res, 401, { error: 'Sign-in failed. Check your email and password.' });
       if (!result.data.user?.email_confirmed_at) return send(res, 403, { error: 'Confirm your email address before signing in. Enter the code sent to your inbox.' });
       saveSession(res, result.data, undefined, Boolean(input.rememberMe));
-      return send(res, 200, { ok: true, message: 'Signed in.' });
+      return send(res, 200, { ok: true, authenticated: true, message: 'Signed in.' });
     }
     if (route === '/api/resend-otp') {
       if (!email) return send(res, 400, { error: 'Enter your email address first.' });

@@ -282,7 +282,7 @@ async function handle(req, res) {
       return send(res, 200, { authenticated: Boolean(user), email: user?.email || null, userNumber });
     }
     if (!authReady()) return send(res, 503, { error: 'Authentication setup is still being completed.' });
-    const attemptLimit = route === '/api/worldserva-ai' ? 60 : route === '/api/signup' ? 5 : (route === '/api/resend-otp' || route === '/api/password-reset-request') ? 3 : 8;
+    const attemptLimit = route === '/api/worldserva-ai' ? 60 : route === '/api/dm/list' || route === '/api/dm/messages' ? 180 : route.startsWith('/api/dm/') ? 12 : route === '/api/signup' ? 5 : (route === '/api/resend-otp' || route === '/api/password-reset-request') ? 3 : 8;
     const allowedAttempt = await rateLimit(req, route, attemptLimit, 10 * 60 * 1000);
     if (allowedAttempt === null) return send(res, 503, { error: 'Security checks are temporarily unavailable. Please try again shortly.' });
     if (!allowedAttempt) return send(res, 429, { error: 'Too many attempts. Please wait and try again.' });

@@ -297,7 +297,7 @@ async function handle(req, res) {
       const myNumber = String(profile.data[0].user_number);
       if (route === '/api/dm/lookup') {
         const number = String(input.userNumber || '').trim();
-        if (!/^\\d{6,18}$/.test(number)) return send(res, 400, { error: 'Enter a valid numeric WorldServa ID.' });
+        if (!/^\d{6,18}$/.test(number)) return send(res, 400, { error: 'Enter a valid numeric WorldServa ID.' });
         if (number === myNumber) return send(res, 400, { error: 'That is your own WorldServa ID.' });
         const found = await supa('/rest/v1/rpc/worldserva_lookup_user_number', 'POST', { p_user_number: number }, token);
         if (!found.ok) return send(res, 502, { error: 'Could not look up that WorldServa ID.' });
@@ -307,7 +307,7 @@ async function handle(req, res) {
       if (route === '/api/dm/request') {
         const number = String(input.userNumber || '').trim();
         const message = String(input.message || '').trim();
-        if (!/^\\d{6,18}$/.test(number) || !message || message.length > 2000) return send(res, 400, { error: 'Enter a valid WorldServa ID and a message (up to 2,000 characters).' });
+        if (!/^\d{6,18}$/.test(number) || !message || message.length > 2000) return send(res, 400, { error: 'Enter a valid WorldServa ID and a message (up to 2,000 characters).' });
         const found = await supa('/rest/v1/rpc/worldserva_lookup_user_number', 'POST', { p_user_number: number }, token);
         if (!found.ok || !Array.isArray(found.data) || !found.data[0]) return send(res, 404, { error: 'No WorldServa account was found for that ID.' });
         const recipientId = found.data[0].user_id;

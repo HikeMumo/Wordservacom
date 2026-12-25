@@ -626,7 +626,6 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
 .profile-menu-description{color:#D6C29A!important}
 </style>
 
-    <link rel="preload" as="image" href="/worldserva-welcome-globe.svg?v=2" fetchpriority="high">
     <style id="worldserva-welcome-prepaint">
       html.ws-welcome-preload body { visibility: hidden !important; }
       html.ws-welcome-preload #ws-boot-screen { display: flex !important; visibility: visible !important; }
@@ -1132,9 +1131,7 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 /* Full-viewport welcome experience: no card, panel, inset frame or boxed container. */
 #ws-boot-screen{display:none;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:0;background:radial-gradient(ellipse at 50% 44%,rgba(94,68,32,.26) 0%,rgba(31,24,14,.20) 28%,rgba(5,5,5,.96) 72%),linear-gradient(145deg,#080705 0%,#100d08 48%,#020202 100%);color:#D6C29A;font-family:Arial,Helvetica,sans-serif;text-align:center;opacity:1;visibility:visible;transition:opacity .9s cubic-bezier(.22,.61,.36,1),visibility .9s;overflow:hidden;isolation:isolate;border:0;border-radius:0;box-shadow:none}
 #ws-boot-screen:before,#ws-boot-screen:after{content:none!important;display:none!important}
-#ws-boot-screen .ws-boot-globe{position:absolute;z-index:0;width:min(72vw,500px);height:auto;aspect-ratio:1;left:50%;top:46%;transform:translate(-50%,-50%);opacity:1;pointer-events:none;filter:none;animation:none}
-#ws-boot-screen .ws-boot-globe img{display:block;width:100%;height:100%;object-fit:contain;opacity:1;filter:brightness(1.18) saturate(1.12) contrast(1.06) drop-shadow(0 0 24px rgba(214,166,78,.16));animation:wsBootGlobePulse 5s ease-in-out infinite;will-change:filter}
-#ws-boot-screen>*:not(.ws-boot-globe){position:absolute;z-index:1;left:0;width:100%;box-sizing:border-box;transform:none}
+#ws-boot-screen>*{position:absolute;z-index:1;left:0;width:100%;box-sizing:border-box;transform:none}
 #ws-boot-screen.ws-boot-exit{opacity:0;visibility:hidden;pointer-events:none}
 #ws-boot-screen .ws-boot-brand-lockup{top:7%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;padding:0 8vw;animation:wsBootRise 1.25s cubic-bezier(.2,.75,.25,1) both}
 #ws-boot-screen .ws-boot-emblem{position:relative;display:block;width:min(24vw,148px);height:auto;max-height:13vh;object-fit:contain;object-position:center;shape-rendering:geometricPrecision;image-rendering:auto;filter:none}
@@ -1162,11 +1159,10 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 @keyframes wsWelcomeWrite{from{opacity:1;clip-path:inset(0 100% 0 0);transform:translateY(8px)}to{opacity:1;clip-path:inset(0 0 0 0);transform:translateY(0)}}
 @keyframes wsWelcomeTextGlow{0%,100%{filter:brightness(1.18) saturate(1.16) contrast(1.04) drop-shadow(0 0 3px rgba(255,231,174,.85)) drop-shadow(0 0 7px rgba(214,166,78,.55))}50%{filter:brightness(1.72) saturate(1.42) contrast(1.1) drop-shadow(0 0 5px rgba(255,239,190,1)) drop-shadow(0 0 13px rgba(214,166,78,.8))}}
 @keyframes wsBootFade{from{opacity:0}to{opacity:.9}}
-@media(max-height:560px){#ws-boot-screen .ws-boot-brand-lockup{top:2%}#ws-boot-screen .ws-boot-emblem{width:min(42vw,260px);height:17vh}#ws-boot-screen .ws-boot-globe{width:min(62vw,360px)}#ws-boot-screen .ws-boot-emblem{width:min(24vw,128px);max-height:12vh}#ws-boot-screen .ws-boot-brand-lockup{top:3%;gap:5px}#ws-boot-screen .ws-boot-brand{font-size:clamp(13px,3vw,18px)}#ws-boot-screen .ws-boot-welcome{top:37%;width:min(88vw,560px);max-height:18vh}#ws-boot-screen .ws-boot-tagline{top:54%}#ws-boot-screen .ws-boot-status{top:64%}#ws-boot-screen .ws-boot-progress{top:72%}#ws-boot-screen .ws-boot-foot{top:78%}}
+@media(max-height:560px){#ws-boot-screen .ws-boot-brand-lockup{top:2%}#ws-boot-screen .ws-boot-emblem{width:min(42vw,260px);height:17vh}#ws-boot-screen .ws-boot-emblem{width:min(24vw,128px);max-height:12vh}#ws-boot-screen .ws-boot-brand-lockup{top:3%;gap:5px}#ws-boot-screen .ws-boot-brand{font-size:clamp(13px,3vw,18px)}#ws-boot-screen .ws-boot-welcome{top:37%;width:min(88vw,560px);max-height:18vh}#ws-boot-screen .ws-boot-tagline{top:54%}#ws-boot-screen .ws-boot-status{top:64%}#ws-boot-screen .ws-boot-progress{top:72%}#ws-boot-screen .ws-boot-foot{top:78%}}
 @media(prefers-reduced-motion:reduce){#ws-boot-screen *{animation-duration:.01ms!important;animation-iteration-count:1!important}#ws-boot-screen{transition:none}}
 </style>
 <div id="ws-boot-screen" role="status" aria-live="polite" aria-label="Welcome to WorldServa. Loading your home page.">
-<div class="ws-boot-globe" aria-hidden="true"><img src="/worldserva-welcome-globe.svg?v=2" alt="" draggable="false"></div>
 <div class="ws-boot-brand-lockup">
 <img class="ws-boot-emblem" src="/worldserva-logo.svg?v=3" alt="WorldServa WS orbital emblem">
 <div class="ws-boot-brand">WORLDSERVA</div>
@@ -1324,15 +1320,6 @@ body { min-height:100dvh; }
   overflow:hidden;
   box-sizing:border-box;
 }
-#ws-boot-screen .ws-boot-globe {
-  left:50%;
-  width:min(68vw, 54dvh, 520px);
-  height:min(68vw, 54dvh, 520px);
-  max-width:90vw;
-  max-height:58dvh;
-  transform:translate(-50%,-50%);
-}
-#ws-boot-screen .ws-boot-globe img { width:100%; height:100%; object-fit:contain; }
 #ws-boot-screen .ws-boot-welcome {
   left:50%;
   width:min(86vw,650px);

@@ -1464,3 +1464,69 @@ body { min-height:100dvh; }
   #ws-boot-screen .ws-boot-foot { font-size:11px!important; }
 }
 </style>
+
+
+<style id="worldserva-desktop-visibility-v3">
+/* Desktop-first sizing: the earlier desktop breakpoint compressed the header,
+   navigation and labels too aggressively. Restore comfortable desktop scale. */
+@media (min-width:700px) and (min-height:501px) {
+  body { min-width:320px; }
+  header {
+    height:clamp(76px,9vh,96px)!important;
+    padding:12px clamp(28px,4vw,64px) 8px!important;
+  }
+  .menu-dots { gap:6px!important; padding:8px!important; }
+  .menu-line { width:26px!important; height:2.5px!important; }
+  header .logo-area { gap:12px!important; }
+  .globe-icon { width:60px!important; height:54px!important; max-height:54px!important; }
+  .logo-text { font-size:clamp(22px,1.8vw,30px)!important; letter-spacing:1.5px!important; }
+  .search-icon { width:32px!important; height:32px!important; }
+  nav {
+    height:clamp(58px,7vh,76px)!important;
+    margin-top:6px!important;
+    padding:0 clamp(28px,5vw,72px)!important;
+    gap:clamp(18px,3vw,42px)!important;
+  }
+  .nav-item { font-size:clamp(17px,1.35vw,21px)!important; padding-bottom:14px!important; }
+  .nav-item.active::after { width:48px!important; height:4px!important; }
+  .bottom-nav {
+    padding:12px clamp(28px,4vw,64px) max(18px,env(safe-area-inset-bottom))!important;
+    gap:clamp(14px,2vw,28px)!important;
+  }
+  .nav-btn { gap:8px!important; }
+  .nav-btn span { font-size:clamp(14px,1.05vw,17px)!important; letter-spacing:.1px!important; }
+  .icon-home,.icon-inbox,.icon-profile { width:23px!important; height:23px!important; }
+  .ai-icon { width:36px!important; height:29px!important; }
+  .center-btn { top:5px!important; padding-bottom:7px!important; }
+  .add-btn-circle { width:52px!important; height:52px!important; }
+  .plus-icon { width:27px!important; height:27px!important; }
+  body.profile-view header {
+    height:clamp(100px,13vh,140px)!important;
+    padding:22px clamp(32px,5vw,80px)!important;
+  }
+  body.profile-view .globe-icon { width:clamp(60px,5vw,82px)!important; height:clamp(60px,5vw,82px)!important; }
+  body.profile-view .logo-text { font-size:clamp(30px,2.4vw,42px)!important; }
+  body.profile-view .profile-page { padding:clamp(24px,3vw,52px)!important; }
+  body.profile-view .profile-details h2 { font-size:clamp(24px,1.8vw,30px)!important; }
+  body.profile-view .profile-details p,
+  body.profile-view .profile-details a { font-size:16px!important; }
+  .profile-menu { width:min(400px,calc(100vw - 48px)); }
+  .profile-menu-section { font-size:14px!important; }
+  .profile-menu-title { font-size:16px!important; }
+  .profile-menu-description { font-size:14px!important; }
+  .profile-menu-item { padding:16px 20px!important; }
+  #world-inbox .wi-head { min-height:66px; }
+  #world-inbox .wi-head strong { font-size:22px!important; }
+  #world-inbox .wi-search input { font-size:16px!important; min-height:46px; }
+  #world-inbox .wi-tab { font-size:15px!important; }
+  #world-inbox .wi-convo-top { font-size:16px!important; }
+  #world-inbox .wi-convo-preview { font-size:14px!important; }
+  #world-inbox .wi-empty { font-size:15px!important; }
+  #world-inbox .wi-empty strong { font-size:21px!important; }
+}
+/* Prevent desktop content from becoming stretched edge-to-edge on very wide displays. */
+@media (min-width:1200px) {
+  .profile-page { padding-left:clamp(44px,6vw,110px); padding-right:clamp(44px,6vw,110px); }
+  .profile-frame { max-width:1500px; margin-inline:auto; }
+}
+</style>

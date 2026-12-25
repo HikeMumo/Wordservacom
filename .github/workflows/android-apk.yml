@@ -2,6 +2,13 @@ name: Build WorldServa Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'capacitor.config.json'
+      - '.github/workflows/android-apk.yml'
+      - 'worldserva-app-icon.svg'
+      - 'ANDROID_APP.md'
 
 permissions:
   contents: read
@@ -23,14 +30,16 @@ jobs:
           node-version: '22'
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-      - name: Install Capacitor Android tooling
+      - name: Install Capacitor and image tooling
         run: |
-          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
-          mkdir -p www
-          printf '%s\n' '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#080808;color:#d8b66a;font-family:sans-serif"><p style="text-align:center;margin-top:40vh">Opening WorldServa…</p></body></html>' > www/index.html
-      - name: Generate Android project
+          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets@3 sharp
+          mkdir -p www assets
+          printf '%s\\n' '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#080808;color:#d8b66a;font-family:sans-serif"><p style="text-align:center;margin-top:40vh">Opening WorldServa…</p></body></html>' > www/index.html
+          node --input-type=module -e "import sharp from 'sharp'; await sharp('worldserva-app-icon.svg').resize(1024,1024).png().toFile('assets/icon-only.png'); await sharp({create:{width:2732,height:2732,channels:4,background:'#080808'}}).png().toFile('assets/splash.png');"
+      - name: Generate Android project and branded icons
         run: |
           npx cap add android
+          npx capacitor-assets generate --android --assetPath assets
           npx cap sync android
       - name: Build installable debug APK
         working-directory: android

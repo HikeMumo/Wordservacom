@@ -1,0 +1,19 @@
+{
+  "appId": "com.worldserva.app",
+  "appName": "WorldServa",
+  "webDir": "www",
+  "server": {
+    "url": "https://worldserva-secure.onrender.com",
+    "cleartext": false,
+    "allowNavigation": [
+      "worldserva-secure.onrender.com",
+      "*.onrender.com",
+      "*.supabase.co",
+      "*.supabase.in"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#080808",
+    "allowMixedContent": false
+  }
+}

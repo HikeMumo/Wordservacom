@@ -1247,6 +1247,45 @@ body button.primary,body .primary,body .btn-primary,body [data-primary="true"]{b
 <script id="worldserva-pwa-registration">
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/service-worker.js',{scope:'/'}).catch(err=>console.warn('WorldServa offline support could not be enabled:',err));});}
 </script>
+
+<style id="worldserva-offline-indicator">
+#ws-offline-status{position:fixed;z-index:200000;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:10px 16px;border:1px solid #d6c29a;border-radius:999px;background:#080808;color:#d6c29a;font:13px/1.35 Arial,sans-serif;text-align:center;box-shadow:0 4px 22px #0009;display:none}
+#ws-offline-status.visible{display:block}
+#ws-offline-status[data-state="online"]{border-color:#8cbd91;color:#b9e4bd}
+</style>
+<div id="ws-offline-status" role="status" aria-live="polite"></div>
+<script id="worldserva-offline-connectivity">
+(function(){
+ const badge=document.getElementById('ws-offline-status');
+ if(!badge)return;
+ let hideTimer;
+ function show(state,message,autoHide){
+  badge.dataset.state=state;
+  badge.textContent=message;
+  badge.classList.add('visible');
+  clearTimeout(hideTimer);
+  if(autoHide)hideTimer=setTimeout(()=>badge.classList.remove('visible'),3200);
+ }
+ function offline(){
+  show('offline','You are offline · Saved WorldServa interface is available',false);
+  window.dispatchEvent(new CustomEvent('worldserva:offline'));
+ }
+ async function online(){
+  show('online','Connection restored · Reconnecting WorldServa…',true);
+  window.dispatchEvent(new CustomEvent('worldserva:online'));
+  try{
+   if('serviceWorker' in navigator){
+    const registration=await navigator.serviceWorker.getRegistration('/');
+    if(registration)registration.update().catch(()=>{});
+   }
+  }catch(e){}
+ }
+ window.addEventListener('offline',offline);
+ window.addEventListener('online',online);
+ if(!navigator.onLine)offline();
+})();
+</script>
+
 </body>
 </html>
 

@@ -37,7 +37,8 @@ jobs:
         run: sdkmanager 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
       - name: Install Capacitor and image tooling
         run: |
-          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets@3 sharp pillow
+          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets@3 sharp
+          python -m pip install --user pillow
           mkdir -p www assets
           printf '%s\\n' '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#080808;color:#d8b66a;font-family:sans-serif"><p style="text-align:center;margin-top:40vh">Opening WorldServa…</p></body></html>' > www/index.html
           python - <<'PY'

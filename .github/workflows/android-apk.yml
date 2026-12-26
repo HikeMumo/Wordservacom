@@ -8,9 +8,7 @@ on:
       - 'capacitor.config.json'
       - '.github/workflows/android-apk.yml'
       - 'worldserva-app-icon.svg'
-      - 'worldserva-app-icon.png'
       - 'worldserva-app-icon.jpg'
-      - 'worldserva-app-icon.png'
       - 'ANDROID_APP.md'
 
 permissions:
@@ -43,7 +41,7 @@ jobs:
           python -m pip install --user pillow
           mkdir -p www assets
           printf '%s\\n' '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#080808;color:#d8b66a;font-family:sans-serif"><p style="text-align:center;margin-top:40vh">Opening WorldServa…</p></body></html>' > www/index.html
-          python -c "from PIL import Image; im=Image.open('worldserva-app-icon.png').convert('RGBA'); im.resize((1024,1024), Image.Resampling.LANCZOS).save('assets/icon-only.png', 'PNG', optimize=True)"
+          python -c "from PIL import Image; im=Image.open('worldserva-app-icon.jpg').convert('RGBA'); im.resize((1024,1024), Image.Resampling.LANCZOS).save('assets/icon-only.png', 'PNG', optimize=True)"
           node --input-type=module -e "import sharp from 'sharp'; await sharp({create:{width:2732,height:2732,channels:4,background:'#080808'}}).png().toFile('assets/splash.png');"
       - name: Generate Android project and branded icons
         run: |

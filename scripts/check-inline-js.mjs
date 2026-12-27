@@ -14,7 +14,7 @@ for (const [index, match] of tags.entries()) {
     new vm.Script(source, { filename: 'Index.html:inline-script-' + (index + 1) + '.js' });
     checked++;
   } catch (error) {
-    console.error('Inline script ' + (index + 1) + ' failed syntax check: ' + error.message);
+    console.error('Inline script ' + (index + 1) + ' failed syntax check: ' + error.stack);
     process.exitCode = 1;
   }
 }

@@ -535,7 +535,7 @@ async function handle(req, res) {
         }
         const name=String(input.name||'').trim(),description=String(input.description||'').trim();
         const numbers=Array.isArray(input.memberNumbers)?[...new Set(input.memberNumbers.map(x=>String(x).trim()).filter(Boolean))]:[];
-        if(!name||name.length>80||description.length>1000||numbers.length>100||numbers.some(n=>!/^\\d{6,18}$/.test(n)))return send(res,400,{error:'Enter a valid channel name, description and up to 100 numeric WorldServa IDs.'});
+        if(!name||name.length>80||description.length>1000||numbers.length>100||numbers.some(n=>!/^\d{6,18}$/.test(n)))return send(res,400,{error:'Enter a valid channel name, description and up to 100 numeric WorldServa IDs.'});
         const created=await supa('/rest/v1/worldserva_channels','POST',{name,description,owner_id:user.id},token);
         if(!created.ok||!created.data?.[0]?.id)return send(res,400,{error:'The broadcast channel could not be created.'});
         const channelId=created.data[0].id;
@@ -614,7 +614,7 @@ async function handle(req, res) {
       }
       if (route === '/api/dm/media-url') {
         const path=String(input.path||'');
-        if(!/^[0-9a-f-]{36}\\/[A-Za-z0-9._-]{1,180}$/i.test(path))return send(res,400,{error:'Invalid attachment path.'});
+        if(!/^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,180}$/i.test(path))return send(res,400,{error:'Invalid attachment path.'});
         const signed=await fetch(SUPABASE_URL+'/storage/v1/object/sign/worldserva-messages/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});
         const data=await signed.json().catch(()=>({}));
         if(!signed.ok||!data.signedURL)return send(res,403,{error:'This attachment is unavailable or you do not have access.'});

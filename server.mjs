@@ -299,6 +299,49 @@ async function handle(req, res) {
         if (!SUPABASE_URL || !SUPABASE_KEY || !token) return send(res, 503, { error: 'Realtime messaging is not configured.' });
         return send(res, 200, { url: SUPABASE_URL, anonKey: SUPABASE_KEY, accessToken: token });
       }
+      if (route === '/api/dm/groups') {
+        if (req.headers['x-http-method-override'] === 'GET') {
+          const memberships = await supa('/rest/v1/worldserva_group_members?user_id=eq.' + user.id + '&select=group_id,role&order=joined_at.desc', 'GET', undefined, token);
+          if (!memberships.ok) return send(res, 502, { error: 'Could not load your groups.' });
+          const ids = (memberships.data || []).map(m => m.group_id);
+          if (!ids.length) return send(res, 200, { groups: [] });
+          const groups = await supa('/rest/v1/worldserva_groups?id=in.(' + ids.join(',') + ')&select=id,name,created_by,created_at,updated_at&order=updated_at.desc', 'GET', undefined, token);
+          if (!groups.ok) return send(res, 502, { error: 'Could not load your groups.' });
+          return send(res, 200, { groups: (groups.data || []).map(g => ({ id:g.id, name:g.name, createdAt:g.created_at, updatedAt:g.updated_at })) });
+        }
+        const name = String(input.name || '').trim();
+        const numbers = Array.isArray(input.memberNumbers) ? [...new Set(input.memberNumbers.map(x => String(x).trim()).filter(Boolean))] : [];
+        if (!name || name.length > 80) return send(res, 400, { error: 'Enter a group name of up to 80 characters.' });
+        if (numbers.length > 20 || numbers.some(n => !/^\\d{6,18}$/.test(n))) return send(res, 400, { error: 'Enter up to 20 valid numeric WorldServa IDs.' });
+        const ids = new Set([user.id]);
+        for (const number of numbers) {
+          if (number === myNumber) continue;
+          const found = await supa('/rest/v1/rpc/worldserva_lookup_user_number', 'POST', { p_user_number:number }, token);
+          if (!found.ok || !Array.isArray(found.data) || !found.data[0]?.user_id) return send(res, 404, { error: 'One of those WorldServa IDs could not be found: ' + number });
+          ids.add(found.data[0].user_id);
+        }
+        const created = await supa('/rest/v1/worldserva_groups', 'POST', { name, created_by:user.id }, token);
+        if (!created.ok || !created.data?.[0]?.id) return send(res, 400, { error: 'The group could not be created.' });
+        const groupId = created.data[0].id;
+        const members = [...ids].map(id => ({ group_id:groupId, user_id:id, role:id===user.id?'owner':'member' }));
+        const added = await supa('/rest/v1/worldserva_group_members', 'POST', members, token);
+        if (!added.ok) return send(res, 400, { error: 'The group was created, but its member list could not be saved. Please contact support.' });
+        return send(res, 200, { ok:true, group:{ id:groupId, name, createdAt:created.data[0].created_at } });
+      }
+      if (route === '/api/dm/group-messages') {
+        const id = String(input.groupId || '');
+        if (!/^[0-9a-f-]{36}$/i.test(id)) return send(res, 400, { error: 'Choose a valid group.' });
+        if (req.headers['x-http-method-override'] === 'GET') {
+          const rows = await supa('/rest/v1/worldserva_group_messages?group_id=eq.' + id + '&select=id,sender_id,body,created_at&order=created_at.asc&limit=200', 'GET', undefined, token);
+          if (!rows.ok) return send(res, 403, { error: 'You are not a member of this group.' });
+          return send(res, 200, { messages:(rows.data||[]).map(m=>({ id:m.id, mine:m.sender_id===user.id, text:m.body, createdAt:m.created_at })) });
+        }
+        const body = String(input.message || '').trim();
+        if (!body || body.length > 5000) return send(res, 400, { error: 'Write a message of up to 5,000 characters.' });
+        const created = await supa('/rest/v1/worldserva_group_messages', 'POST', { group_id:id, sender_id:user.id, body }, token);
+        if (!created.ok) return send(res, 403, { error: 'You can send messages only in a group you belong to.' });
+        return send(res, 200, { ok:true, messageId:created.data?.[0]?.id || null });
+      }
       if (route === '/api/dm/lookup') {
         const number = String(input.userNumber || '').trim();
         if (!/^\d{6,18}$/.test(number)) return send(res, 400, { error: 'Enter a valid numeric WorldServa ID.' });

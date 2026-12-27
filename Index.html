@@ -982,7 +982,7 @@ function writePostHistory(items){localStorage.setItem(POST_META_KEY,JSON.stringi
 function ensurePostFeed(){const main=document.querySelector('main');let feed=document.getElementById('world-post-feed');if(!feed){feed=document.createElement('section');feed.id='world-post-feed';feed.style.cssText='position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;width:100%;height:100%;padding:0;margin:0;';main.appendChild(feed);}return feed;}
 function renderPostRecord(record,blob){
  const feed=ensurePostFeed(),item=document.createElement('article');
- item.className='world-feed-post';item.id='post-'+record.id;item.dataset.postId=record.id;item.dataset.category=record.category||'Spotlight';
+ item.className='world-feed-post';item.id='post-'+record.id;item.dataset.postId=record.id;item.dataset.category=record.category||'Spotlight';item._postComments=Array.isArray(record.comments)?record.comments:[];
  item.dataset.mine=record.mine?'true':'false';if(!blob&&!record.mediaUrl)item.classList.add('text-only-post');
  const author=document.createElement('div');author.className='post-author';author.textContent=record.mine?'You':'WorldServa ID '+(record.userNumber||'member');item.appendChild(author);
  if(record.text){const p=document.createElement('p');p.className=(blob||record.mediaUrl)?'post-caption':'post-text-content';p.textContent=record.text;if(record.kind==='text'){const bg=record.background||'#000';p.style.cssText='background:'+bg+';color:'+(bg.toLowerCase()==='#ffffff'?'#000':'#fff')+';padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;font:18px/1.5 Times New Roman,serif';}item.appendChild(p);}

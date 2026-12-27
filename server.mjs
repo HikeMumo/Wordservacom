@@ -282,7 +282,7 @@ async function handle(req, res) {
       return send(res, 200, { authenticated: Boolean(user), email: user?.email || null, userNumber });
     }
     if (!authReady()) return send(res, 503, { error: 'Authentication setup is still being completed.' });
-    const attemptLimit = route === '/api/worldserva-ai' ? 60 : route === '/api/dm/list' || route === '/api/dm/messages' ? 180 : route.startsWith('/api/dm/') ? 12 : route === '/api/signup' ? 5 : (route === '/api/resend-otp' || route === '/api/password-reset-request') ? 3 : 8;
+    const attemptLimit = route === '/api/worldserva-ai' ? 60 : route.startsWith('/api/posts') || route === '/api/dm/list' || route === '/api/dm/messages' ? 180 : route.startsWith('/api/dm/') ? 12 : route === '/api/signup' ? 5 : (route === '/api/resend-otp' || route === '/api/password-reset-request') ? 3 : 8;
     const allowedAttempt = await rateLimit(req, route, attemptLimit, 10 * 60 * 1000);
     if (allowedAttempt === null) return send(res, 503, { error: 'Security checks are temporarily unavailable. Please try again shortly.' });
     if (!allowedAttempt) return send(res, 429, { error: 'Too many attempts. Please wait and try again.' });
@@ -306,12 +306,14 @@ async function handle(req, res) {
         if (!rows.length) return send(res, 200, { posts: [] });
         const ids = rows.map(p => p.id);
         const users = [...new Set(rows.map(p => p.user_id))];
-        const [profiles, likes, comments] = await Promise.all([
-          supa('/rest/v1/worldserva_profiles?user_id=in.(' + users.join(',') + ')&select=user_id,user_number', 'GET', undefined, token),
+        const [likes, comments] = await Promise.all([
           supa('/rest/v1/worldserva_post_likes?post_id=in.(' + ids.join(',') + ')&select=post_id,user_id', 'GET', undefined, token),
           supa('/rest/v1/worldserva_post_comments?post_id=in.(' + ids.join(',') + ')&select=id,post_id,user_id,body,created_at&order=created_at.asc&limit=500', 'GET', undefined, token)
         ]);
-        if (!profiles.ok || !likes.ok || !comments.ok) return send(res, 502, { error: 'Could not load post interactions.' });
+        if (!likes.ok || !comments.ok) return send(res, 502, { error: 'Could not load post interactions.' });
+        const authorAndCommenters = [...new Set([...users, ...(comments.data || []).map(c => c.user_id)])];
+        const profiles = await supa('/rest/v1/worldserva_profiles?user_id=in.(' + authorAndCommenters.join(',') + ')&select=user_id,user_number', 'GET', undefined, token);
+        if (!profiles.ok) return send(res, 502, { error: 'Could not load member identities.' });
         const numbers = new Map((profiles.data || []).map(p => [p.user_id, String(p.user_number)]));
         const signedPosts = await Promise.all(rows.map(async p => {
           let mediaUrl = null;
@@ -331,7 +333,7 @@ async function handle(req, res) {
         const caption = String(input.caption || '').trim();
         const kind = ['post','text','class'].includes(input.kind) ? input.kind : 'post';
         const category = ['Classes','Spotlight','Alliance'].includes(input.category) ? input.category : 'Spotlight';
-        if (!text || text.length > 10000 || caption.length > 3000) return send(res, 400, { error: 'Write a post of up to 10,000 characters.' });
+        if ((!text && !input.mediaBase64) || text.length > 10000 || caption.length > 3000) return send(res, 400, { error: 'Write something or attach media before publishing.' });
         let mediaPath = null;
         const mime = String(input.mime || '').slice(0,100);
         if (input.mediaBase64) {

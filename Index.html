@@ -1084,7 +1084,7 @@ document.addEventListener('click',async e=>{
  }catch(err){if(err.name!=='AbortError')alert(err.message||'That action could not be completed.');}
 });
 
-function filterFeed(){const active=document.querySelector('nav .nav-item.active');const tab=active?active.textContent.trim():'Spotlight';const feed=document.getElementById('world-post-feed');if(!feed)return;Array.from(feed.children).forEach(item=>{item.style.display=tab==='Favourites'?'none':(item.dataset.category===tab?'block':'none')});}
+function filterFeed(){const active=document.querySelector('nav[aria-label="Content filters"] .nav-item.active');const tab=(active?active.textContent.trim():'Spotlight').toLocaleLowerCase();const feed=document.getElementById('world-post-feed');if(!feed)return;const posts=Array.from(feed.querySelectorAll('.world-feed-post'));const knownTabs=new Set(['classes','spotlight','alliance']);const matching=posts.filter(item=>(item.dataset.category||'spotlight').trim().toLocaleLowerCase()===tab);const showAll=!knownTabs.has(tab)||matching.length===0;posts.forEach(item=>{const category=(item.dataset.category||'spotlight').trim().toLocaleLowerCase();item.style.display=(showAll||category===tab)?'flex':'none';});}
 restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSharedFeed();});document.querySelectorAll('nav .nav-item').forEach(t=>t.addEventListener('click',()=>setTimeout(filterFeed,0)));document.addEventListener('keydown',e=>{if(e.key==='Escape'){close(menu);close(post);stopCamera();close(cam)}});
 })();
 </script>

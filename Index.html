@@ -980,7 +980,7 @@ async function loadPostMedia(key){const db=await postDbPromise;return new Promis
 function readPostHistory(){try{const v=JSON.parse(localStorage.getItem(POST_META_KEY)||'[]');return Array.isArray(v)?v:[];}catch(_){return [];}}
 function writePostHistory(items){localStorage.setItem(POST_META_KEY,JSON.stringify(items));}
 function ensurePostFeed(){const main=document.querySelector('main');let feed=document.getElementById('world-post-feed');if(!feed){feed=document.createElement('section');feed.id='world-post-feed';feed.style.cssText='position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;width:100%;height:100%;padding:0;margin:0;';main.appendChild(feed);}return feed;}
-function renderPostRecord(record,blob){
+function renderPostRecord(record,blob,prepend=false){
  const feed=ensurePostFeed(),item=document.createElement('article');
  item.className='world-feed-post';item.id='post-'+record.id;item.dataset.postId=record.id;item.dataset.category=record.category||'Spotlight';item._postComments=Array.isArray(record.comments)?record.comments:[];
  item.dataset.mine=record.mine?'true':'false';if(!blob&&!record.mediaUrl)item.classList.add('text-only-post');
@@ -995,7 +995,17 @@ function renderPostRecord(record,blob){
  if(record.mine){const del=document.createElement('button');del.type='button';del.className='delete-post-action';del.dataset.action='delete';del.textContent='Delete post';menu.appendChild(del);}
  menu.querySelector('[data-action="like"]').textContent=(record.likedByMe?'Unlike':'Like')+' · '+(record.likes||0);
  actions.appendChild(menu);item.appendChild(actions);
- feed.prepend(item);
+ if(prepend)feed.prepend(item);else feed.append(item);
+}
+async function refreshSharedFeed(){
+ try{
+  const response=await fetch('/api/posts',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-HTTP-Method-Override':'GET'},body:'{}'});
+  const payload=await response.json().catch(()=>({}));if(!response.ok)return;
+  const feed=ensurePostFeed(),known=new Set(Array.from(feed.querySelectorAll('.world-feed-post')).map(el=>el.dataset.postId));
+  const fresh=(payload.posts||[]).filter(record=>!known.has(record.id)).reverse();
+  fresh.forEach(record=>renderPostRecord(record,null,true));
+  if(fresh.length)filterFeed();
+ }catch(err){console.warn('Could not refresh shared posts',err);}
 }
 async function restorePostHistory(){
  try{
@@ -1075,7 +1085,7 @@ document.addEventListener('click',async e=>{
 });
 
 function filterFeed(){const active=document.querySelector('nav .nav-item.active');const tab=active?active.textContent.trim():'Spotlight';const feed=document.getElementById('world-post-feed');if(!feed)return;Array.from(feed.children).forEach(item=>{item.style.display=tab==='Favourites'?'none':(item.dataset.category===tab?'block':'none')});}
-restorePostHistory();document.querySelectorAll('nav .nav-item').forEach(t=>t.addEventListener('click',()=>setTimeout(filterFeed,0)));document.addEventListener('keydown',e=>{if(e.key==='Escape'){close(menu);close(post);stopCamera();close(cam)}});
+restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSharedFeed();});document.querySelectorAll('nav .nav-item').forEach(t=>t.addEventListener('click',()=>setTimeout(filterFeed,0)));document.addEventListener('keydown',e=>{if(e.key==='Escape'){close(menu);close(post);stopCamera();close(cam)}});
 })();
 </script>
 

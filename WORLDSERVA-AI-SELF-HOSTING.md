@@ -58,6 +58,14 @@ The gateway port must remain private. Use an authenticated HTTPS tunnel or priva
 
 Until the model computer and secure tunnel are online and the Render variables are configured, the chat endpoint intentionally returns a clear 503 configuration message. This is expected and avoids silently falling back to a paid third-party AI provider.
 
+## Python and C++ integration
+
+The private gateway is written in Python (FastAPI) and calls Ollama over the private Docker network. It forwards model tool definitions and supports multi-turn tool results so the Node.js orchestration layer can execute verified platform tools.
+
+The C++ extension is compiled into the gateway image with pybind11. Its authenticated `/v1/similarity` endpoint computes cosine similarity, and the Node.js AI orchestration layer exposes that capability as an optional model tool. Ordinary chat does not depend on calling the native endpoint.
+
+Cython is intentionally reserved for Python hot paths only after profiling demonstrates a performance bottleneck. ctypes is the preferred standard-library bridge when integrating an existing stable C ABI library. The lower-level CPython C API is not selected because its manual reference-counting and maintenance costs are not justified by a measured need.
+
 ## Current boundaries
 
 This is a self-hosted inference foundation, not a foundation model trained from scratch. The selected model is open-weight software that WorldServa can run and customize. Its capabilities and response speed depend on the computer's RAM, CPU/GPU, and available storage.

@@ -303,7 +303,7 @@ async function handle(req, res) {
       return send(res, 200, { authenticated: Boolean(user), email: user?.email || null, userNumber });
     }
     if (!authReady()) return send(res, 503, { error: 'Authentication setup is still being completed.' });
-    const attemptLimit = route === '/api/worldserva-ai' || route === '/api/ai/tools' ? 60 : route === '/api/ai/chats' ? 100 : route === '/api/ai/extract' ? 12 : route.startsWith('/api/posts') || route === '/api/dm/list' || route === '/api/dm/messages' ? 180 : route === '/api/dm/request' ? 30 : route.startsWith('/api/dm/') ? 12 : route === '/api/signup' ? 5 : (route === '/api/resend-otp' || route === '/api/password-reset-request') ? 3 : 8;
+    const attemptLimit = route === '/api/worldserva-ai' || route === '/api/ai/tools' ? 60 : route === '/api/ai/chats' ? 100 : route === '/api/ai/extract' ? 12 : route.startsWith('/api/posts') || route === '/api/dm/list' || route === '/api/dm/messages' ? 180 : route === '/api/dm/request' ? 60 : route.startsWith('/api/dm/') ? 12 : route === '/api/signup' ? 5 : (route === '/api/resend-otp' || route === '/api/password-reset-request') ? 3 : 8;
     const allowedAttempt = await rateLimit(req, route, attemptLimit, 10 * 60 * 1000);
     if (allowedAttempt === null) return send(res, 503, { error: 'Security checks are temporarily unavailable. Please try again shortly.' });
     if (!allowedAttempt) return send(res, 429, { error: 'Too many attempts. Please wait and try again.' });
@@ -696,10 +696,10 @@ async function handle(req, res) {
         if (!found.ok || !Array.isArray(found.data) || !found.data[0]) return send(res, 404, { error: 'No WorldServa account was found for that ID.' });
         const recipientId = found.data[0].user_id;
         if (recipientId === user.id) return send(res, 400, { error: 'You cannot send a request to yourself.' });
-        const blocks=await supa('/rest/v1/worldserva_dm_blocks?or=(and(owner_id.eq.'+user.id+',blocked_user_id.eq.'+recipientId+'),and(owner_id.eq.'+recipientId+',blocked_user_id.eq.'+user.id+'))&select=owner_id&limit=1','GET',undefined,token);
-        if(blocks.data?.length)return send(res,403,{error:'A message request cannot be sent because one account has blocked the other.'});
-        const recipientSettings=await supa('/rest/v1/worldserva_inbox_settings?user_id=eq.'+recipientId+'&select=who_can_message','GET',undefined,token);
-        if(recipientSettings.data?.[0]?.who_can_message==='No one')return send(res,403,{error:'This member is not accepting message requests.'});
+        const blocked=await supa('/rest/v1/rpc/worldserva_dm_is_blocked','POST',{p_peer:recipientId},token);
+        if(blocked.data===true)return send(res,403,{error:'A message request cannot be sent because one account has blocked the other.'});
+        const accepts=await supa('/rest/v1/rpc/worldserva_dm_recipient_accepts_requests','POST',{p_recipient:recipientId},token);
+        if(accepts.data===false)return send(res,403,{error:'This member is not accepting message requests.'});
         const prior = await supa('/rest/v1/worldserva_dm_requests?select=id,status&or=(and(sender_id.eq.' + user.id + ',recipient_id.eq.' + recipientId + '),and(sender_id.eq.' + recipientId + ',recipient_id.eq.' + user.id + '))&order=created_at.desc&limit=1', 'GET', undefined, token);
         if (!prior.ok) return send(res, 502, { error: 'Could not check existing message requests.' });
         if (prior.data?.[0]?.status === 'pending') return send(res, 409, { error: 'A message request is already pending between these accounts.' });
@@ -752,8 +752,8 @@ async function handle(req, res) {
         const requestRow=await supa('/rest/v1/worldserva_dm_requests?id=eq.'+id+'&select=sender_id,recipient_id,status','GET',undefined,token);
         const peer=requestRow.data?.[0]?(requestRow.data[0].sender_id===user.id?requestRow.data[0].recipient_id:requestRow.data[0].sender_id):null;
         if(!peer||requestRow.data[0].status!=='accepted')return send(res,403,{error:'This conversation is not accepted.'});
-        const blocked=await supa('/rest/v1/worldserva_dm_blocks?or=(and(owner_id.eq.'+user.id+',blocked_user_id.eq.'+peer+'),and(owner_id.eq.'+peer+',blocked_user_id.eq.'+user.id+'))&select=owner_id&limit=1','GET',undefined,token);
-        if(blocked.data?.length)return send(res,403,{error:'Messaging is unavailable because one account has blocked the other.'});
+        const blocked=await supa('/rest/v1/rpc/worldserva_dm_is_blocked','POST',{p_peer:peer},token);
+        if(blocked.data===true)return send(res,403,{error:'Messaging is unavailable because one account has blocked the other.'});
         const created = await supa('/rest/v1/worldserva_dm_messages', 'POST', { request_id:id, sender_id:user.id, body, message_type:['image','video','file','audio'].includes(input.messageType)?input.messageType:'text', media_path:input.mediaPath||null, media_mime:input.mediaMime||null, media_name:input.mediaName||null }, token);
         if (!created.ok) return send(res, 403, { error: 'You can send messages only in an accepted conversation.' });
         return send(res, 200, { ok:true, messageId:created.data?.[0]?.id || null });

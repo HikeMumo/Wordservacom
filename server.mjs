@@ -791,9 +791,9 @@ async function handle(req, res) {
           const hidden=new Set((hides.data||[]).map(x=>x.message_id));
           const visible=(rows.data||[]).filter(m=>!hidden.has(m.id));
           const setting=await supa('/rest/v1/worldserva_inbox_settings?user_id=eq.'+user.id+'&select=read_receipts','GET',undefined,token);
-          if(setting.data?.[0]?.read_receipts!==false){const incoming=visible.filter(m=>m.sender_id!==user.id);if(incoming.length)await supa('/rest/v1/worldserva_group_message_receipts','POST',incoming.map(m=>({message_id:m.id,reader_id:user.id})),token,'resolution=ignore-duplicates,return=minimal');}
+          if(setting.data?.[0]?.read_receipts!==false){const incoming=visible.filter(m=>m.sender_id!==user.id);if(incoming.length)await supa('/rest/v1/worldserva_dm_message_receipts','POST',incoming.map(m=>({message_id:m.id,reader_id:user.id})),token,'resolution=ignore-duplicates,return=minimal');}
           const ownIds=visible.filter(m=>m.sender_id===user.id).map(m=>m.id);
-          const receipts=ownIds.length?await supa('/rest/v1/worldserva_group_message_receipts?message_id=in.('+ownIds.join(',')+')&select=message_id','GET',undefined,token):{data:[]};
+          const receipts=ownIds.length?await supa('/rest/v1/worldserva_dm_message_receipts?message_id=in.('+ownIds.join(',')+')&select=message_id','GET',undefined,token):{data:[]};
           const readSet=new Set((receipts.data||[]).map(x=>x.message_id));
           return send(res, 200, { messages:visible.map(m=>({ id:m.id, mine:m.sender_id===user.id, text:m.body, createdAt:m.created_at, messageType:m.message_type, mediaPath:m.media_path, mediaMime:m.media_mime, mediaName:m.media_name, editedAt:m.edited_at, read:readSet.has(m.id) })) });
         }

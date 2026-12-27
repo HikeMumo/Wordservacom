@@ -654,6 +654,8 @@ async function handle(req, res) {
         if (!request.ok || !row || row.status !== 'accepted') return send(res, 403, { error: 'Calls require an accepted private conversation.' });
         const peerId = row.sender_id === user.id ? row.recipient_id : row.recipient_id === user.id ? row.sender_id : null;
         if (!peerId) return send(res, 403, { error: 'You are not a participant in this conversation.' });
+        const blocked=await supa('/rest/v1/rpc/worldserva_dm_is_blocked','POST',{p_peer:peerId},token);
+        if(blocked.data===true)return send(res,403,{error:'Calls are unavailable because one account has blocked the other.'});
         return send(res, 200, { userId: peerId });
       }
       if (route === '/api/dm/groups') {

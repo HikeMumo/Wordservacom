@@ -62,7 +62,7 @@ Until the model computer and secure tunnel are online and the Render variables a
 
 The private gateway is written in Python (FastAPI) and calls Ollama over the private Docker network. It forwards model tool definitions and supports multi-turn tool results so the Node.js orchestration layer can execute verified platform tools.
 
-The C++ extension is compiled into the gateway image with pybind11. Its authenticated `/v1/similarity` endpoint computes cosine similarity, and the Node.js AI orchestration layer exposes that capability as an optional model tool. Ordinary chat does not depend on calling the native endpoint.
+The C++ extension is compiled into the gateway image with pybind11. Its authenticated `/v1/similarity` endpoint computes cosine similarity for backend ranking and vector-comparison work. It is not yet used in ordinary chat inference, which remains independent of native code.
 
 Cython is intentionally reserved for Python hot paths only after profiling demonstrates a performance bottleneck. ctypes is the preferred standard-library bridge when integrating an existing stable C ABI library. The lower-level CPython C API is not selected because its manual reference-counting and maintenance costs are not justified by a measured need.
 

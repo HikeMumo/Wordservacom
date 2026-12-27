@@ -549,21 +549,23 @@ async function handle(req, res) {
         const id=String(input.channelId||'');
         if(!/^[0-9a-f-]{36}$/i.test(id))return send(res,400,{error:'Choose a valid channel.'});
         if(req.headers['x-http-method-override']==='GET'){
-          const rows=await supa('/rest/v1/worldserva_channel_messages?channel_id=eq.'+id+'&select=id,sender_id,body,created_at&order=created_at.asc&limit=200','GET',undefined,token);
+          const rows=await supa('/rest/v1/worldserva_channel_messages?channel_id=eq.'+id+'&select=id,sender_id,body,created_at,message_type,media_path,media_mime,media_name,edited_at&order=created_at.asc&limit=200','GET',undefined,token);
           if(!rows.ok)return send(res,403,{error:'You are not a member of this channel.'});
-          return send(res,200,{messages:(rows.data||[]).map(m=>({id:m.id,mine:m.sender_id===user.id,text:m.body,createdAt:m.created_at}))});
+          const hides=await supa('/rest/v1/worldserva_channel_message_hides?user_id=eq.'+user.id+'&select=message_id','GET',undefined,token);
+          const hidden=new Set((hides.data||[]).map(x=>x.message_id));
+          return send(res,200,{messages:(rows.data||[]).filter(m=>!hidden.has(m.id)).map(m=>({id:m.id,mine:m.sender_id===user.id,text:m.body,createdAt:m.created_at,messageType:m.message_type,mediaPath:m.media_path,mediaMime:m.media_mime,mediaName:m.media_name,editedAt:m.edited_at}))});
         }
-        const body=String(input.message||'').trim();
+        const body=String(input.message||(input.mediaPath?'[Attachment]':'')).trim();
         if(!body||body.length>5000)return send(res,400,{error:'Write a channel post of up to 5,000 characters.'});
-        const created=await supa('/rest/v1/worldserva_channel_messages','POST',{channel_id:id,sender_id:user.id,body},token);
+        const created=await supa('/rest/v1/worldserva_channel_messages','POST',{channel_id:id,sender_id:user.id,body,message_type:['image','video','file','audio'].includes(input.messageType)?input.messageType:'text',media_path:input.mediaPath||null,media_mime:input.mediaMime||null,media_name:input.mediaName||null},token);
         if(!created.ok)return send(res,403,{error:'Only channel owners and admins can publish.'});
         return send(res,200,{ok:true,messageId:created.data?.[0]?.id||null});
       }
       if (route === '/api/dm/message-action') {
         const id=String(input.messageId||''),type=String(input.conversationType||''),action=String(input.action||'');
-        if(!/^[0-9a-f-]{36}$/i.test(id)||!['dm','group'].includes(type)||!['edit','delete-everyone','delete-me'].includes(action))return send(res,400,{error:'Invalid message action.'});
-        const table=type==='dm'?'worldserva_dm_messages':'worldserva_group_messages';
-        const hideTable=type==='dm'?'worldserva_dm_message_hides':'worldserva_group_message_hides';
+        if(!/^[0-9a-f-]{36}$/i.test(id)||!['dm','group','channel'].includes(type)||!['edit','delete-everyone','delete-me'].includes(action))return send(res,400,{error:'Invalid message action.'});
+        const table=type==='dm'?'worldserva_dm_messages':type==='group'?'worldserva_group_messages':'worldserva_channel_messages';
+        const hideTable=type==='dm'?'worldserva_dm_message_hides':type==='group'?'worldserva_group_message_hides':'worldserva_channel_message_hides';
         const found=await supa('/rest/v1/'+table+'?id=eq.'+id+'&select=id,sender_id','GET',undefined,token);
         if(!found.ok||!found.data?.[0])return send(res,404,{error:'Message not found or you do not have access.'});
         if(action==='delete-me'){

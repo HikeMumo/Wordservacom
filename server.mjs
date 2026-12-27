@@ -531,7 +531,8 @@ async function handle(req, res) {
           if(!ids.length)return send(res,200,{channels:[]});
           const channels=await supa('/rest/v1/worldserva_channels?id=in.('+ids.join(',')+')&select=id,name,description,owner_id,created_at,updated_at&order=updated_at.desc','GET',undefined,token);
           if(!channels.ok)return send(res,502,{error:'Your channels could not be loaded.'});
-          return send(res,200,{channels:channels.data||[]});
+          const roles=new Map((memberships.data||[]).map(m=>[m.channel_id,m.role]));
+          return send(res,200,{channels:(channels.data||[]).map(c=>({...c,role:roles.get(c.id)||'subscriber'}))});
         }
         const name=String(input.name||'').trim(),description=String(input.description||'').trim();
         const numbers=Array.isArray(input.memberNumbers)?[...new Set(input.memberNumbers.map(x=>String(x).trim()).filter(Boolean))]:[];

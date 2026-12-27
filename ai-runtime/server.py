@@ -36,7 +36,7 @@ class Message(BaseModel):
 
 class ChatRequest(BaseModel):
     model: str | None = None
-    messages: list[Message] = Field(min_length=1, max_length=25)
+    messages: list[Message] = Field(min_length=1, max_length=30)
     temperature: float = Field(default=0.7, ge=0, le=2)
     max_tokens: int = Field(default=1000, ge=1, le=2000)
     stream: bool = False
@@ -146,7 +146,7 @@ async def chat(body: ChatRequest, authorization: str | None = Header(default=Non
                 contains_images = True
             else:
                 raise HTTPException(status_code=400, detail="Unsupported message attachment.")
-        if not text_parts or not "".join(text_parts).strip() or sum(map(len, text_parts)) > 6000 or not images:
+        if not text_parts or not "".join(text_parts).strip() or sum(map(len, text_parts)) > 30000 or not images:
             raise HTTPException(status_code=400, detail="Include a question and at least one supported image.")
         ollama_messages.append({"role": item.role, "content": "\n".join(text_parts), "images": images})
 

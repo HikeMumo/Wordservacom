@@ -378,15 +378,19 @@ async function handle(req, res) {
         return send(res, 200, { ok: true, requestId: created.data?.[0]?.id || null, message: 'Message request sent. The recipient must approve it before you can chat.' });
       }
       if (route === '/api/dm/list') {
-        const rows = await supa('/rest/v1/worldserva_dm_requests?select=id,sender_id,recipient_id,status,initial_message,created_at,updated_at&or=(sender_id.eq.' + user.id + ',recipient_id.eq.' + user.id + ')&order=updated_at.desc&limit=100', 'GET', undefined, token);
-        if (!rows.ok) return send(res, 502, { error: 'Could not load message requests.' });
-        const ids = [...new Set((rows.data || []).flatMap(r => [r.sender_id, r.recipient_id]).filter(id => id !== user.id))];
-        let numbers = {};
-        if (ids.length) {
-          const found = await supa('/rest/v1/worldserva_profiles?select=user_id,user_number&user_id=in.(' + ids.join(',') + ')', 'GET', undefined, token);
-          if (found.ok) for (const p of found.data || []) numbers[p.user_id] = String(p.user_number);
+        const rows = await supa('/rest/v1/rpc/worldserva_list_dm_requests', 'POST', {}, token);
+        if (!rows.ok || !Array.isArray(rows.data)) {
+          console.error('DM request list RPC failed:', rows.status, rows.data?.message || rows.data?.code || 'Unexpected response');
+          return send(res, 502, { error: 'Could not load message requests. Please refresh and try again.' });
         }
-        return send(res, 200, { requests: (rows.data || []).map(r => ({ id:r.id, status:r.status, incoming:r.recipient_id===user.id, otherUserNumber:numbers[r.sender_id===user.id?r.recipient_id:r.sender_id] || '', message:r.initial_message, createdAt:r.created_at })) });
+        return send(res, 200, { requests: rows.data.map(r => ({
+          id:r.request_id,
+          status:r.status,
+          incoming:r.incoming,
+          otherUserNumber:r.other_user_number || '',
+          message:r.initial_message || '',
+          createdAt:r.created_at
+        })) });
       }
       if (route === '/api/dm/respond') {
         const id = String(input.requestId || '');

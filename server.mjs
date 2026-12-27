@@ -644,7 +644,11 @@ async function handle(req, res) {
       }
       if (route === '/api/dm/realtime-auth') {
         if (!SUPABASE_URL || !SUPABASE_KEY || !token) return send(res, 503, { error: 'Realtime messaging is not configured.' });
-        return send(res, 200, { url: SUPABASE_URL, anonKey: SUPABASE_KEY, accessToken: token, userId: user.id });
+        const iceServers=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
+        const turnUrls=String(process.env.WORLDSERVA_TURN_URLS||'').split(',').map(x=>x.trim()).filter(Boolean);
+        const turnSecret=String(process.env.WORLDSERVA_TURN_SHARED_SECRET||'');
+        if(turnUrls.length&&turnSecret){const expiry=Math.floor(Date.now()/1000)+3600;const username=expiry+':'+user.id;const credential=crypto.createHmac('sha1',turnSecret).update(username).digest('base64');iceServers.push({urls:turnUrls,username,credential});}
+        return send(res, 200, { url: SUPABASE_URL, anonKey: SUPABASE_KEY, accessToken: token, userId: user.id, iceServers });
       }
       if (route === '/api/dm/call-target') {
         const requestId = String(input.requestId || '');

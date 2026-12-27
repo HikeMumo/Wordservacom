@@ -1031,11 +1031,17 @@ restorePostHistory();document.querySelectorAll('nav .nav-item').forEach(t=>t.add
    try{refreshRemote();}catch(error){console.error('WorldServa Inbox folder refresh failed:',error);}
   }
  }
- // Capture at document level before handlers can stop events at the Inbox root.
- document.addEventListener('pointerdown',event=>{
+ // Window capture runs before document/root handlers, including navigation interceptors.
+ window.addEventListener('pointerdown',event=>{
   if(event.pointerType==='touch')selectInboxFolder(event);
  },true);
- document.addEventListener('click',selectInboxFolder,true);
+ window.addEventListener('click',selectInboxFolder,true);
+ window.addEventListener('keydown',event=>{
+  if((event.key==='Enter'||event.key===' ')&&event.target&&event.target.closest){
+   const tab=event.target.closest('.wi-tab[data-folder]');
+   if(tab&&root.contains(tab)){event.preventDefault();selectInboxFolder({target:tab,preventDefault(){},stopPropagation(){}});}
+  }
+ },true);
  root.addEventListener('pointerup',event=>{
   if(event.pointerType==='touch')selectInboxFolder(event);
  },true);

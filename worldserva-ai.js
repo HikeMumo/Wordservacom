@@ -69,6 +69,8 @@
   .wsai-message-tools{display:flex;gap:8px;margin:5px 0 0 3px}
   .wsai-message-tools button{border:0;background:transparent;color:#D6C29A99;font:11px Arial,sans-serif;padding:4px 6px;cursor:pointer}
   .wsai-message-tools button:hover{color:#D6C29A}
+  .wsai-message p{margin:0 0 12px}.wsai-message h2,.wsai-message h3,.wsai-message h4{margin:17px 0 9px;color:#E8D8B8;line-height:1.35}.wsai-message ul{margin:8px 0 14px;padding-left:23px}.wsai-message li{margin:5px 0}.wsai-message strong{color:#F1E3C5}.wsai-message code{padding:2px 5px;border-radius:5px;background:#242017;color:#E8D8B8;font-family:monospace}.wsai-message .wsai-code{overflow:auto;padding:13px;border:1px solid rgba(214,194,154,.2);border-radius:10px;background:#11100d;color:#E8D8B8;font:12px/1.6 monospace;white-space:pre}
+
   #wsai-plugin-note{display:none;max-width:850px;margin:8px auto 0;padding:10px 12px;border:1px solid rgba(214,194,154,.22);border-radius:9px;color:rgba(214,194,154,.8);font:11px/1.5 Arial,sans-serif}
   #wsai-plugin-note.open{display:block}
   #wsai-form{width:100%;max-width:850px;min-width:0;box-sizing:border-box;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px 11px 10px 14px;border:1px solid rgba(214,194,154,.38);border-radius:17px;background:#11100d;box-shadow:0 8px 35px rgba(0,0,0,.25);transition:border-color .2s,box-shadow .2s}
@@ -214,16 +216,58 @@
     const sub=document.createElement('p');sub.textContent='Ask a question, learn something new, or work through an idea. Let’s make progress together.';
     wrap.append(img,heading,sub);feed.appendChild(wrap);
   }
+  function formatAnswer(text){
+    const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+    let out=esc(text||'');
+    out=out.replace(/```([\w-]*)\n([\s\S]*?)```/g,'<pre class="wsai-code"><code>$2</code></pre>');
+    out=out.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/`([^`]+)`/g,'<code>$1</code>');
+    out=out.replace(/^### (.+)$/gm,'<h4>$1</h4>').replace(/^## (.+)$/gm,'<h3>$1</h3>').replace(/^# (.+)$/gm,'<h2>$1</h2>');
+    out=out.replace(/^(?:- |• )(.*)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,m=>'<ul>'+m+'</ul>');
+    return out.split(/\n{2,}/).map(part=>part.startsWith('<pre')||part.startsWith('<h')||part.startsWith('<ul')?part:'<p>'+part.replace(/\n/g,'<br>')+'</p>').join('');
+  }
+  async function requestChatReply(chat){
+    if(busy||!chat||!chat.messages.length)return;
+    busy=true;sendBtn.disabled=true;sendBtn.textContent='…';
+    const pending=bubble({role:'assistant',content:'WorldServa AI is thinking…',pending:true});
+    try{
+      const response=await fetch('/api/worldserva-ai',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({messages:chat.messages.slice(-24).map(m=>({role:m.role,content:m.content}))})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||'WorldServa AI could not respond. Please try again.');
+      const reply=data.reply||'No response was returned.';
+      chat.messages.push({role:'assistant',content:reply});chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();
+      if(activeId===chat.id)renderChat();
+    }catch(err){
+      pending.textContent=err.message;pending.classList.remove('pending');pending.classList.add('error');
+    }finally{busy=false;sendBtn.disabled=false;sendBtn.textContent='↑';}
+  }
+  function editUserMessage(index){
+    const chat=current();const message=chat?.messages[index];if(!message||message.role!=='user'||busy)return;
+    const revised=window.prompt('Edit your message:',message.content);if(revised===null||!revised.trim())return;
+    chat.messages=chat.messages.slice(0,index);chat.messages.push({role:'user',content:revised.trim()});
+    chat.title=titleFor(chat.messages);chat.updated=Date.now();save();renderChat();requestChatReply(chat);
+  }
+  function regenerateAnswer(index){
+    const chat=current();if(!chat||busy||chat.messages[index]?.role!=='assistant')return;
+    chat.messages=chat.messages.slice(0,index);save();renderChat();requestChatReply(chat);
+  }
   function bubble(message){
     const row=document.createElement('div');row.className='wsai-message-row '+message.role;
-    const body=document.createElement('div');body.className='wsai-message '+(message.error?'error':'')+(message.pending?' pending':'');body.textContent=message.content;
+    const body=document.createElement('div');body.className='wsai-message '+(message.error?'error':'')+(message.pending?' pending':'');
+    if(message.role==='assistant'&&!message.pending&&!message.error)body.innerHTML=formatAnswer(message.content);else body.textContent=message.content;
     row.appendChild(body);
-    if(message.role==='assistant'&&!message.pending&&!message.error){
+    const chat=current();const messageIndex=chat?chat.messages.indexOf(message):-1;
+    if(!message.pending&&!message.error&&(message.role==='assistant'||message.role==='user')){
       const tools=document.createElement('div');tools.className='wsai-message-tools';
-      const speak=document.createElement('button');speak.type='button';speak.textContent='🔊 Read aloud';speak.setAttribute('aria-label','Read answer aloud');
-      speak.addEventListener('click',()=>{if(!('speechSynthesis' in window)){attachStatus.textContent='Read aloud is not supported by this browser.';return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(message.content);utterance.lang='en-US';window.speechSynthesis.speak(utterance);});
+      if(message.role==='assistant'){
+        const speak=document.createElement('button');speak.type='button';speak.textContent='🔊 Read aloud';speak.setAttribute('aria-label','Read answer aloud');
+        speak.addEventListener('click',()=>{if(!('speechSynthesis' in window)){attachStatus.textContent='Read aloud is not supported by this browser.';return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(message.content);utterance.lang='en-US';window.speechSynthesis.speak(utterance);});
+        const regenerate=document.createElement('button');regenerate.type='button';regenerate.textContent='↻ Regenerate';regenerate.addEventListener('click',()=>regenerateAnswer(messageIndex));
+        tools.append(speak,regenerate);
+      }else{
+        const edit=document.createElement('button');edit.type='button';edit.textContent='✎ Edit';edit.addEventListener('click',()=>editUserMessage(messageIndex));tools.append(edit);
+      }
       const copy=document.createElement('button');copy.type='button';copy.textContent='Copy';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(message.content);copy.textContent='Copied';}catch(_){attachStatus.textContent='Clipboard access is unavailable.';}});
-      tools.append(speak,copy);row.appendChild(tools);
+      tools.append(copy);row.appendChild(tools);
     }
     feed.appendChild(row);feed.scrollTop=feed.scrollHeight;return body;
   }

@@ -318,6 +318,40 @@ async function handle(req, res) {
       if (!saved.ok) return send(res, 502, { error: 'Cloud conversation could not be saved.' });
       return send(res, 200, { ok:true });
     }
+    if (route === '/api/ai/tools') {
+      const user = await getUser(req, res);
+      if (!user) return send(res, 401, { error: 'Sign in to use WorldServa AI tools.' });
+      const tool = String(input.tool || '');
+      if (tool === 'knowledge_search') {
+        const query = String(input.query || '').trim();
+        if (!query || query.length > 500) return send(res, 400, { error: 'Enter a search question of up to 500 characters.' });
+        const result = retrieveAiKnowledge(query, AI_KNOWLEDGE_CHUNKS);
+        return send(res, 200, { tool, result:result || 'No matching WorldServa reference was found. Try a different phrase.' });
+      }
+      if (tool === 'calculator') {
+        const expression = String(input.expression || '').trim();
+        if (!expression || expression.length > 200) return send(res, 400, { error: 'Enter a calculation of up to 200 characters.' });
+        const tokens = expression.match(/\d+(?:\.\d+)?|[()+\-*/%^]/g) || [];
+        if (tokens.join('') !== expression.replace(/\s+/g, '') || tokens.length > 100) return send(res, 400, { error: 'Use numbers, parentheses and + − × ÷ % or powers only.' });
+        let position = 0;
+        const peek = () => tokens[position];
+        const take = () => tokens[position++];
+        const primary = () => {
+          if (peek() === '(') { take(); const value = add(); if (take() !== ')') throw new Error('Missing closing parenthesis.'); return value; }
+          if (peek() === '+' || peek() === '-') { const sign = take(); const value = primary(); return sign === '-' ? -value : value; }
+          const token = take(); if (!token || !/^\d+(?:\.\d+)?$/.test(token)) throw new Error('Expected a number.'); return Number(token);
+        };
+        const power = () => { let value = primary(); if (peek() === '^') { take(); value = value ** power(); } return value; };
+        const multiply = () => { let value = power(); while (['*','/','%'].includes(peek())) { const op = take(); const right = power(); value = op === '*' ? value * right : op === '/' ? value / right : value % right; } return value; };
+        const add = () => { let value = multiply(); while (peek() === '+' || peek() === '-') { const op = take(); const right = multiply(); value = op === '+' ? value + right : value - right; } return value; };
+        try {
+          const value = add();
+          if (position !== tokens.length || !Number.isFinite(value)) throw new Error('Calculation is invalid.');
+          return send(res, 200, { tool, expression, result:String(Number(value.toPrecision(12))) });
+        } catch { return send(res, 400, { error: 'That calculation is invalid. Check the expression and try again.' }); }
+      }
+      return send(res, 404, { error: 'That WorldServa AI tool is not available.' });
+    }
     if (route === '/api/ai/extract') {
       const user = await getUser(req, res);
       if (!user) return send(res, 401, { error: 'Sign in before uploading a document.' });

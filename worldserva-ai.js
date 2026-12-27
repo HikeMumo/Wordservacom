@@ -100,60 +100,6 @@
     .wsai-welcome{padding:12px 4px}
     .wsai-welcome-emblem{width:62px;height:62px}
   }
-
-  /* ChatGPT-inspired refinement: readable assistant typography, clear message rhythm,
-     true full-height mobile workspace, and a composer anchored to the viewport. */
-  #worldserva-ai-overlay{padding:0;background:rgba(0,0,0,.88)}
-  #worldserva-ai-panel{width:min(1440px,100%);height:100dvh;border-radius:0;border:0;box-shadow:none}
-  #wsai-sidebar{width:290px;flex-basis:290px;background:#101010;border-right-color:rgba(214,194,154,.14)}
-  #wsai-main{background:#080808}
-  .wsai-topbar{height:64px;flex-basis:64px;border-bottom:1px solid rgba(255,255,255,.07);padding:0 clamp(16px,3vw,34px)}
-  .wsai-model-name{font:600 14px Arial,sans-serif;letter-spacing:.1px}
-  #wsai-feed{gap:30px;padding:34px clamp(18px,7vw,110px) 34px;scroll-padding-bottom:24px}
-  .wsai-welcome{max-width:720px;padding:24px 12px}
-  .wsai-welcome h2{font:500 clamp(27px,4vw,38px)/1.2 Arial,sans-serif;letter-spacing:-1.1px}
-  .wsai-welcome p{font:14px/1.7 Arial,sans-serif;color:#a9a9a9}
-  .wsai-message-row{max-width:820px;gap:0}
-  .wsai-message-row.user{justify-content:flex-end}
-  .wsai-message{max-width:min(760px,92%);padding:13px 17px;border-radius:20px;font:15px/1.75 Arial,sans-serif;color:#e8e8e8}
-  .wsai-message-row.user .wsai-message{background:#252525;border-radius:20px;color:#f4f4f4}
-  .wsai-message-row.assistant{display:block}
-  .wsai-message-row.assistant .wsai-message{max-width:100%;padding:0;background:transparent;border:0;border-radius:0;line-height:1.8}
-  .wsai-message-row.assistant .wsai-message p{margin:0 0 13px}
-  .wsai-message-row.assistant .wsai-message h1,.wsai-message-row.assistant .wsai-message h2,.wsai-message-row.assistant .wsai-message h3{font-family:Arial,sans-serif;line-height:1.3;margin:20px 0 9px;color:#f2e6ce}
-  .wsai-message-row.assistant .wsai-message ul,.wsai-message-row.assistant .wsai-message ol{padding-left:24px;margin:8px 0 15px}
-  .wsai-message-row.assistant .wsai-message li{padding:3px 0}
-  .wsai-message-row.assistant .wsai-message pre{white-space:pre;overflow:auto;background:#151515;border:1px solid #333;border-radius:12px;padding:15px;margin:12px 0;color:#eee}
-  .wsai-message-row.assistant .wsai-message code{font:13px/1.6 ui-monospace,monospace;background:#242424;border-radius:5px;padding:2px 5px}
-  .wsai-message-row.assistant .wsai-message pre code{background:transparent;padding:0}
-  .wsai-message-tools{display:flex;gap:5px;margin:10px 0 0}
-  .wsai-message-tools button{padding:6px 9px;border-radius:7px;color:#aaa;font:12px Arial,sans-serif}
-  .wsai-message-tools button:hover{background:#1b1b1b;color:#eee}
-  .wsai-compose-area{padding:12px clamp(14px,7vw,110px) max(17px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,8,8,.8),#080808 24%)}
-  #wsai-form{max-width:820px;border:1px solid #454545;border-radius:24px;background:#202020;padding:11px 13px;box-shadow:none;gap:7px}
-  #wsai-form:focus-within{border-color:#8c7957;box-shadow:0 0 0 2px rgba(214,194,154,.08)}
-  #wsai-input{font:15px/1.55 Arial,sans-serif;color:#f3f3f3;min-height:42px}
-  #wsai-input::placeholder{color:#a6a6a6}
-  #wsai-plus{border-radius:50%;background:#303030;border-color:#555;color:#eee}
-  #wsai-mic{border-radius:50%;background:transparent;border-color:transparent}
-  #wsai-send{border-radius:50%;background:#e8e2d7;border-color:#e8e2d7;color:#111}
-  .wsai-compose-note{font:10px Arial,sans-serif;color:#777}
-  .wsai-suggestion{font:13px/1.5 Arial,sans-serif;border-color:#333;background:#151515;color:#ddd}
-  .wsai-suggestion:hover{border-color:#8c7957;background:#1d1a15}
-  @media(max-width:700px){
-    #worldserva-ai-panel{height:100dvh}
-    #wsai-sidebar{width:min(84vw,320px);flex-basis:320px}
-    .wsai-topbar{height:58px;flex-basis:58px}
-    #wsai-feed{padding:24px 16px 22px;gap:25px}
-    .wsai-message{font-size:15px;max-width:92%}
-    .wsai-message-row.assistant .wsai-message{max-width:100%}
-    .wsai-compose-area{padding:8px 12px max(12px,env(safe-area-inset-bottom))}
-    #wsai-form{border-radius:23px;padding:8px 10px 8px 13px}
-    .wsai-welcome{padding:12px 3px}
-    .wsai-suggestions{grid-template-columns:1fr 1fr;gap:8px}
-    .wsai-suggestion{min-height:68px;padding:10px}
-  }
-
   @media(prefers-reduced-motion:reduce){#wsai-sidebar,.wsai-message-row,#wsai-new-chat{transition:none;animation:none}}
   `;
   const style=document.createElement('style');style.id='wsai-chatgpt-workspace-style';style.textContent=css;document.head.appendChild(style);
@@ -241,41 +187,16 @@
     const sub=document.createElement('p');sub.textContent='Ask a question, learn something new, or work through an idea. Let’s make progress together.';
     wrap.append(img,heading,sub);feed.appendChild(wrap);
   }
-  function escapeHtml(value){
-    return String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-  }
-  function formatAnswer(value){
-    const source=String(value||'');
-    const blocks=[];
-    let text=source.replace(/```([\\w+-]*)\\n?([\\s\\S]*?)```/g,(_,lang,code)=>{
-      const token='@@WSBLOCK'+blocks.length+'@@';
-      blocks.push('<pre><code>'+escapeHtml(code.replace(/\\n$/,''))+'</code></pre>');
-      return token;
-    });
-    text=text.split('\\n').map(line=>{
-      const h=line.match(/^(#{1,3})\\s+(.+)$/);
-      if(h)return '<h'+h[1].length+'>'+escapeHtml(h[2])+'</h'+h[1].length+'>';
-      if(/^\\s*[-*]\\s+/.test(line))return '<li>'+escapeHtml(line.replace(/^\\s*[-*]\\s+/,''))+'</li>';
-      if(/^\\s*\\d+[.)]\\s+/.test(line))return '<li>'+escapeHtml(line.replace(/^\\s*\\d+[.)]\\s+/,''))+'</li>';
-      if(!line.trim())return '';
-      return '<p>'+escapeHtml(line).replace(/\\*\\*(.+?)\\*\\*/g,'<strong>$1</strong>').replace(/\\*(.+?)\\*/g,'<em>$1</em>').replace(/`([^`]+)`/g,'<code>$1</code>')+'</p>';
-    }).join('');
-    text=text.replace(/(?:<li>[\\s\\S]*?<\\/li>)+/g,match=>'<ul>'+match+'</ul>');
-    blocks.forEach((block,index)=>{text=text.replace('@@WSBLOCK'+index+'@@',block);});
-    return text;
-  }
   function bubble(message){
     const row=document.createElement('div');row.className='wsai-message-row '+message.role;
-    const body=document.createElement('div');body.className='wsai-message '+(message.error?'error':'')+(message.pending?' pending':'');
-    if(message.role==='assistant'&&!message.pending&&!message.error)body.innerHTML=formatAnswer(message.content);
-    else body.textContent=message.content;
+    const body=document.createElement('div');body.className='wsai-message '+(message.error?'error':'')+(message.pending?' pending':'');body.textContent=message.content;
     row.appendChild(body);
     if(message.role==='assistant'&&!message.pending&&!message.error){
       const tools=document.createElement('div');tools.className='wsai-message-tools';
-      const copy=document.createElement('button');copy.type='button';copy.textContent='Copy';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(message.content);copy.textContent='Copied';}catch(_){attachStatus.textContent='Clipboard access is unavailable.';}});
-      const speak=document.createElement('button');speak.type='button';speak.textContent='Read aloud';speak.setAttribute('aria-label','Read answer aloud');
+      const speak=document.createElement('button');speak.type='button';speak.textContent='🔊 Read aloud';speak.setAttribute('aria-label','Read answer aloud');
       speak.addEventListener('click',()=>{if(!('speechSynthesis' in window)){attachStatus.textContent='Read aloud is not supported by this browser.';return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(message.content);utterance.lang='en-US';window.speechSynthesis.speak(utterance);});
-      tools.append(copy,speak);row.appendChild(tools);
+      const copy=document.createElement('button');copy.type='button';copy.textContent='Copy';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(message.content);copy.textContent='Copied';}catch(_){attachStatus.textContent='Clipboard access is unavailable.';}});
+      tools.append(speak,copy);row.appendChild(tools);
     }
     feed.appendChild(row);feed.scrollTop=feed.scrollHeight;return body;
   }

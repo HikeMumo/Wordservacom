@@ -414,7 +414,7 @@ async function handle(req, res) {
         ]);
         if (!likes.ok || !comments.ok) return send(res, 502, { error: 'Could not load post interactions.' });
         const authorAndCommenters = [...new Set([...users, ...(comments.data || []).map(c => c.user_id)])];
-        const profiles = await supa('/rest/v1/worldserva_profiles?user_id=in.(' + authorAndCommenters.join(',') + ')&select=user_id,user_number', 'GET', undefined, token);
+        const profiles = await supa('/rest/v1/rpc/worldserva_public_profile_numbers', 'POST', { p_user_ids: authorAndCommenters }, token);
         if (!profiles.ok) return send(res, 502, { error: 'Could not load member identities.' });
         const numbers = new Map((profiles.data || []).map(p => [p.user_id, String(p.user_number)]));
         const signedPosts = await Promise.all(rows.map(async p => {

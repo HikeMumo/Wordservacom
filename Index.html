@@ -1493,7 +1493,7 @@ $('wi-save-info').addEventListener('click',()=>{const c=current();if(!c)return;c
   event.preventDefault();
   inbox.classList.add('open');
   inbox.setAttribute('aria-hidden','false');
-  document.body.classList.remove('profile-view');
+  document.body.classList.remove('profile-view','is-own-profile','other-member-profile');
  }
  function activateProfile(event){
   const item=event.target&&event.target.closest('.bottom-nav .nav-btn');
@@ -1504,7 +1504,7 @@ $('wi-save-info').addEventListener('click',()=>{const c=current();if(!c)return;c
   event.stopImmediatePropagation();
   inbox.classList.remove('open');
   inbox.setAttribute('aria-hidden','true');
-  document.body.classList.add('profile-view');
+  document.body.classList.add('profile-view','is-own-profile');
   const menu=document.getElementById('profile-menu');
   const menuButton=document.querySelector('.menu-dots');
   if(menu)menu.classList.remove('open');
@@ -2334,4 +2334,11 @@ body.profile-view .profile-details{padding-top:66px!important}
  }
  body.profile-view .profile-details{padding-top:74px!important}
 }
+</style>
+
+
+<style id="worldserva-own-profile-action-visibility">
+/* Follow, Message and Call belong on other members' profiles, never your own. */
+body.profile-view.is-own-profile .profile-actions{display:none!important}
+body.profile-view.other-member-profile .profile-actions{display:grid!important}
 </style>

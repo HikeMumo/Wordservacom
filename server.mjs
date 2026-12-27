@@ -494,6 +494,16 @@ async function handle(req, res) {
       if (!profile.ok || !profile.data?.[0]) return send(res, 503, { error: 'Your WorldServa ID is not available yet.' });
 
       const myNumber = String(profile.data[0].user_number);
+      if (route === '/api/dm/blocks') {
+        if(req.headers['x-http-method-override']!=='GET')return send(res,405,{error:'Method not allowed.'});
+        const rows=await supa('/rest/v1/worldserva_dm_blocks?owner_id=eq.'+user.id+'&select=blocked_user_id','GET',undefined,token);
+        if(!rows.ok)return send(res,502,{error:'Your blocked members could not be loaded.'});
+        const ids=(rows.data||[]).map(x=>x.blocked_user_id);
+        if(!ids.length)return send(res,200,{blockedNumbers:[]});
+        const profiles=await supa('/rest/v1/worldserva_profiles?user_id=in.('+ids.join(',')+')&select=user_number','GET',undefined,token);
+        if(!profiles.ok)return send(res,502,{error:'Your blocked members could not be loaded.'});
+        return send(res,200,{blockedNumbers:(profiles.data||[]).map(x=>String(x.user_number))});
+      }
       if (route === '/api/dm/preferences') {
         if (req.headers['x-http-method-override'] === 'GET') {
           const rows = await supa('/rest/v1/worldserva_dm_preferences?owner_id=eq.' + user.id + '&select=conversation_type,conversation_id,pinned,starred,muted,archived,hidden,restricted,label,contact_name,updated_at', 'GET', undefined, token);

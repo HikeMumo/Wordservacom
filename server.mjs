@@ -421,7 +421,7 @@ async function handle(req, res) {
         return send(res, 200, { groups: groups.data || [] });
       }
       if (route === '/api/posts' && req.headers['x-http-method-override'] === 'GET') {
-        const posts = await supa('/rest/v1/worldserva_posts?select=id,user_id,category,kind,text,caption,background,mime,media_path,media_items,audience,group_name,reply_privacy,media_metadata,created_at&order=created_at.desc&limit=100', 'GET', undefined, token);
+        const posts = await supa('/rest/v1/worldserva_posts?select=id,user_id,category,kind,text,caption,background,mime,media_path,media_items,audience,group_name,group_id,reply_privacy,media_metadata,created_at&order=created_at.desc&limit=100', 'GET', undefined, token);
         if (!posts.ok) return send(res, 502, { error: 'Could not load the community feed.' });
         const memberships = await supa('/rest/v1/worldserva_group_members?user_id=eq.' + encodeURIComponent(user.id) + '&select=group_id', 'GET', undefined, token);
         if (!memberships.ok) return send(res, 502, { error: 'Your group visibility could not be checked.' });
@@ -462,7 +462,11 @@ async function handle(req, res) {
         const category = ['Classes','Spotlight','Alliance'].includes(input.category) ? input.category : 'Spotlight';
         const audience = ['public','followers','only_me','group'].includes(input.audience) ? input.audience : 'public';
         const replyPrivacy = ['everyone','followers','mentioned'].includes(input.replyPrivacy) ? input.replyPrivacy : 'everyone';
-        const groupName = String(input.groupName || '').trim().slice(0,120);\n        const groupId = /^[0-9a-f-]{36}$/i.test(String(input.groupId || '')) ? String(input.groupId) : null;\n        if (audience === 'followers') return send(res, 400, { error: 'Followers-only posts are not available until member follow relationships are enabled.' });\n        if (audience === 'group' && !groupId) return send(res, 400, { error: 'Choose one of your groups before posting to a group.' });\n        if (groupId) { const membership = await supa('/rest/v1/worldserva_group_members?group_id=eq.' + encodeURIComponent(groupId) + '&user_id=eq.' + encodeURIComponent(user.id) + '&select=group_id', 'GET', undefined, token); if (!membership.ok || !membership.data?.length) return send(res, 403, { error: 'You must be a member of the selected group to post there.' }); }
+        const groupName = String(input.groupName || '').trim().slice(0,120);
+        const groupId = /^[0-9a-f-]{36}$/i.test(String(input.groupId || '')) ? String(input.groupId) : null;
+        if (audience === 'followers') return send(res, 400, { error: 'Followers-only posts are not available until member follow relationships are enabled.' });
+        if (audience === 'group' && !groupId) return send(res, 400, { error: 'Choose one of your groups before posting to a group.' });
+        if (groupId) { const membership = await supa('/rest/v1/worldserva_group_members?group_id=eq.' + encodeURIComponent(groupId) + '&user_id=eq.' + encodeURIComponent(user.id) + '&select=group_id', 'GET', undefined, token); if (!membership.ok || !membership.data?.length) return send(res, 403, { error: 'You must be a member of the selected group to post there.' }); }
         const submittedItems = Array.isArray(input.mediaItems) ? input.mediaItems : (input.mediaBase64 ? [{mediaBase64:input.mediaBase64,mime:input.mime,altText:''}] : []);
         if (submittedItems.length > 4) return send(res, 400, { error: 'Choose up to four photos, or one video.' });
         if (submittedItems.some(x => String(x.mime || '').startsWith('video/')) && submittedItems.length > 1) return send(res, 400, { error: 'A video must be posted on its own.' });

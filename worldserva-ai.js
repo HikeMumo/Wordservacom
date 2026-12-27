@@ -101,6 +101,33 @@
     .wsai-welcome-emblem{width:62px;height:62px}
   }
   @media(prefers-reduced-motion:reduce){#wsai-sidebar,.wsai-message-row,#wsai-new-chat{transition:none;animation:none}}
+  /* ChatGPT-style full-screen workspace; preserve WorldServa's champagne-gold identity. */
+  #worldserva-ai-overlay{padding:0;background:#080808}
+  #worldserva-ai-panel{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none}
+  #wsai-sidebar{width:260px;flex-basis:260px}
+  #wsai-main{background:#080808}
+  .wsai-topbar{height:60px;flex-basis:60px;padding:0 24px;border-bottom:1px solid rgba(214,194,154,.12)}
+  #wsai-feed{padding:30px 24px 24px;gap:28px}
+  .wsai-message-row{max-width:768px;flex-wrap:wrap;align-items:flex-start}
+  .wsai-message{max-width:100%;padding:2px 0;line-height:1.85;font-size:14px}
+  .wsai-message-row.user .wsai-message{padding:11px 16px;border-radius:18px;background:rgba(214,194,154,.12);border:1px solid rgba(214,194,154,.12)}
+  .wsai-message-row.assistant .wsai-message{width:100%;color:#E9DCC2}
+  .wsai-message-tools{flex:0 0 100%;margin:7px 0 0;padding-left:0}
+  .wsai-compose-area{padding:12px 24px 20px;background:linear-gradient(180deg,rgba(8,8,8,0),#080808 22%)}
+  #wsai-form{max-width:768px;border-radius:24px;padding:11px 13px;background:#17140f;border-color:rgba(214,194,154,.32);box-shadow:0 5px 28px rgba(0,0,0,.28)}
+  .wsai-form-controls{gap:11px}
+  #wsai-input{font-size:14px;min-height:44px}
+  .wsai-compose-note{font-size:10px}
+  @media(max-width:700px){
+    #worldserva-ai-overlay{padding:0}
+    #worldserva-ai-panel{width:100%;height:100dvh;border:0;border-radius:0}
+    #wsai-sidebar{width:min(82vw,300px);flex-basis:auto}
+    .wsai-topbar{height:58px;flex-basis:58px;padding:0 13px}
+    #wsai-feed{padding:22px 14px 18px;gap:22px}
+    .wsai-message{font-size:13px}
+    .wsai-compose-area{padding:9px 10px max(12px,env(safe-area-inset-bottom))}
+    #wsai-form{border-radius:20px;padding:8px 9px 8px 13px}
+  }
   `;
   const style=document.createElement('style');style.id='wsai-chatgpt-workspace-style';style.textContent=css;document.head.appendChild(style);
 

@@ -85,7 +85,7 @@
   #wsai-input::placeholder{color:rgba(214,194,154,.7);opacity:1;line-height:1.55}
   #wsai-send{width:38px;height:38px;flex:0 0 38px;border:1px solid #D6C29A;border-radius:11px;background:#D6C29A;color:#080808;font-size:18px;font-weight:700;cursor:pointer;transition:transform .2s,opacity .2s}
   #wsai-send:hover{transform:translateY(-2px)}#wsai-send:disabled{opacity:.45;cursor:wait;transform:none}
-  .wsai-compose-note{text-align:center;margin:9px 0 0;color:rgba(214,194,154,.4);font:9px Arial,sans-serif;letter-spacing:.25px}
+  .wsai-compose-note{text-align:center;margin:9px 0 0;color:rgba(214,194,154,.4);font:9px Arial,sans-serif;letter-spacing:.25px}\n  #wsai-voice-mode{padding:8px 11px;border:1px solid rgba(214,194,154,.35);border-radius:10px;background:rgba(214,194,154,.06);color:#D6C29A;font:11px Arial,sans-serif;cursor:pointer}\n  #wsai-voice-mode.active{background:rgba(214,194,154,.2);border-color:#D6C29A;color:#F1E3C5}\n  .wsai-tool-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}\n  .wsai-tool-actions button{padding:7px 10px;border:1px solid rgba(214,194,154,.32);border-radius:8px;background:#17140f;color:#D6C29A;font:11px Arial,sans-serif;cursor:pointer}
   #wsai-mobile-scrim{display:none}
   @keyframes wsai-rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
   @media(max-width:700px){
@@ -156,7 +156,7 @@
           <button class="wsai-icon-btn wsai-mobile-menu" id="wsai-menu" type="button" aria-label="Open chat history">☰</button>
           <div class="wsai-model-lockup"><img class="wsai-model-mark" src="/worldserva-ai-icon.svg" alt=""><div class="wsai-model-name">WorldServa AI</div></div>
         </div>
-        <div class="wsai-top-actions"><button class="wsai-icon-btn" id="wsai-close" type="button" aria-label="Close WorldServa AI">×</button></div>
+        <div class="wsai-top-actions"><button id="wsai-voice-mode" type="button" aria-pressed="false">Voice mode</button><button class="wsai-icon-btn" id="wsai-close" type="button" aria-label="Close WorldServa AI">×</button></div>
       </header>
       <div id="wsai-feed" aria-live="polite"></div>
       <div class="wsai-compose-area">
@@ -170,7 +170,7 @@
           </div>
         </form>
         <input id="wsai-upload-camera-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden><input id="wsai-upload-gallery-input" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="wsai-upload-files-input" type="file" multiple hidden>
-        <div id="wsai-attachment-status" aria-live="polite"></div><div id="wsai-plugin-note">No plugins are connected yet.</div>
+        <div id="wsai-attachment-status" aria-live="polite"></div><div id="wsai-plugin-note">WorldServa tools<div class="wsai-tool-actions"><button type="button" data-ws-tool="calculator">Calculator</button><button type="button" data-ws-tool="knowledge_search">Platform knowledge</button></div><small style="display:block;margin-top:7px;color:rgba(214,194,154,.55)">External plugins require their provider connection before they can be enabled.</small></div>
         <div class="wsai-compose-note">WorldServa AI can make mistakes. Check important information.</div>
       </div>
     </section>`;
@@ -193,11 +193,13 @@
   const uploadGalleryInput=document.getElementById('wsai-upload-gallery-input');
   const uploadFilesInput=document.getElementById('wsai-upload-files-input');
   const attachStatus=document.getElementById('wsai-attachment-status');const pluginNote=document.getElementById('wsai-plugin-note');
-  const previewStrip=document.getElementById('wsai-preview-strip');const micBtn=document.getElementById('wsai-mic');
+  const previewStrip=document.getElementById('wsai-preview-strip');const micBtn=document.getElementById('wsai-mic');const voiceModeBtn=document.getElementById('wsai-voice-mode');
   function setVoiceComposerLock(locked){input.disabled=locked;input.placeholder=locked?'Discard the voice note to type a message':'Message WorldServa AI…';input.setAttribute('aria-label',locked?'Text input locked while a voice note is attached':'Message WorldServa AI');input.style.opacity=locked?'.45':'';}
   let pendingImages=[];let pendingFiles=[];let pendingReads=0;let speechRecognition=null;let listening=false;let mediaRecorder=null;let recordingStream=null;let voiceChunks=[];let voiceNote=null;let voiceTranscript='';let voiceRecognition=null;let voiceListening=false;
   const MAX_IMAGE_BYTES=2*1024*1024;
   let storageKey='worldserva-ai-chats-v2:guest';
+  let cloudReady=false;let cloudTimer=null;
+  let voiceModeEnabled=false;let voiceModeRecognition=null;let voiceSpeaking=false;
   let chats=[];
   let activeId=null;
   let busy=false;
@@ -207,7 +209,9 @@
 
   function id(){return 'chat-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);}
   function current(){return chats.find(c=>c.id===activeId);}
-  function save(){try{localStorage.setItem(storageKey,JSON.stringify(chats.slice(0,40)));}catch(_){}}
+  function save(){try{localStorage.setItem(storageKey,JSON.stringify(chats.slice(0,40)));}catch(_){}if(cloudReady){const chat=current();if(chat){clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>syncCloudChat(chat),850);}}}
+  async function syncCloudChat(chat){if(!cloudReady||!chat)return;try{await fetch('/api/ai/chats',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',chat})});}catch(_){}}
+  async function deleteCloudChat(chatId){if(!cloudReady)return;try{await fetch('/api/ai/chats',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',chatId})});}catch(_){}}
   function titleFor(messages){const first=messages.find(m=>m.role==='user');return first?(first.content.length> thirty ? first.content.slice(0, thirty).trim()+'…':first.content):'New conversation';}
   const thirty=34;
   function renderHistory(){
@@ -217,7 +221,7 @@
       const openBtn=document.createElement('button');openBtn.type='button';openBtn.className='wsai-history-open';openBtn.textContent=chat.title||'New conversation';openBtn.addEventListener('click',()=>{activeId=chat.id;renderChat();closeSidebar();});
       const rename=document.createElement('button');rename.type='button';rename.className='wsai-history-delete';rename.textContent='✎';rename.title='Rename conversation';rename.setAttribute('aria-label','Rename conversation');rename.addEventListener('click',e=>{e.stopPropagation();const next=window.prompt('Conversation name:',chat.title||'New conversation');if(next===null||!next.trim())return;chat.title=next.trim().slice(0,80);chat.updated=Date.now();save();renderHistory();});
       const exportBtn=document.createElement('button');exportBtn.type='button';exportBtn.className='wsai-history-delete';exportBtn.textContent='↓';exportBtn.title='Export conversation';exportBtn.setAttribute('aria-label','Export conversation');exportBtn.addEventListener('click',e=>{e.stopPropagation();const lines=['# '+(chat.title||'WorldServa AI conversation'),''];chat.messages.forEach(m=>{lines.push((m.role==='assistant'?'WorldServa AI':'You')+':',m.content,'');});const blob=new Blob([lines.join('\\n')],{type:'text/markdown;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(chat.title||'worldserva-ai-chat').replace(/[^a-z0-9-_]+/gi,'-').slice(0,60)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-      const del=document.createElement('button');del.type='button';del.className='wsai-history-delete';del.textContent='×';del.setAttribute('aria-label','Delete conversation');del.addEventListener('click',e=>{e.stopPropagation();if(!window.confirm('Delete this conversation?'))return;chats=chats.filter(c=>c.id!==chat.id);if(activeId===chat.id)activeId=chats[0]?.id||null;save();renderChat();});
+      const del=document.createElement('button');del.type='button';del.className='wsai-history-delete';del.textContent='×';del.setAttribute('aria-label','Delete conversation');del.addEventListener('click',e=>{e.stopPropagation();if(!window.confirm('Delete this conversation?'))return;chats=chats.filter(c=>c.id!==chat.id);deleteCloudChat(chat.id);if(activeId===chat.id)activeId=chats[0]?.id||null;save();renderChat();});
       row.append(openBtn,rename,exportBtn,del);historyList.appendChild(row);
     });
   }
@@ -246,6 +250,7 @@
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.error||'WorldServa AI could not respond. Please try again.');
       const reply=data.reply||'No response was returned.';
+      if(voiceModeEnabled)speakVoiceReply(reply);
       chat.messages.push({role:'assistant',content:reply});chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();
       if(activeId===chat.id)renderChat();
     }catch(err){
@@ -298,7 +303,7 @@
   function close(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');document.body.classList.remove('worldserva-ai-open');closeSidebar();}
   function loadSaved(){try{const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');if(Array.isArray(saved))chats=saved.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)).slice(0,40);}catch(_){chats=[];}if(!activeId||!chats.some(c=>c.id===activeId))activeId=chats[0]?.id||null;renderChat();}
   loadSaved();
-  fetch('/api/session',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(s=>{if(s&&s.authenticated&&s.email){storageKey='worldserva-ai-chats-v2:'+s.email.toLowerCase();activeId=null;loadSaved();}}).catch(()=>{});
+  fetch('/api/session',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(async s=>{if(s&&s.authenticated&&s.email){storageKey='worldserva-ai-chats-v2:'+s.email.toLowerCase();activeId=null;loadSaved();try{const response=await fetch('/api/ai/chats',{credentials:'same-origin'});const data=response.ok?await response.json():{chats:[]};const remote=Array.isArray(data.chats)?data.chats:[];const byId=new Map(chats.map(chat=>[chat.id,chat]));for(const chat of remote){const local=byId.get(chat.id);if(!local||(Number(chat.updated)||0)>(Number(local.updated)||0))byId.set(chat.id,chat);}chats=Array.from(byId.values()).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,40);localStorage.setItem(storageKey,JSON.stringify(chats));cloudReady=true;const remoteIds=new Set(remote.map(chat=>chat.id));for(const chat of chats)if(!remoteIds.has(chat.id))syncCloudChat(chat);renderChat();}catch(_){cloudReady=true;}}}).catch(()=>{});
 
   nav[1].addEventListener('click',function(e){e.preventDefault();e.stopPropagation();open();},true);
   closeBtn.addEventListener('click',close);
@@ -310,6 +315,7 @@
   stopBtn.addEventListener('click',()=>{if(activeController)activeController.abort();});
   plus.addEventListener('click',()=>{const isOpen=attachMenu.classList.toggle('open');plus.setAttribute('aria-expanded',String(isOpen));});
   attachMenu.addEventListener('click',e=>{const option=e.target.closest('[data-attach]');if(!option)return;attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');pluginNote.classList.remove('open');if(option.dataset.attach==='camera')uploadCameraInput.click();if(option.dataset.attach==='photo')uploadGalleryInput.click();if(option.dataset.attach==='files')uploadFilesInput.click();if(option.dataset.attach==='plugins')pluginNote.classList.add('open');});
+  pluginNote.addEventListener('click',async e=>{const button=e.target.closest('[data-ws-tool]');if(!button)return;const tool=button.dataset.wsTool;const prompt=window.prompt(tool==='calculator'?'Enter a calculation (for example: (125 * 4) / 5):':'What WorldServa platform information should I search for?');if(!prompt||!prompt.trim())return;button.disabled=true;try{const response=await fetch('/api/ai/tools',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(tool==='calculator'?{tool,expression:prompt.trim()}:{tool,query:prompt.trim()})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'The tool could not complete the request.');if(!current())createChat();const chat=current();chat.messages.push({role:'user',content:(tool==='calculator'?'Calculate: ':'Search WorldServa platform knowledge: ')+prompt.trim()});chat.messages.push({role:'assistant',content:tool==='calculator'?'Result: '+data.result:data.result});chat.title=titleFor(chat.messages);chat.updated=Date.now();save();renderChat();attachStatus.textContent=tool==='calculator'?'Calculation complete.':'Platform knowledge search complete.';}catch(error){attachStatus.textContent=error.message;}finally{button.disabled=false;}});
   function addImageFiles(fileList){
     const files=Array.from(fileList||[]);
     if(!files.length)return;
@@ -339,16 +345,16 @@
   uploadFilesInput.addEventListener('change',()=>{addGeneralFiles(uploadFilesInput.files);uploadFilesInput.value='';});
   function addGeneralFiles(fileList){
     const files=Array.from(fileList||[]);if(!files.length)return;
-    const allowed=file=>/^(text\\/(plain|markdown|csv)|application\\/(json|csv))$/i.test(file.type)||/\\.(txt|md|csv|json)$/i.test(file.name);
+    const allowed=file=>/^(text\\/(plain|markdown|csv)|application\\/(json|csv|pdf)|application\\/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document)$/i.test(file.type)||/\\.(txt|md|csv|json|pdf|docx)$/i.test(file.name);
     const accepted=files.filter(allowed);const rejected=files.filter(file=>!allowed(file));
     const room=Math.max(0,5-pendingFiles.length);const chosen=accepted.slice(0,room);
     pendingReads++;attachStatus.textContent='Preparing readable text files…';
     Promise.all(chosen.map(file=>new Promise(resolve=>{
-      if(file.size>200000){resolve({name:file.name,type:file.type,size:file.size,file,tooLarge:true});return;}
-      resolve({name:file.name,type:file.type||'text/plain',size:file.size,file});
+      const isDocument=/\\.(pdf|docx)$/i.test(file.name);if(isDocument&&file.size>8*1024*1024){resolve({name:file.name,type:file.type,size:file.size,file,tooLarge:true});return;}if(!isDocument&&file.size>200000){resolve({name:file.name,type:file.type,size:file.size,file,tooLarge:true});return;}
+      resolve({name:file.name,type:file.type||'text/plain',size:file.size,file,document:isDocument});
     }))).then(items=>{
       pendingFiles=pendingFiles.concat(items);renderPreviews();
-      const notes=[];if(rejected.length)notes.push(rejected.length+' unsupported file(s); use TXT, MD, CSV or JSON');if(accepted.length>chosen.length)notes.push('maximum of 5 files');
+      const notes=[];if(rejected.length)notes.push(rejected.length+' unsupported file(s); use TXT, MD, CSV, JSON, PDF or DOCX');if(accepted.length>chosen.length)notes.push('maximum of 5 files');
       attachStatus.textContent='Text files selected: '+items.map(x=>x.name).join(', ')+(notes.length?'. '+notes.join('; '):'');
     }).finally(()=>{pendingReads=Math.max(0,pendingReads-1);});
   }
@@ -399,6 +405,9 @@
   }
   function stopVoiceNote(){if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();if(voiceListening&&voiceRecognition){try{voiceRecognition.stop();}catch(_){}}voiceListening=false;listening=false;micBtn.classList.remove('recording');micBtn.setAttribute('aria-label','Start voice recording');}
   micBtn.addEventListener('click',()=>{if(listening){stopVoiceNote();return;}startVoiceNote();});
+  function startVoiceModeListening(){if(!voiceModeEnabled||busy||voiceSpeaking)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){attachStatus.textContent='Live voice mode is not supported in this browser. Try Chrome on Android.';voiceModeEnabled=false;voiceModeBtn.classList.remove('active');voiceModeBtn.setAttribute('aria-pressed','false');voiceModeBtn.textContent='Voice mode';return;}try{voiceModeRecognition=new SR();voiceModeRecognition.lang='en-US';voiceModeRecognition.continuous=false;voiceModeRecognition.interimResults=false;voiceModeRecognition.onresult=e=>{const spoken=Array.from(e.results||[]).filter(x=>x.isFinal).map(x=>x[0]?.transcript||'').join(' ').trim();if(spoken){input.value=spoken;form.requestSubmit();}};voiceModeRecognition.onerror=()=>{if(voiceModeEnabled&&!busy&&!voiceSpeaking)setTimeout(startVoiceModeListening,900);};voiceModeRecognition.onend=()=>{if(voiceModeEnabled&&!busy&&!voiceSpeaking)setTimeout(startVoiceModeListening,500);};voiceModeRecognition.start();attachStatus.textContent='Voice mode is listening. Speak naturally; WorldServa AI will answer aloud.';}catch(_){if(voiceModeEnabled)setTimeout(startVoiceModeListening,1000);}}
+  function speakVoiceReply(text){if(!voiceModeEnabled||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();voiceSpeaking=true;const utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-US';utterance.onend=()=>{voiceSpeaking=false;if(voiceModeEnabled)startVoiceModeListening();};utterance.onerror=()=>{voiceSpeaking=false;if(voiceModeEnabled)startVoiceModeListening();};window.speechSynthesis.speak(utterance);}
+  voiceModeBtn.addEventListener('click',()=>{voiceModeEnabled=!voiceModeEnabled;voiceModeBtn.classList.toggle('active',voiceModeEnabled);voiceModeBtn.setAttribute('aria-pressed',String(voiceModeEnabled));voiceModeBtn.textContent=voiceModeEnabled?'Voice mode on':'Voice mode';if(voiceModeEnabled){startVoiceModeListening();}else{try{voiceModeRecognition?.stop();}catch(_){}if('speechSynthesis' in window)window.speechSynthesis.cancel();voiceSpeaking=false;attachStatus.textContent='Voice mode is off.';}});
   document.addEventListener('click',e=>{if(!e.target.closest('#wsai-plus-wrap')){attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open')){if(panel.classList.contains('wsai-sidebar-open'))closeSidebar();else close();}});
   function resizeInput(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px';}
@@ -408,8 +417,8 @@
     e.preventDefault();if(listening){attachStatus.textContent='Stop the voice recording before sending.';return;}if(pendingReads){attachStatus.textContent='Please wait for file previews to finish loading.';return;}const typedPrompt=voiceNote?'':input.value.trim();const prompt=voiceNote?voiceTranscript.trim():typedPrompt;if((!prompt&&!pendingImages.length&&!pendingFiles.length&&!voiceNote)||busy)return;
     if(!current())createChat();
     const chat=current();input.value='';resizeInput();const imageBatch=pendingImages.slice();const fileBatch=pendingFiles.slice();pendingImages=[];pendingFiles=[];const sentVoice=voiceNote;const voiceTranscriptText=voiceTranscript.trim();if(sentVoice){URL.revokeObjectURL(sentVoice.url);voiceNote=null;voiceTranscript='';setVoiceComposerLock(false);}attachStatus.textContent='';
-    const extractedFiles=[];let remainingText=Math.max(0,5400-(prompt||'').length);for(const item of fileBatch){if(item.tooLarge){extractedFiles.push('[File '+item.name+' skipped: larger than 200 KB]');continue;}if(remainingText<=0){extractedFiles.push('[Additional file content omitted to fit the message limit.]');break;}try{const raw=await item.file.text();const header='--- Attached file: '+item.name+' ---\\n';const allowance=Math.max(0,remainingText-header.length);const excerpt=raw.slice(0,Math.min(allowance,12000));extractedFiles.push(header+excerpt+(excerpt.length<raw.length?'\\n[File content truncated to fit the message limit.]':''));remainingText-=header.length+excerpt.length;}catch(_){extractedFiles.push('[Could not read '+item.name+']');}}
-    const messageText=[prompt,...extractedFiles].filter(Boolean).join('\\n\\n').slice(0,5600);chat.messages.push({role:'user',content:messageText+(sentVoice?' [Voice note transcript: '+(voiceTranscriptText||'No transcript available')+']':'')+(imageBatch.length?' [Attached '+imageBatch.length+' image(s): '+imageBatch.map(item=>item.name).join(', ')+']':'')});chat.title=titleFor(chat.messages);chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderChat();
+    const extractedFiles=[];let remainingText=Math.max(0,24000-(prompt||'').length);for(const item of fileBatch){if(item.tooLarge){extractedFiles.push('[File '+item.name+' skipped: exceeds its size limit.]');continue;}if(remainingText<=0){extractedFiles.push('[Additional file content omitted to fit the message limit.]');break;}try{let raw;if(item.document){const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read '+item.name));reader.readAsDataURL(item.file);});const response=await fetch('/api/ai/extract',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:item.name,mime:item.type,data:dataUrl.split(',')[1]||''})});const extracted=await response.json().catch(()=>({}));if(!response.ok)throw new Error(extracted.error||'Could not extract '+item.name);raw=extracted.text+(extracted.truncated?' [Document text truncated to fit the supported analysis limit.]':'');}else{raw=await item.file.text();}const header='--- Extracted document: '+item.name+' ---\n';const allowance=Math.max(0,remainingText-header.length);const excerpt=raw.slice(0,Math.min(allowance,22000));extractedFiles.push(header+excerpt+(excerpt.length<raw.length?'\n[Document content truncated to fit the message limit.]':''));remainingText-=header.length+excerpt.length;}catch(error){extractedFiles.push('[Could not read '+item.name+': '+error.message+']');}}
+    const messageText=[prompt,...extractedFiles].filter(Boolean).join('\\n\\n').slice(0,28000);chat.messages.push({role:'user',content:messageText+(sentVoice?' [Voice note transcript: '+(voiceTranscriptText||'No transcript available')+']':'')+(imageBatch.length?' [Attached '+imageBatch.length+' image(s): '+imageBatch.map(item=>item.name).join(', ')+']':'')});chat.title=titleFor(chat.messages);chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderChat();
     renderPreviews();busy=true;activeController=new AbortController();sendBtn.disabled=true;sendBtn.textContent='…';stopBtn.classList.add('visible');
     const pending=bubble({role:'assistant',content:'WorldServa AI is thinking…',pending:true});
     try{
@@ -417,8 +426,9 @@
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.error||'WorldServa AI could not respond. Please try again.');
       const reply=data.reply||'No response was returned.';pending.textContent=reply;pending.classList.remove('pending');
+      if(voiceModeEnabled)speakVoiceReply(reply);
       chat.messages.push({role:'assistant',content:reply});chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderHistory();feed.scrollTop=feed.scrollHeight;
     }catch(err){if(err.name==='AbortError'){pending.textContent='Generation stopped.';pending.classList.remove('pending');}else{pending.textContent=err.message;pending.classList.remove('pending');pending.classList.add('error');chat.messages.pop();attachStatus.textContent='';save();}}
-    finally{busy=false;activeController=null;stopBtn.classList.remove('visible');sendBtn.disabled=false;sendBtn.textContent='↑';renderPreviews();input.focus();}
+    finally{busy=false;activeController=null;stopBtn.classList.remove('visible');sendBtn.disabled=false;sendBtn.textContent='↑';renderPreviews();if(voiceModeEnabled&&!voiceSpeaking)startVoiceModeListening();input.focus();}
   });
 })();

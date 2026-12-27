@@ -1031,20 +1031,15 @@ restorePostHistory();document.querySelectorAll('nav .nav-item').forEach(t=>t.add
    try{refreshRemote();}catch(error){console.error('WorldServa Inbox folder refresh failed:',error);}
   }
  }
- // Window capture runs before document/root handlers, including navigation interceptors.
- window.addEventListener('pointerdown',event=>{
-  if(event.pointerType==='touch')selectInboxFolder(event);
- },true);
- window.addEventListener('click',selectInboxFolder,true);
- window.addEventListener('keydown',event=>{
-  if((event.key==='Enter'||event.key===' ')&&event.target&&event.target.closest){
-   const tab=event.target.closest('.wi-tab[data-folder]');
-   if(tab&&root.contains(tab)){event.preventDefault();selectInboxFolder({target:tab,preventDefault(){},stopPropagation(){}});}
-  }
- },true);
- root.addEventListener('pointerup',event=>{
-  if(event.pointerType==='touch')selectInboxFolder(event);
- },true);
+ // Use the browser's native click activation for touch, mouse and keyboard.
+ // Do not cancel pointerdown: Android Chrome suppresses the follow-up click
+ // when pointerdown is prevented, which makes folder tabs appear unresponsive.
+ root.querySelectorAll('.wi-tab[data-folder]').forEach(tab=>{
+  tab.addEventListener('click',event=>selectInboxFolder(event));
+  tab.addEventListener('keydown',event=>{
+   if(event.key==='Enter'||event.key===' '){event.preventDefault();selectInboxFolder({target:tab,preventDefault(){},stopPropagation(){}});}
+  });
+ });
 
  function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){toast('Storage is full. Remove large attachments or clear old conversations.');}}
  async function dmApi(path,data={},method='POST'){const response=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(method==='GET'?{'X-HTTP-Method-Override':'GET'}:{})},body:JSON.stringify(data)});const payload=await response.json().catch(()=>({}));if(!response.ok){const error=new Error((payload.error||'Messaging request failed.')+' (HTTP '+response.status+')');error.status=response.status;throw error;}return payload;}

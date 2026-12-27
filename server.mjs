@@ -90,11 +90,11 @@ async function supa(endpoint, method = 'GET', body, accessToken, prefer = 'retur
   const data = await response.json().catch(() => ({}));
   return { ok: response.ok, status: response.status, data };
 }
-async function rateLimit(req, key, max = 8, windowMs = 10 * 60 * 1000) {
-  // Render's edge appends the connecting client address to X-Forwarded-For;
-  // use the right-most value so a client-supplied leading value cannot spoof it.
+async function rateLimit(req, key, max = 8, windowMs = 10 * 60 * 1000, identity = null) {
+  // Authenticated DM traffic is bucketed per account; anonymous traffic remains IP-bucketed.
+  // The signed value is still verified by the database before the counter is changed.
   const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').map(v => v.trim()).filter(Boolean);
-  const ip = forwarded.length ? forwarded[forwarded.length - 1] : String(req.socket.remoteAddress || 'unknown');
+  const ip = identity ? ('account:' + String(identity)) : (forwarded.length ? forwarded[forwarded.length - 1] : String(req.socket.remoteAddress || 'unknown'));
   const timestamp = Math.floor(Date.now() / 1000);
   const payload = ip + '\n' + key + '\n' + timestamp;
   const signature = crypto.createHmac('sha256', RATE_LIMIT_SECRET).update(payload).digest('hex');
@@ -303,10 +303,20 @@ async function handle(req, res) {
       return send(res, 200, { authenticated: Boolean(user), email: user?.email || null, userNumber });
     }
     if (!authReady()) return send(res, 503, { error: 'Authentication setup is still being completed.' });
-    const attemptLimit = route === '/api/worldserva-ai' || route === '/api/ai/tools' ? 60 : route === '/api/ai/chats' ? 100 : route === '/api/ai/extract' ? 12 : route.startsWith('/api/posts') || route === '/api/dm/list' || route === '/api/dm/messages' ? 180 : route === '/api/dm/request' ? 60 : route.startsWith('/api/dm/') ? 12 : route === '/api/signup' ? 5 : (route === '/api/resend-otp' || route === '/api/password-reset-request') ? 3 : 8;
-    const allowedAttempt = await rateLimit(req, route, attemptLimit, 10 * 60 * 1000);
+    const isDmRoute = route.startsWith('/api/dm/');
+    const rateUser = isDmRoute ? await getUser(req, res) : null;
+    if (isDmRoute && !rateUser) return send(res, 401, { error: 'Sign in to use WorldServa messaging.' });
+    // Keep every configured limit within the database RPC's supported 1..100 range.
+    const attemptLimit = route === '/api/worldserva-ai' || route === '/api/ai/tools' ? 60 : route === '/api/ai/chats' ? 100 : route === '/api/ai/extract' ? 12 : route.startsWith('/api/posts') ? 100 : route === '/api/dm/list' || route === '/api/dm/messages' ? 100 : route === '/api/dm/request' ? 10 : isDmRoute ? 40 : route === '/api/signup' ? 5 : (route === '/api/resend-otp' || route === '/api/password-reset-request') ? 3 : 8;
+    const allowedAttempt = await rateLimit(req, route, attemptLimit, 10 * 60 * 1000, rateUser?.id || null);
     if (allowedAttempt === null) return send(res, 503, { error: 'Security checks are temporarily unavailable. Please try again shortly.' });
     if (!allowedAttempt) return send(res, 429, { error: 'Too many attempts. Please wait and try again.' });
+    // Secondary shared-network abuse guard; generous enough for multiple accounts on one Wi-Fi/mobile carrier.
+    if (isDmRoute) {
+      const ipGuard = await rateLimit(req, route + ':network', 100, 10 * 60 * 1000);
+      if (ipGuard === null) return send(res, 503, { error: 'Security checks are temporarily unavailable. Please try again shortly.' });
+      if (!ipGuard) return send(res, 429, { error: 'This network has made too many messaging attempts. Please wait briefly and try again.' });
+    }
     let input;
     try { input = await readJson(req, route === '/api/worldserva-ai' ? 10 * 1024 * 1024 : route === '/api/ai/extract' ? 12 * 1024 * 1024 : route.startsWith('/api/posts') ? 60 * 1024 * 1024 : 12000); } catch { return send(res, 400, { error: 'Invalid request or attachment is too large.' }); }
     if (route === '/api/ai/chats') {

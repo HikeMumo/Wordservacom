@@ -197,15 +197,15 @@ function publicInfoPage(route) {
         ['Sessions and security', 'WORLDSERVA uses an encrypted, HttpOnly, Secure session cookie. Without Remember me, it is a browser-session cookie; with Remember me, it can persist for up to seven days. Authentication rate-limit counters are stored in a restricted database schema using hashed identifiers.'],
         ['Hosting providers', 'The application is hosted by Render and uses Supabase for authentication and database services. These providers process data as required to operate the service.'],
         ['Browser storage', 'Some prototype features may save settings, drafts or other feature data in your browser. The exact data handled depends on the feature. Do not submit highly sensitive information to experimental features.'],
-        ['Your choices', 'You can sign out to clear the browser session. This notice is a current summary, not a substitute for a complete jurisdiction-specific privacy policy. A verified privacy contact and detailed retention schedule must be published before broad public launch.']
+        ['Your choices and privacy contact', 'You can sign out to clear the browser session. For privacy questions or requests concerning your personal information, contact worldserva2026@gmail.com. Do not include passwords, verification codes or session cookies in support messages. This notice describes the current service and should be reviewed as features and data practices change.']
       ]
     },
     '/contact': {
       title: 'Contact and support',
-      intro: 'WORLDSERVA support contact details are being finalized for the staging period.',
+      intro: 'For WorldServa support and privacy enquiries, contact worldserva2026@gmail.com.',
       sections: [
-        ['Before contacting support', 'Do not send passwords, verification codes, session cookies or other sensitive account information. A verified support email and response expectations will be published before public launch.'],
-        ['Current status', 'This site is a staging release. If you encounter an access problem, retain the exact error message without sharing your password or verification code.']
+        ['Support and privacy contact', 'Email worldserva2026@gmail.com for support, privacy questions or requests concerning your account information. Include a description of the issue, but never send passwords, one-time verification codes, session cookies or payment credentials.'],
+        ['Current status', 'WorldServa is still undergoing release preparation. Support response times may vary while the service is in limited preview.']
       ]
     },
     '/status': {

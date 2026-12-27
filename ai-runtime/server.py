@@ -1,4 +1,5 @@
 import hmac
+import json
 import os
 import time
 import uuid
@@ -86,10 +87,28 @@ async def chat(body: ChatRequest, authorization: str | None = Header(default=Non
     contains_images = False
     for item in body.messages:
         if item.role == "assistant" and item.tool_calls:
+            normalized_calls = []
+            for call in item.tool_calls[:3]:
+                function = call.get("function") or {}
+                arguments = function.get("arguments") or {}
+                if isinstance(arguments, str):
+                    try:
+                        arguments = json.loads(arguments)
+                    except ValueError:
+                        arguments = {}
+                if function.get("name") and isinstance(arguments, dict):
+                    normalized_calls.append({
+                        "function": {
+                            "name": str(function["name"]),
+                            "arguments": arguments,
+                        }
+                    })
+            if not normalized_calls:
+                raise HTTPException(status_code=400, detail="Invalid assistant tool call.")
             ollama_messages.append({
                 "role": "assistant",
                 "content": item.content or "",
-                "tool_calls": item.tool_calls[:3],
+                "tool_calls": normalized_calls,
             })
             continue
         if isinstance(item.content, str):
@@ -171,7 +190,7 @@ async def chat(body: ChatRequest, authorization: str | None = Header(default=Non
             tool_calls.append({
                 "id": "call_" + uuid.uuid4().hex,
                 "type": "function",
-                "function": {"name": name, "arguments": __import__("json").dumps(arguments)},
+                "function": {"name": name, "arguments": json.dumps(arguments)},
             })
     if not answer and not tool_calls:
         raise HTTPException(status_code=502, detail="The local AI model returned an empty response.")

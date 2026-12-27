@@ -868,9 +868,47 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
    closeProfileMenu();const shareData={title:"WORLDSERVA profile",text:"View my WORLDSERVA profile",url:location.origin+location.pathname};
    try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(shareData.url);alert("Profile link copied.");}else alert("Profile link: "+shareData.url);}catch(error){if(error.name!=="AbortError")alert("Could not share the profile link.");}
  });
- document.getElementById("menu-settings").addEventListener("click",function(){closeProfileMenu();alert("Profile settings are not available yet.");});
+ function createProfileModal(id,title,body){
+   let modal=document.getElementById(id);if(modal){modal.remove();}
+   modal=document.createElement("div");modal.id=id;
+   modal.style.cssText="position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);";
+   const panel=document.createElement("section");panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-label",title);
+   panel.style.cssText="width:min(460px,100%);max-height:85vh;overflow:auto;background:#090909;border:1px solid #D6C29A;border-radius:18px;padding:20px;color:#D6C29A;box-shadow:0 20px 70px #000;";
+   const heading=document.createElement("h2");heading.textContent=title;heading.style.cssText="font:20px Georgia,serif;margin:0 0 16px;color:#E8D8B8;";
+   panel.append(heading,body);modal.appendChild(panel);document.body.appendChild(modal);
+   const close=()=>modal.remove();modal.addEventListener("click",e=>{if(e.target===modal)close();});document.addEventListener("keydown",function escClose(e){if(e.key==="Escape"&&document.getElementById(id)){close();document.removeEventListener("keydown",escClose);}});
+   return {modal,panel,close};
+ }
+ document.getElementById("menu-settings").addEventListener("click",function(){
+   closeProfileMenu();
+   const body=document.createElement("div");body.style.cssText="display:grid;gap:9px;font:13px Arial,sans-serif;";
+   const options=[
+    ["Edit profile","Update your name, biography and profile media.",()=>{document.getElementById("open-edit-profile")?.click();}],
+    ["Inbox settings","Manage message requests, read receipts and message filters.",()=>{document.querySelectorAll(".bottom-nav .nav-btn")[3]?.click();setTimeout(()=>document.getElementById("wi-settings-open")?.click(),250);}],
+    ["Privacy policy","Review how WorldServa handles account and platform data.",()=>location.href="/privacy"],
+    ["Terms and conditions","Review the WorldServa terms.",()=>location.href="/terms"],
+    ["Switch account","Sign in to another WorldServa account.",()=>location.href="/auth.html?switch=1"]
+   ];
+   const modal=createProfileModal("ws-profile-settings-modal","WorldServa Settings",body);
+   options.forEach(([label,description,action])=>{const button=document.createElement("button");button.type="button";button.style.cssText="text-align:left;padding:13px;border:1px solid #D6C29A55;border-radius:10px;background:#15120d;color:#E8D8B8;cursor:pointer;";const strong=document.createElement("strong");strong.textContent=label;const small=document.createElement("small");small.textContent=description;small.style.cssText="display:block;margin-top:5px;color:#B6A783;line-height:1.5;";button.append(strong,small);button.addEventListener("click",()=>{modal.close();action();});body.appendChild(button);});
+   const close=document.createElement("button");close.type="button";close.textContent="Close";close.style.cssText="padding:11px;border:1px solid #D6C29A;border-radius:10px;background:transparent;color:#D6C29A;cursor:pointer;";close.addEventListener("click",modal.close);body.appendChild(close);
+ });
  document.getElementById("menu-switch-account").addEventListener("click",function(){closeProfileMenu();location.href="/auth.html?switch=1";});
- document.getElementById("menu-delete-account").addEventListener("click",function(){closeProfileMenu();alert("Account deletion is not available in this release. Please contact WORLDSERVA support to request account deletion.");});
+ document.getElementById("menu-delete-account").addEventListener("click",function(){
+   closeProfileMenu();
+   const body=document.createElement("div");body.style.cssText="display:grid;gap:12px;font:13px Arial,sans-serif;color:#E8D8B8;line-height:1.6;";
+   const warning=document.createElement("p");warning.textContent="Deleting your WorldServa account is permanent. Your profile and account-linked content will be removed where the platform’s data relationships permit. This action cannot be undone.";body.appendChild(warning);
+   const label=document.createElement("label");label.textContent='Type DELETE to confirm';label.style.cssText="display:grid;gap:7px;";
+   const input=document.createElement("input");input.type="text";input.autocomplete="off";input.placeholder="DELETE";input.style.cssText="padding:12px;border:1px solid #D6C29A88;border-radius:9px;background:#111;color:#fff;font:14px Arial,sans-serif;";label.appendChild(input);body.appendChild(label);
+   const actions=document.createElement("div");actions.style.cssText="display:flex;gap:9px;justify-content:flex-end;";
+   const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel";cancel.style.cssText="padding:11px 15px;border:1px solid #D6C29A66;border-radius:9px;background:transparent;color:#D6C29A;cursor:pointer;";
+   const remove=document.createElement("button");remove.type="button";remove.textContent="Delete account";remove.disabled=true;remove.style.cssText="padding:11px 15px;border:1px solid #a33;border-radius:9px;background:#5a1717;color:#fff;cursor:pointer;opacity:.5;";
+   const modal=createProfileModal("ws-delete-account-modal","Delete WorldServa Account",body);
+   input.addEventListener("input",()=>{remove.disabled=input.value.trim()!=="DELETE";remove.style.opacity=remove.disabled?".5":"1";});
+   cancel.addEventListener("click",modal.close);
+   remove.addEventListener("click",async()=>{if(remove.disabled)return;remove.disabled=true;remove.textContent="Deleting…";try{const response=await fetch("/api/account/delete",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({confirmation:"DELETE"})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Account deletion failed.");location.replace("/auth.html?account_deleted=1");}catch(error){remove.disabled=false;remove.textContent="Delete account";toast(error.message||"Account deletion failed.");}});
+   actions.append(cancel,remove);body.appendChild(actions);input.focus();
+ });
  const logoutButton=document.getElementById("logout-button");
  if(logoutButton)logoutButton.addEventListener("click",async function(){
    if(logoutButton.disabled)return;
@@ -1023,7 +1061,7 @@ document.getElementById('world-image-rotate').addEventListener('input',e=>{const
 document.getElementById('world-crop-shape').addEventListener('change',e=>{const im=document.getElementById('world-editor-image');if(!im)return;const shape=e.target.value;editorStage.style.aspectRatio=shape==='free'?'auto':shape.replace(':',' / ');im.style.width='100%';im.style.height='100%';im.style.objectFit='cover';});
 document.getElementById('world-video-start').addEventListener('input',e=>{trimStart=Math.min(Number(e.target.value),trimEnd-.1);e.target.value=trimStart;document.getElementById('world-video-start-label').textContent=trimStart.toFixed(1)+'s';if(editorVideo)editorVideo.currentTime=trimStart;});
 document.getElementById('world-video-end').addEventListener('input',e=>{trimEnd=Math.max(Number(e.target.value),trimStart+.1);e.target.value=trimEnd;document.getElementById('world-video-end-label').textContent=trimEnd.toFixed(1)+'s';if(editorVideo)editorVideo.currentTime=trimEnd;});
-async function exportEditedImage(){const im=document.getElementById('world-editor-image');if(!im||!editorMedia)return editorMedia;const shape=document.getElementById('world-crop-shape').value;const ratio=shape==='free'?im.naturalWidth/im.naturalHeight:eval(shape.replace(':','/'));let w=im.naturalWidth,h=im.naturalHeight;if(w/h>ratio)w=h*ratio;else h=w/ratio;const zoom=Number(document.getElementById('world-image-zoom').value)||1;w/=zoom;h/=zoom;const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(Number(document.getElementById('world-image-rotate').value)*Math.PI/180);x.drawImage(im,-w/2,-h/2,w,h);return await new Promise(resolve=>c.toBlob(b=>resolve(b||editorMedia),editorMedia.type||'image/jpeg',.94));}
+async function exportEditedImage(){const im=document.getElementById('world-editor-image');if(!im||!editorMedia)return editorMedia;const shape=document.getElementById('world-crop-shape').value;const ratio=shape==='free'?im.naturalWidth/im.naturalHeight:(Number(shape.split(':')[0])/Number(shape.split(':')[1]));let w=im.naturalWidth,h=im.naturalHeight;if(w/h>ratio)w=h*ratio;else h=w/ratio;const zoom=Number(document.getElementById('world-image-zoom').value)||1;w/=zoom;h/=zoom;const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(Number(document.getElementById('world-image-rotate').value)*Math.PI/180);x.drawImage(im,-w/2,-h/2,w,h);return await new Promise(resolve=>c.toBlob(b=>resolve(b||editorMedia),editorMedia.type||'image/jpeg',.94));}
 async function exportTrimmedVideo(){if(!editorVideo||trimStart<=0&&trimEnd>=editorVideo.duration)return editorMedia;const v=editorVideo;const capture=v.captureStream||v.mozCaptureStream;if(!capture||!window.MediaRecorder)return editorMedia;const stream=capture.call(v);let mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(!mime)return editorMedia;const chunks=[];const rec=new MediaRecorder(stream,{mimeType:mime});const done=new Promise(resolve=>{rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>resolve(new Blob(chunks,{type:mime}));});v.pause();v.currentTime=trimStart;await new Promise(resolve=>{v.onseeked=resolve;setTimeout(resolve,500)});rec.start();await v.play();await new Promise(resolve=>{const tick=()=>{if(v.currentTime>=trimEnd||v.ended){v.pause();if(rec.state!=='inactive')rec.stop();resolve();}else requestAnimationFrame(tick)};tick()});const out=await done;stream.getTracks().forEach(t=>t.stop());return out.size?out:editorMedia;}
 document.getElementById('world-editor-publish').addEventListener('click',async()=>{
  const btn=document.getElementById('world-editor-publish');btn.disabled=true;btn.textContent='Publishing…';

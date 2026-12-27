@@ -1200,7 +1200,7 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
    return true;
   }).sort((a,b)=>(Number(b.pinned)-Number(a.pinned))||((b.updated||0)-(a.updated||0)));
   const list=$('wi-list');
-  if(!rows.length){list.innerHTML='<div class="wi-empty"><strong>No conversations here yet</strong>Messages, requests, groups and channels will appear in this folder.</div>';return;}
+  if(!rows.length){list.innerHTML='<div class="wi-empty"><div class="wi-empty-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M7 12.5A4.5 4.5 0 0 1 11.5 8h25a4.5 4.5 0 0 1 4.5 4.5v20a4.5 4.5 0 0 1-4.5 4.5h-25A4.5 4.5 0 0 1 7 32.5z"/><path d="m8 12 16 13 16-13"/></svg></div><strong>No conversations here yet</strong><span>Messages, requests, groups and channels will appear in this folder.</span></div>';return;}
   list.innerHTML=rows.map(c=>'<button class="wi-convo" data-open="'+esc(c.id)+'"><span class="wi-avatar">'+esc((c.name||'?').slice(0,1).toUpperCase())+'</span><span class="wi-convo-main"><span class="wi-convo-top"><span>'+esc(c.name)+(c.verified?' ✓':'')+(c.unread?'<i class="wi-unread"></i>':'')+'</span><small>'+esc(c.time||'')+'</small></span><span class="wi-convo-preview">'+(c.pinned?'📌 ':'')+(c.label?('['+esc(c.label)+'] '):'')+esc(c.messages?.at(-1)?.text||(c.messages?.at(-1)?.audio?'Voice note':c.type||'Conversation'))+'</span></span></button>').join('');
   list.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openThread(b.dataset.open)));
  }
@@ -2012,5 +2012,46 @@ body { min-height:100dvh; }
   .bottom-nav .plus-icon { width:25px!important; height:25px!important; }
   main { min-width:0!important; width:100%!important; }
   #world-inbox { width:100vw!important; max-width:100vw!important; min-width:0!important; }
+}
+</style>
+
+
+<style id="worldserva-inbox-layout-refinement">
+:root{--ws-inbox-gold:#D4AF6E;--ws-inbox-muted:#B8A37A}
+#world-inbox .wi-head{height:50px!important;min-height:50px!important;padding:0 16px!important;border-bottom:0!important}
+#world-inbox .wi-head strong{font-family:'Libre Baskerville',Georgia,serif;font-size:19px!important;font-weight:600}
+#world-inbox .wi-head-actions{gap:16px!important}
+#world-inbox .wi-head-actions button{min-width:38px;min-height:38px}
+#world-inbox .wi-search{padding:7px 14px 8px!important}
+#world-inbox .wi-search input{border:1px solid rgba(212,175,110,.25)!important;border-radius:24px!important;padding:11px 15px!important;background:#111!important}
+#world-inbox .wi-tabs{position:relative;padding:7px 16px 9px!important;gap:21px!important;border-bottom:1px solid rgba(212,175,110,.12)!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch}
+#world-inbox .wi-tabs::-webkit-scrollbar{display:none}
+#world-inbox .wi-tabs:after{content:"";position:sticky;right:0;top:0;flex:0 0 22px;margin-left:-22px;pointer-events:none;background:linear-gradient(90deg,transparent,#080808);z-index:55}
+#world-inbox .wi-tab{font-family:Arial,sans-serif!important;font-size:13px!important;color:var(--ws-inbox-muted)!important;padding:7px 0 9px!important}
+#world-inbox .wi-tab.active{color:var(--ws-inbox-gold)!important;border-bottom:2px solid var(--ws-inbox-gold)!important}
+#world-inbox #wi-sync-status{display:flex!important;align-items:center!important;gap:10px!important;margin:7px 14px 0!important;padding:8px 11px!important;border:1px solid rgba(212,175,110,.16)!important;border-radius:9px!important;background:rgba(255,180,80,.08)!important;color:#D4AF6E!important;font:13px/1.4 Arial,sans-serif!important;box-shadow:none!important}
+#world-inbox #wi-sync-status button{flex:0 0 auto!important;border:0!important;border-radius:16px!important;padding:6px 11px!important;background:rgba(212,175,110,.14)!important;color:#D4AF6E!important;font:12px Arial,sans-serif!important}
+#world-inbox .wi-list{display:flex;flex-direction:column}
+#world-inbox .wi-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:240px;padding:30px 24px 12vh!important;text-align:center;color:var(--ws-inbox-muted)!important;font:14px/1.55 Arial,sans-serif!important}
+#world-inbox .wi-empty-icon{width:60px;height:60px;display:grid;place-items:center;margin:0 auto 18px;border:1px solid rgba(212,175,110,.23);border-radius:18px;background:rgba(212,175,110,.045)}
+#world-inbox .wi-empty-icon svg{width:38px;height:38px;fill:none;stroke:var(--ws-inbox-gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.78}
+#world-inbox .wi-empty strong{margin:0 0 8px!important;color:#F0E4CE!important;font:600 19px/1.35 'Libre Baskerville',Georgia,serif!important}
+#world-inbox .wi-empty span{max-width:290px;color:var(--ws-inbox-muted)!important;font:14px/1.55 Arial,sans-serif!important}
+.bottom-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;justify-items:center!important;align-items:center!important;gap:0!important;padding:8px max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-right))!important}
+.bottom-nav .nav-btn{width:100%!important;min-width:0!important;min-height:48px!important;flex:none!important;justify-content:center!important;gap:5px!important}
+.bottom-nav .nav-btn span{font:12px/1.15 Arial,sans-serif!important;letter-spacing:0!important}
+.bottom-nav .center-btn{top:0!important;padding:0!important;transform:translateY(-7px)!important}
+.bottom-nav .add-btn-circle{width:58px!important;height:58px!important;border:1px solid var(--ws-inbox-gold)!important;background:#0a0a0a!important}
+.bottom-nav .plus-icon{width:27px!important;height:27px!important;stroke:var(--ws-inbox-gold)!important}
+.bottom-nav .icon-home,.bottom-nav .icon-inbox,.bottom-nav .icon-profile{width:23px!important;height:23px!important}
+body:has(#world-inbox.open) .bottom-nav .nav-btn{color:rgba(212,175,110,.55)!important}
+body:has(#world-inbox.open) .bottom-nav .nav-btn .icon{stroke:rgba(212,175,110,.55)!important}
+body:has(#world-inbox.open) .bottom-nav .nav-btn:nth-child(4){color:var(--ws-inbox-gold)!important}
+body:has(#world-inbox.open) .bottom-nav .nav-btn:nth-child(4) .icon{stroke:var(--ws-inbox-gold)!important}
+@media(max-width:390px){
+ .bottom-nav{padding-left:6px!important;padding-right:6px!important}
+ .bottom-nav .nav-btn span{font-size:11px!important}
+ .bottom-nav .add-btn-circle{width:54px!important;height:54px!important}
+ #world-inbox .wi-tabs{gap:18px!important}
 }
 </style>

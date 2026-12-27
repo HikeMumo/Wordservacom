@@ -75,7 +75,7 @@ function send(res, status, data, headers = {}) {
   res.end(body);
 }
 function authReady() { return Boolean(SUPABASE_URL && SUPABASE_KEY); }
-async function supa(endpoint, method = 'GET', body, accessToken) {
+async function supa(endpoint, method = 'GET', body, accessToken, prefer = 'return=representation') {
   if (!authReady()) throw new Error('Authentication service is not configured.');
   const response = await fetch(SUPABASE_URL + endpoint, {
     method,
@@ -83,7 +83,7 @@ async function supa(endpoint, method = 'GET', body, accessToken) {
       apikey: SUPABASE_KEY,
       ...(accessToken ? { Authorization: 'Bearer ' + accessToken } : {}),
       'Content-Type': 'application/json',
-      'Prefer': 'return=representation'
+      'Prefer': prefer
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) })
   });
@@ -263,7 +263,7 @@ async function handle(req, res) {
   if (route === '/healthz') return send(res, 200, { ok: true, service: 'worldserva-auth-gateway' });
   if (['/about', '/privacy', '/terms', '/contact', '/status', '/roadmap'].includes(route) && req.method === 'GET') return send(res, 200, publicInfoPage(route));
   if (route.startsWith('/api/')) {
-    if (req.method !== 'POST' && !(req.method === 'GET' && route === '/api/session')) {
+    if (req.method !== 'POST' && !(req.method === 'GET' && (route === '/api/session' || route === '/api/ai/chats'))) {
       res.setHeader('Allow', 'GET, POST'); return send(res, 405, { error: 'Method not allowed.' });
     }
     if (req.method === 'POST' && !sameOrigin(req)) return send(res, 403, { error: 'Request origin rejected.' });
@@ -287,7 +287,70 @@ async function handle(req, res) {
     if (allowedAttempt === null) return send(res, 503, { error: 'Security checks are temporarily unavailable. Please try again shortly.' });
     if (!allowedAttempt) return send(res, 429, { error: 'Too many attempts. Please wait and try again.' });
     let input;
-    try { input = await readJson(req, route === '/api/worldserva-ai' ? 10 * 1024 * 1024 : route.startsWith('/api/posts') ? 60 * 1024 * 1024 : 12000); } catch { return send(res, 400, { error: 'Invalid request or attachment is too large.' }); }
+    try { input = await readJson(req, route === '/api/worldserva-ai' ? 10 * 1024 * 1024 : route === '/api/ai/extract' ? 12 * 1024 * 1024 : route.startsWith('/api/posts') ? 60 * 1024 * 1024 : 12000); } catch { return send(res, 400, { error: 'Invalid request or attachment is too large.' }); }
+    if (route === '/api/ai/chats') {
+      const user = await getUser(req, res);
+      if (!user) return send(res, 401, { error: 'Sign in to sync your WorldServa AI history.' });
+      const token = user._worldservaAccessToken;
+      if (req.method === 'GET') {
+        const rows = await supa('/rest/v1/worldserva_ai_chats?owner_id=eq.' + encodeURIComponent(user.id) + '&select=chat_id,title,messages,updated_at&order=updated_at.desc&limit=40', 'GET', undefined, token);
+        if (!rows.ok) return send(res, 502, { error: 'Cloud chat history could not be loaded.' });
+        return send(res, 200, { chats: (rows.data || []).map(row => ({ id:row.chat_id, title:row.title, messages:row.messages, updated:Date.parse(row.updated_at) || Date.now() })) });
+      }
+      const action = String(input.action || 'save');
+      const chatId = String(input.chatId || input.chat?.id || '');
+      if (!/^[a-zA-Z0-9_-]{1,100}$/.test(chatId)) return send(res, 400, { error: 'Choose a valid conversation.' });
+      if (action === 'delete') {
+        const removed = await supa('/rest/v1/worldserva_ai_chats?owner_id=eq.' + encodeURIComponent(user.id) + '&chat_id=eq.' + encodeURIComponent(chatId), 'DELETE', undefined, token);
+        if (!removed.ok) return send(res, 502, { error: 'Cloud conversation could not be deleted.' });
+        return send(res, 200, { ok:true });
+      }
+      const chat = input.chat;
+      if (!chat || !Array.isArray(chat.messages) || chat.messages.length > 200) return send(res, 400, { error: 'Conversation data is invalid.' });
+      const messages = [];
+      for (const item of chat.messages) {
+        if (!item || !['user','assistant'].includes(item.role) || typeof item.content !== 'string' || item.content.length > 30000) return send(res, 400, { error: 'A conversation message is invalid or too long.' });
+        messages.push({ role:item.role, content:item.content });
+      }
+      const row = { owner_id:user.id, chat_id:chatId, title:String(chat.title || 'New conversation').slice(0,120), messages, updated_at:new Date(Number(chat.updated) || Date.now()).toISOString() };
+      if (JSON.stringify(messages).length > 1200000) return send(res, 413, { error: 'This conversation is too large to sync.' });
+      const saved = await supa('/rest/v1/worldserva_ai_chats?on_conflict=owner_id,chat_id', 'POST', row, token, 'resolution=merge-duplicates,return=representation');
+      if (!saved.ok) return send(res, 502, { error: 'Cloud conversation could not be saved.' });
+      return send(res, 200, { ok:true });
+    }
+    if (route === '/api/ai/extract') {
+      const user = await getUser(req, res);
+      if (!user) return send(res, 401, { error: 'Sign in before uploading a document.' });
+      const name = String(input.name || '').slice(0,180);
+      const mime = String(input.mime || '');
+      const encoded = String(input.data || '');
+      if (!name || !encoded || encoded.length > 11200000) return send(res, 400, { error: 'Choose a PDF or Word document no larger than 8 MB.' });
+      const buffer = Buffer.from(encoded, 'base64');
+      if (!buffer.length || buffer.length > 8 * 1024 * 1024) return send(res, 413, { error: 'Documents must be no larger than 8 MB.' });
+      let textContent = '';
+      try {
+        if (/\.pdf$/i.test(name) && (mime === 'application/pdf' || buffer.subarray(0,5).toString() === '%PDF-')) {
+          if (buffer.subarray(0,5).toString() !== '%PDF-') return send(res, 400, { error: 'This file is not a valid PDF.' });
+          const { PDFParse } = await import('pdf-parse');
+          const parser = new PDFParse({ data:buffer });
+          try { const result = await parser.getText(); textContent = String(result.text || ''); }
+          finally { await parser.destroy(); }
+          if (!textContent.trim()) return send(res, 422, { error: 'This PDF contains no selectable text. Scanned/image-only PDFs need OCR and are not supported yet.' });
+        } else if (/\.docx$/i.test(name) && (mime.includes('wordprocessingml') || (buffer[0] === 0x50 && buffer[1] === 0x4b))) {
+          if (!(buffer[0] === 0x50 && buffer[1] === 0x4b)) return send(res, 400, { error: 'This file is not a valid Word document.' });
+          const mammoth = await import('mammoth');
+          const result = await mammoth.extractRawText({ buffer });
+          textContent = String(result.value || '');
+          if (!textContent.trim()) return send(res, 422, { error: 'No readable text was found in this Word document.' });
+        } else {
+          return send(res, 415, { error: 'Upload a PDF or Microsoft Word .docx document.' });
+        }
+      } catch (error) {
+        console.error('WorldServa AI document extraction failed:', error.name);
+        return send(res, 422, { error: 'The document could not be read. Check that it is not damaged or password-protected.' });
+      }
+      return send(res, 200, { name, text:textContent.slice(0,24000), truncated:textContent.length > 24000 });
+    }
     if (route.startsWith('/api/posts')) {
       const user = await getUser(req, res);
       if (!user) return send(res, 401, { error: 'Sign in to view and manage posts.' });
@@ -527,7 +590,7 @@ async function handle(req, res) {
       for (let index = 0; index < messages.length; index++) {
         const item = messages[index];
         if (!item || !['user', 'assistant'].includes(item.role)) return send(res, 400, { error: 'Message format is invalid.' });
-        if (typeof item.content === 'string' && item.content.trim() && item.content.length <= 6000) {
+        if (typeof item.content === 'string' && item.content.trim() && item.content.length <= 30000) {
           safeMessages.push({ role: item.role, content: item.content.trim() });
           continue;
         }
@@ -540,7 +603,7 @@ async function handle(req, res) {
         for (const part of item.content) {
           if (part?.type === 'text' && typeof part.text === 'string') {
             textLength += part.text.length;
-            if (textLength > 6000) return send(res, 400, { error: 'Your message is too long.' });
+            if (textLength > 30000) return send(res, 400, { error: 'Your message is too long.' });
             parts.push({ type: 'text', text: part.text });
           } else if (part?.type === 'image_url' && typeof part.image_url?.url === 'string') {
             const match = part.image_url.url.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);

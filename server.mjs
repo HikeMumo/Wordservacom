@@ -297,7 +297,17 @@ async function handle(req, res) {
       const myNumber = String(profile.data[0].user_number);
       if (route === '/api/dm/realtime-auth') {
         if (!SUPABASE_URL || !SUPABASE_KEY || !token) return send(res, 503, { error: 'Realtime messaging is not configured.' });
-        return send(res, 200, { url: SUPABASE_URL, anonKey: SUPABASE_KEY, accessToken: token });
+        return send(res, 200, { url: SUPABASE_URL, anonKey: SUPABASE_KEY, accessToken: token, userId: user.id });
+      }
+      if (route === '/api/dm/call-target') {
+        const requestId = String(input.requestId || '');
+        if (!/^[0-9a-f-]{36}$/i.test(requestId)) return send(res, 400, { error: 'Choose a valid conversation.' });
+        const request = await supa('/rest/v1/worldserva_dm_requests?id=eq.' + requestId + '&select=sender_id,recipient_id,status', 'GET', undefined, token);
+        const row = request.data?.[0];
+        if (!request.ok || !row || row.status !== 'accepted') return send(res, 403, { error: 'Calls require an accepted private conversation.' });
+        const peerId = row.sender_id === user.id ? row.recipient_id : row.recipient_id === user.id ? row.sender_id : null;
+        if (!peerId) return send(res, 403, { error: 'You are not a participant in this conversation.' });
+        return send(res, 200, { userId: peerId });
       }
       if (route === '/api/dm/groups') {
         if (req.headers['x-http-method-override'] === 'GET') {

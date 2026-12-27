@@ -1008,6 +1008,32 @@ restorePostHistory();document.querySelectorAll('nav .nav-item').forEach(t=>t.add
  let state={conversations:[],contactNames:{},settings:{who:'Followers only',readReceipts:true,push:false,keywordFilter:true,keywords:'',greeting:'',away:''}};
  try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&Array.isArray(saved.conversations))state={...state,...saved,settings:{...state.settings,...saved.settings}};}catch(e){} state.contactNames=state.contactNames||{};
  let folder='All',priority='all',activeId=null,mediaRecorder=null,voiceChunks=[],voiceStream=null,remoteRows=[];
+ // Bind Inbox folder navigation immediately, before the rest of this large
+ // module initializes. A later optional feature must never disable the tabs.
+ function selectInboxFolder(event){
+  const target=event.target;
+  const button=target&&target.closest?target.closest('.wi-tab[data-folder]'):null;
+  if(!button||!root.contains(button))return;
+  if(folder===button.dataset.folder&&button.classList.contains('active'))return;
+  event.preventDefault();
+  event.stopPropagation();
+  root.querySelectorAll('.wi-tab[data-folder]').forEach(tab=>{
+   const active=tab===button;
+   tab.classList.toggle('active',active);
+   tab.setAttribute('aria-selected',active?'true':'false');
+   tab.setAttribute('tabindex',active?'0':'-1');
+  });
+  folder=button.dataset.folder;
+  try{renderList();}catch(error){console.error('WorldServa Inbox folder render failed:',error);}
+  if(folder==='Requests'||folder==='All'||folder==='Primary'){
+   try{refreshRemote();}catch(error){console.error('WorldServa Inbox folder refresh failed:',error);}
+  }
+ }
+ root.addEventListener('pointerup',event=>{
+  if(event.pointerType==='touch')selectInboxFolder(event);
+ },true);
+ root.addEventListener('click',selectInboxFolder,true);
+
  function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){toast('Storage is full. Remove large attachments or clear old conversations.');}}
  async function dmApi(path,data={},method='POST'){const response=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(method==='GET'?{'X-HTTP-Method-Override':'GET'}:{})},body:JSON.stringify(data)});const payload=await response.json().catch(()=>({}));if(!response.ok){const error=new Error((payload.error||'Messaging request failed.')+' (HTTP '+response.status+')');error.status=response.status;throw error;}return payload;}
  let dmRealtimeSocket=null,dmRealtimeHeartbeat=null,dmRealtimeRetry=null,dmRealtimeRefreshTimer=null,dmRealtimeRef=0,dmRealtimeAttempts=0,dmRealtimeAuthConfig=null,dmJoinedTopics=new Set();
@@ -1054,21 +1080,6 @@ $('wi-request-accept').addEventListener('click',async()=>{const c=current();if(!
  $('wi-message-selection').querySelectorAll('[data-message-action]').forEach(btn=>btn.addEventListener('click',()=>{const c=current();if(!c||selectedMessageIndex===null)return;const i=selectedMessageIndex,m=c.messages[i],action=btn.dataset.messageAction;if(!m)return;if(action==='edit'){if(m.audio||m.audioKey){toast('Voice notes cannot be edited.');return;}editingMessageIndex=i;editMessageScrollTop=$('wi-messages').scrollTop;$('wi-message-input').value=m.text||'';$('wi-message-input').focus();$('wi-send').title='Save edited message';$('wi-send').setAttribute('aria-label','Save edited message');clearMessageSelection();}else if(action==='forward'){const choices=state.conversations.filter(x=>x.id!==c.id);if(!choices.length){toast('Create another conversation to forward this message.');return;}const names=choices.map((x,j)=>(j+1)+'. '+x.name).join('\n');const pick=prompt('Forward to conversation:\n'+names);const target=choices[Number(pick)-1];if(target){target.messages=target.messages||[];target.messages.push({...m,mine:true,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),reaction:'',forwarded:true});target.updated=Date.now();persist();renderList();toast('Message forwarded on this device.');clearMessageSelection();}else if(pick!==null)toast('Choose a valid conversation number.');}else if(action==='delete-me'||action==='delete-everyone'){if(!confirm(action==='delete-everyone'?'Delete this message for everyone?':'Delete this message for you?'))return;c.messages.splice(i,1);persist();renderMessages();renderList();clearMessageSelection();toast(action==='delete-everyone'?'Message deleted for everyone in this local conversation.':'Message deleted for you.');}}));
  let editingMessageIndex=null,editMessageScrollTop=0;function send(text,media,audio){const c=current();if(!c)return;if(c.serverRequestId||c.serverGroupId){const value=(text||'').trim();if(c.serverGroupId&&!value&&(media||audio)){toast('Group chats currently support text messages only. Voice notes and media are not connected yet.');return;}if(!value)return;const path=c.serverGroupId?'/api/dm/group-messages':'/api/dm/messages',payload=c.serverGroupId?{groupId:c.serverGroupId,message:value}:{requestId:c.serverRequestId,message:value};dmApi(path,payload).then(()=>{ $('wi-message-input').value='';loadRemoteMessages(c);refreshRemote();}).catch(e=>toast(e.message));return;}if(c.blocked||c.blockedByRecipient){toast("You can't message this account.");return;}const value=(text||'').trim();if(editingMessageIndex!==null){if(!value){toast('Edited message cannot be empty.');return;}const idx=editingMessageIndex;if(!c.messages||!c.messages[idx]){editingMessageIndex=null;$('wi-send').title='Send message';$('wi-send').setAttribute('aria-label','Send message');return;}c.messages[idx].text=value;c.updated=Date.now();c.time='Now';persist();editingMessageIndex=null;$('wi-message-input').value='';$('wi-send').title='Send message';$('wi-send').setAttribute('aria-label','Send message');renderMessages();$('wi-messages').scrollTop=editMessageScrollTop;renderList();return;}if(!value&&!media&&!audio)return;const words=(state.settings.keywords||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);if(state.settings.keywordFilter&&words.some(w=>w&&value.toLowerCase().includes(w))){toast('Message hidden by your keyword filter.');return;}c.messages=c.messages||[];c.messages.push({text:value||(audio?'Voice note':''),media:media||'',audio:audio||'',mine:true,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),read:false,delivered:true});c.updated=Date.now();c.time='Now';persist();$('wi-message-input').value='';renderMessages();renderList();}
  function createConversation(name,type,folderName,firstText,members){const c={id:'c'+Date.now()+Math.random().toString(16).slice(2,6),name,type:type||'person',folder:folderName||'Primary',messages:[],updated:Date.now(),time:'Now',members:members||[],unread:false,pinned:false,starred:false,muted:false,archived:false,priority:false,label:'',verified:false};if(firstText)c.messages.push({text:firstText,mine:true,time:'Now'});state.conversations.unshift(c);persist();return c;}
- root.addEventListener('click',event=>{
-    const b=event.target.closest('.wi-tab[data-folder]');
-    if(!b||!root.contains(b))return;
-    event.preventDefault();
-    event.stopPropagation();
-    root.querySelectorAll('.wi-tab').forEach(x=>{
-      const active=x===b;
-      x.classList.toggle('active',active);
-      x.setAttribute('aria-selected',active?'true':'false');
-      x.setAttribute('tabindex',active?'0':'-1');
-    });
-    folder=b.dataset.folder;
-    renderList();
-    if(folder==='Requests'||folder==='All'||folder==='Primary')refreshRemote();
-  },true);
  root.querySelectorAll('.wi-chip').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('.wi-chip').forEach(x=>x.classList.toggle('active',x===b));priority=b.dataset.priority;renderList();}));
  $('wi-search-input').addEventListener('input',renderList);$('wi-back-list').addEventListener('click',closeThread);
  $('wi-new').addEventListener('click',()=>panel('wi-new-panel'));$('wi-settings-open').addEventListener('click',()=>{$('wi-dots-menu').classList.toggle('open')});$('wi-open-settings-index').addEventListener('click',()=>{$('wi-dots-menu').classList.remove('open');panel('wi-settings-index-panel')});$('wi-open-inbox-settings').addEventListener('click',()=>{loadSettings();panel('wi-settings-panel')});

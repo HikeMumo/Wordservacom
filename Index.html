@@ -1262,13 +1262,14 @@ let editingMessageIndex=null,editMessageScrollTop=0;
   const auth=await dmApi('/api/dm/realtime-auth');
   const cleanName=String(file.name||'attachment').replace(/[^a-zA-Z0-9._-]/g,'-').slice(-90)||'attachment';
   const objectPath=folderId+'/'+(crypto.randomUUID?crypto.randomUUID():String(Date.now()))+'-'+cleanName;
+  const safeMime=(file.type||'application/octet-stream').split(';')[0].trim();
   const response=await fetch(auth.url+'/storage/v1/object/worldserva-messages/'+objectPath.split('/').map(encodeURIComponent).join('/'),{
-   method:'POST',headers:{apikey:auth.anonKey,Authorization:'Bearer '+auth.accessToken,'Content-Type':file.type||'application/octet-stream','x-upsert':'false'},body:file
+   method:'POST',headers:{apikey:auth.anonKey,Authorization:'Bearer '+auth.accessToken,'Content-Type':safeMime,'x-upsert':'false'},body:file
   });
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.message||payload.error||'Attachment upload failed.');
   const type=(file.type||'').startsWith('image/')?'image':(file.type||'').startsWith('video/')?'video':(file.type||'').startsWith('audio/')?'audio':'file';
-  return {mediaPath:objectPath,mediaMime:file.type||'application/octet-stream',mediaName:cleanName,messageType:type};
+  return {mediaPath:objectPath,mediaMime:safeMime,mediaName:cleanName,messageType:type};
  }
  async function messageMediaUrl(path){
   const result=await dmApi('/api/dm/media-url',{path});

@@ -318,7 +318,7 @@ async function handle(req, res) {
       if (!ipGuard) return send(res, 429, { error: 'This network has made too many messaging attempts. Please wait briefly and try again.' });
     }
     let input;
-    try { input = await readJson(req, route === '/api/worldserva-ai' ? 10 * 1024 * 1024 : route === '/api/ai/extract' ? 12 * 1024 * 1024 : route.startsWith('/api/posts') ? 60 * 1024 * 1024 : 12000); } catch { return send(res, 400, { error: 'Invalid request or attachment is too large.' }); }
+    try { input = await readJson(req, route === '/api/worldserva-ai' ? 10 * 1024 * 1024 : route === '/api/ai/extract' ? 12 * 1024 * 1024 : route.startsWith('/api/posts') ? 72 * 1024 * 1024 : 12000); } catch { return send(res, 400, { error: 'Invalid request or attachment is too large.' }); }
     if (route === '/api/ai/chats') {
       const user = await getUser(req, res);
       if (!user) return send(res, 401, { error: 'Sign in to sync your WorldServa AI history.' });

@@ -681,7 +681,6 @@ async function handle(req, res) {
         const toolDefinitions = [
           { type:'function', function:{ name:'calculator', description:'Calculate an arithmetic expression exactly. Use this for arithmetic instead of estimating.', parameters:{ type:'object', properties:{ expression:{ type:'string', description:'Arithmetic expression using numbers, parentheses, +, -, *, /, %, and ^.' } }, required:['expression'], additionalProperties:false } } },
           { type:'function', function:{ name:'knowledge_search', description:'Search verified WorldServa platform and educational reference material for relevant information.', parameters:{ type:'object', properties:{ query:{ type:'string', description:'Specific question or terms to search for.' } }, required:['query'], additionalProperties:false } } },
-          { type:'function', function:{ name:'cosine_similarity', description:'Compare two numeric embedding vectors using the native C++ engine. Use only when comparing semantic vector similarity is useful.', parameters:{ type:'object', properties:{ left:{ type:'array', items:{ type:'number' }, minItems:1, maxItems:4096 }, right:{ type:'array', items:{ type:'number' }, minItems:1, maxItems:4096 } }, required:['left','right'], additionalProperties:false } } }
         ];
         let reply = '';
         for (let turn = 0; turn < 4; turn++) {
@@ -716,23 +715,6 @@ async function handle(req, res) {
               try {
                 if (name === 'calculator') result = 'Result: ' + calculateWorldServaExpression(String(args.expression || ''));
                 else if (name === 'knowledge_search') result = retrieveAiKnowledge(String(args.query || ''), AI_KNOWLEDGE_CHUNKS) || 'No matching verified reference was found.';
-                else if (name === 'cosine_similarity') {
-                  const left = args.left;
-                  const right = args.right;
-                  if (!Array.isArray(left) || !Array.isArray(right) || !left.length || left.length !== right.length || left.length > 4096 || !left.every(Number.isFinite) || !right.every(Number.isFinite)) {
-                    result = 'Tool error: provide two equally sized numeric vectors with between 1 and 4096 values.';
-                  } else {
-                    const nativeResponse = await fetch(target.origin + target.pathname.replace(/\\/$/, '') + '/v1/similarity', {
-                      method: 'POST',
-                      headers: { Authorization: 'Bearer ' + modelKey, 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ left, right }),
-                      signal: AbortSignal.timeout(10000)
-                    });
-                    const nativePayload = await nativeResponse.json().catch(() => ({}));
-                    if (!nativeResponse.ok || !Number.isFinite(nativePayload.similarity)) result = 'Native similarity calculation is temporarily unavailable.';
-                    else result = 'Cosine similarity: ' + nativePayload.similarity;
-                  }
-                }
                 else result = 'Tool not available.';
               } catch (error) { result = 'Tool error: ' + (error.message || 'Invalid input.'); }
               modelMessages.push({ role:'tool', tool_call_id:call.id, content:String(result).slice(0,12000) });

@@ -324,18 +324,17 @@
   uploadFilesInput.addEventListener('change',()=>{addGeneralFiles(uploadFilesInput.files);uploadFilesInput.value='';});
   function addGeneralFiles(fileList){
     const files=Array.from(fileList||[]);if(!files.length)return;
-    const room=Math.max(0,5-pendingFiles.length);
-    const chosen=files.slice(0,room);
-    pendingReads++;
-    attachStatus.textContent='Preparing file previews…';
+    const allowed=file=>/^(text\\/(plain|markdown|csv)|application\\/(json|csv))$/i.test(file.type)||/\\.(txt|md|csv|json)$/i.test(file.name);
+    const accepted=files.filter(allowed);const rejected=files.filter(file=>!allowed(file));
+    const room=Math.max(0,5-pendingFiles.length);const chosen=accepted.slice(0,room);
+    pendingReads++;attachStatus.textContent='Preparing readable text files…';
     Promise.all(chosen.map(file=>new Promise(resolve=>{
-      const item={name:file.name,type:file.type||'application/octet-stream',size:file.size,file};
-      if(file.type.startsWith('image/')&&file.size<=MAX_IMAGE_BYTES){
-        const reader=new FileReader();reader.onload=()=>resolve({...item,dataUrl:String(reader.result)});reader.onerror=()=>resolve(item);reader.readAsDataURL(file);
-      }else resolve(item);
+      if(file.size>200000){resolve({name:file.name,type:file.type,size:file.size,file,tooLarge:true});return;}
+      resolve({name:file.name,type:file.type||'text/plain',size:file.size,file});
     }))).then(items=>{
       pendingFiles=pendingFiles.concat(items);renderPreviews();
-      attachStatus.textContent='File previews ready: '+items.map(x=>x.name).join(', ')+(files.length>chosen.length?'; maximum of 5 files':'');
+      const notes=[];if(rejected.length)notes.push(rejected.length+' unsupported file(s); use TXT, MD, CSV or JSON');if(accepted.length>chosen.length)notes.push('maximum of 5 files');
+      attachStatus.textContent='Text files selected: '+items.map(x=>x.name).join(', ')+(notes.length?'. '+notes.join('; '):'');
     }).finally(()=>{pendingReads=Math.max(0,pendingReads-1);});
   }
   function renderPreviews(){
@@ -393,11 +392,13 @@
   form.addEventListener('submit',async e=>{
     e.preventDefault();if(listening){attachStatus.textContent='Stop the voice recording before sending.';return;}if(pendingReads){attachStatus.textContent='Please wait for file previews to finish loading.';return;}const typedPrompt=voiceNote?'':input.value.trim();const prompt=voiceNote?voiceTranscript.trim():typedPrompt;if((!prompt&&!pendingImages.length&&!pendingFiles.length&&!voiceNote)||busy)return;
     if(!current())createChat();
-    const chat=current();input.value='';resizeInput();const imageBatch=pendingImages.slice();const fileBatch=pendingFiles.slice();pendingImages=[];pendingFiles=[];const sentVoice=voiceNote;const voiceTranscriptText=voiceTranscript.trim();if(sentVoice){URL.revokeObjectURL(sentVoice.url);voiceNote=null;voiceTranscript='';setVoiceComposerLock(false);}attachStatus.textContent='';chat.messages.push({role:'user',content:prompt+(sentVoice?' [Voice note recorded; transcript: '+(voiceTranscriptText||'No transcript available')+']':'')+(imageBatch.length?' [Attached '+imageBatch.length+' image(s): '+imageBatch.map(item=>item.name).join(', ')+']':'')+(fileBatch.length?' [Attached file(s): '+fileBatch.map(item=>item.name+' ('+item.type+', '+item.size+' bytes)').join('; ')+']':'')});chat.title=titleFor(chat.messages);chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderChat();
+    const chat=current();input.value='';resizeInput();const imageBatch=pendingImages.slice();const fileBatch=pendingFiles.slice();pendingImages=[];pendingFiles=[];const sentVoice=voiceNote;const voiceTranscriptText=voiceTranscript.trim();if(sentVoice){URL.revokeObjectURL(sentVoice.url);voiceNote=null;voiceTranscript='';setVoiceComposerLock(false);}attachStatus.textContent='';
+    const extractedFiles=[];for(const item of fileBatch){if(item.tooLarge){extractedFiles.push('[File '+item.name+' skipped: larger than 200 KB]');continue;}try{const raw=await item.file.text();extractedFiles.push('--- Attached file: '+item.name+' ---\\n'+raw.slice(0,20000));}catch(_){extractedFiles.push('[Could not read '+item.name+']');}}
+    const messageText=[prompt,...extractedFiles].filter(Boolean).join('\\n\\n');chat.messages.push({role:'user',content:messageText+(sentVoice?' [Voice note transcript: '+(voiceTranscriptText||'No transcript available')+']':'')+(imageBatch.length?' [Attached '+imageBatch.length+' image(s): '+imageBatch.map(item=>item.name).join(', ')+']':'')});chat.title=titleFor(chat.messages);chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderChat();
     renderPreviews();busy=true;sendBtn.disabled=true;sendBtn.textContent='…';
     const pending=bubble({role:'assistant',content:'WorldServa AI is thinking…',pending:true});
     try{
-      const response=await fetch('/api/worldserva-ai',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({messages:chat.messages.slice(-24).map((m,index,arr)=>({role:m.role,content:imageBatch.length&&index===arr.length-1?([{type:'text',text:prompt||'Please inspect the attached image(s) and describe what you can determine.'},...imageBatch.map(item=>({type:'image_url',image_url:{url:item.dataUrl}}))]):m.content}))})});
+      const response=await fetch('/api/worldserva-ai',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({messages:chat.messages.slice(-24).map((m,index,arr)=>({role:m.role,content:imageBatch.length&&index===arr.length-1?([{type:'text',text:messageText||'Please inspect the attached image(s) and describe what you can determine.'},...imageBatch.map(item=>({type:'image_url',image_url:{url:item.dataUrl}}))]):m.content}))})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.error||'WorldServa AI could not respond. Please try again.');
       const reply=data.reply||'No response was returned.';pending.textContent=reply;pending.classList.remove('pending');

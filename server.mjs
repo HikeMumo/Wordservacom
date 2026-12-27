@@ -287,7 +287,101 @@ async function handle(req, res) {
     if (allowedAttempt === null) return send(res, 503, { error: 'Security checks are temporarily unavailable. Please try again shortly.' });
     if (!allowedAttempt) return send(res, 429, { error: 'Too many attempts. Please wait and try again.' });
     let input;
-    try { input = await readJson(req, route === '/api/worldserva-ai' ? 10 * 1024 * 1024 : 12000); } catch { return send(res, 400, { error: 'Invalid request or attachment is too large.' }); }
+    try { input = await readJson(req, route === '/api/worldserva-ai' ? 10 * 1024 * 1024 : route.startsWith('/api/posts') ? 60 * 1024 * 1024 : 12000); } catch { return send(res, 400, { error: 'Invalid request or attachment is too large.' }); }
+    if (route.startsWith('/api/posts')) {
+      const user = await getUser(req, res);
+      if (!user) return send(res, 401, { error: 'Sign in to view and manage posts.' });
+      const token = user._worldservaAccessToken;
+      const postId = String(input.postId || '');
+      const validId = /^[0-9a-f-]{36}$/i.test(postId);
+      const storageRequest = async (endpoint, method, body, contentType = 'application/json') => {
+        const response = await fetch(SUPABASE_URL + endpoint, { method, headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': contentType, ...(contentType === 'application/json' ? { Prefer: 'return=representation' } : {}) }, ...(body === undefined ? {} : { body }) });
+        const data = await response.json().catch(() => ({}));
+        return { ok: response.ok, status: response.status, data };
+      };
+      if (route === '/api/posts' && req.headers['x-http-method-override'] === 'GET') {
+        const posts = await supa('/rest/v1/worldserva_posts?select=id,user_id,category,kind,text,caption,background,mime,media_path,created_at&order=created_at.desc&limit=100', 'GET', undefined, token);
+        if (!posts.ok) return send(res, 502, { error: 'Could not load the community feed.' });
+        const rows = posts.data || [];
+        if (!rows.length) return send(res, 200, { posts: [] });
+        const ids = rows.map(p => p.id);
+        const users = [...new Set(rows.map(p => p.user_id))];
+        const [profiles, likes, comments] = await Promise.all([
+          supa('/rest/v1/worldserva_profiles?user_id=in.(' + users.join(',') + ')&select=user_id,user_number', 'GET', undefined, token),
+          supa('/rest/v1/worldserva_post_likes?post_id=in.(' + ids.join(',') + ')&select=post_id,user_id', 'GET', undefined, token),
+          supa('/rest/v1/worldserva_post_comments?post_id=in.(' + ids.join(',') + ')&select=id,post_id,user_id,body,created_at&order=created_at.asc&limit=500', 'GET', undefined, token)
+        ]);
+        if (!profiles.ok || !likes.ok || !comments.ok) return send(res, 502, { error: 'Could not load post interactions.' });
+        const numbers = new Map((profiles.data || []).map(p => [p.user_id, String(p.user_number)]));
+        const signedPosts = await Promise.all(rows.map(async p => {
+          let mediaUrl = null;
+          if (p.media_path) {
+            const signed = await storageRequest('/storage/v1/object/sign/worldserva-posts/' + p.media_path.split('/').map(encodeURIComponent).join('/'), 'POST', JSON.stringify({ expiresIn: 3600 }));
+            if (signed.ok && signed.data.signedURL) mediaUrl = SUPABASE_URL + '/storage/v1' + signed.data.signedURL;
+          }
+          return { id:p.id, userId:p.user_id, userNumber:numbers.get(p.user_id) || 'WorldServa member', mine:p.user_id===user.id, category:p.category, kind:p.kind, text:p.text, caption:p.caption, background:p.background, mime:p.mime, mediaUrl, createdAt:p.created_at,
+            likes:(likes.data || []).filter(x => x.post_id===p.id).length,
+            likedByMe:(likes.data || []).some(x => x.post_id===p.id && x.user_id===user.id),
+            comments:(comments.data || []).filter(x => x.post_id===p.id).map(c => ({ id:c.id, userNumber:numbers.get(c.user_id) || 'WorldServa member', mine:c.user_id===user.id, text:c.body, createdAt:c.created_at })) };
+        }));
+        return send(res, 200, { posts: signedPosts });
+      }
+      if (route === '/api/posts' && req.method === 'POST') {
+        const text = String(input.text || '').trim();
+        const caption = String(input.caption || '').trim();
+        const kind = ['post','text','class'].includes(input.kind) ? input.kind : 'post';
+        const category = ['Classes','Spotlight','Alliance'].includes(input.category) ? input.category : 'Spotlight';
+        if (!text || text.length > 10000 || caption.length > 3000) return send(res, 400, { error: 'Write a post of up to 10,000 characters.' });
+        let mediaPath = null;
+        const mime = String(input.mime || '').slice(0,100);
+        if (input.mediaBase64) {
+          const match = String(input.mediaBase64).match(/^data:(image\/(?:jpeg|png|webp)|video\/(?:mp4|webm|quicktime));base64,([A-Za-z0-9+/=]+)$/);
+          if (!match || match[2].length > 52 * 1024 * 1024) return send(res, 400, { error: 'Use a supported image or video up to 38 MB.' });
+          const bytes = Buffer.from(match[2], 'base64');
+          if (bytes.length > 38 * 1024 * 1024) return send(res, 400, { error: 'Media must be 38 MB or smaller.' });
+          const extension = ({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov' })[match[1]];
+          const objectName = user.id + '/' + crypto.randomUUID() + '.' + extension;
+          const upload = await storageRequest('/storage/v1/object/worldserva-posts/' + objectName.split('/').map(encodeURIComponent).join('/'), 'POST', bytes, match[1]);
+          if (!upload.ok) return send(res, 502, { error: 'Post media could not be uploaded. Please retry.' });
+          mediaPath = objectName;
+        }
+        const created = await supa('/rest/v1/worldserva_posts', 'POST', { user_id:user.id, category, kind, text, caption, background:String(input.background || '#000000').slice(0,32), mime:mediaPath ? mime : '', media_path:mediaPath }, token);
+        if (!created.ok || !created.data?.[0]?.id) {
+          if (mediaPath) await storageRequest('/storage/v1/object/worldserva-posts/' + mediaPath.split('/').map(encodeURIComponent).join('/'), 'DELETE');
+          return send(res, 502, { error: 'Your post could not be published. Please try again.' });
+        }
+        return send(res, 200, { ok:true, postId:created.data[0].id });
+      }
+      if (route === '/api/posts/like') {
+        if (!validId) return send(res, 400, { error: 'Choose a valid post.' });
+        if (input.liked === true) {
+          const result = await supa('/rest/v1/worldserva_post_likes?on_conflict=post_id,user_id', 'POST', { post_id:postId, user_id:user.id }, token);
+          if (!result.ok && result.status !== 409) return send(res, 400, { error: 'Your like could not be saved.' });
+        } else {
+          const result = await supa('/rest/v1/worldserva_post_likes?post_id=eq.' + postId + '&user_id=eq.' + user.id, 'DELETE', undefined, token);
+          if (!result.ok) return send(res, 400, { error: 'Your like could not be removed.' });
+        }
+        return send(res, 200, { ok:true });
+      }
+      if (route === '/api/posts/comment') {
+        const body = String(input.text || '').trim();
+        if (!validId || !body || body.length > 3000) return send(res, 400, { error: 'Write a comment of up to 3,000 characters.' });
+        const result = await supa('/rest/v1/worldserva_post_comments', 'POST', { post_id:postId, user_id:user.id, body }, token);
+        if (!result.ok) return send(res, 400, { error: 'Your comment could not be saved.' });
+        return send(res, 200, { ok:true });
+      }
+      if (route === '/api/posts/delete') {
+        if (!validId) return send(res, 400, { error: 'Choose a valid post.' });
+        const found = await supa('/rest/v1/worldserva_posts?id=eq.' + postId + '&select=id,user_id,media_path', 'GET', undefined, token);
+        if (!found.ok || !found.data?.[0]) return send(res, 404, { error: 'Post not found.' });
+        if (found.data[0].user_id !== user.id) return send(res, 403, { error: 'You can delete only your own posts.' });
+        const removed = await supa('/rest/v1/worldserva_posts?id=eq.' + postId + '&user_id=eq.' + user.id, 'DELETE', undefined, token);
+        if (!removed.ok) return send(res, 400, { error: 'Post could not be deleted.' });
+        if (found.data[0].media_path) await storageRequest('/storage/v1/object/worldserva-posts/' + found.data[0].media_path.split('/').map(encodeURIComponent).join('/'), 'DELETE');
+        return send(res, 200, { ok:true });
+      }
+      return send(res, 404, { error: 'Post endpoint not found.' });
+    }
     if (route.startsWith('/api/dm/')) {
       const user = await getUser(req, res);
       if (!user) return send(res, 401, { error: 'Sign in to use WorldServa messaging.' });

@@ -662,7 +662,18 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
 <nav aria-label="Content filters"><div class="nav-item" role="button" tabindex="0" aria-selected="false">Classes</div><div class="nav-item active" role="button" tabindex="0" aria-selected="true">Spotlight</div><div class="nav-item" role="button" tabindex="0" aria-selected="false">Alliance</div></nav>
 
 
-<main><section class="profile-page" aria-label="Profile"><div class="profile-frame"><div class="profile-hero" id="profile-hero"><video class="profile-video" id="profile-video" playsinline muted loop></video><div class="profile-video-empty" id="profile-video-empty"><span>Profile video</span><small>Add a video to introduce yourself</small></div><div class="profile-avatar" id="profile-avatar"><img id="profile-photo-preview" alt="Profile photo" hidden><svg id="profile-avatar-placeholder" viewBox="0 0 200 200" role="img" aria-label="Profile picture placeholder"><circle cx="100" cy="100" r="100" fill="#d2d2d2"/><path d="M44 184c7-35 27-51 56-51s49 16 56 51" fill="#f7f7f7"/><path d="M65 81c0-34 14-54 36-54 24 0 37 20 37 54v20c-4 27-20 42-37 42S68 128 65 101z" fill="#777"/><path d="M61 83c-2-41 17-62 42-62 30 0 44 23 40 63-9-8-14-20-17-31-15 13-38 18-65 18z" fill="#222"/></svg></div></div><div class="profile-details"><h2 id="profile-display-name">Your name</h2><p id="profile-display-username" aria-label="WorldServa ID">User ID: loading...</p><p id="profile-display-bio"></p><a id="profile-display-website" target="_blank" rel="noopener" hidden></a></div></div></section>
+<main><section class="profile-page" aria-label="Profile"><div class="profile-topbar" id="profile-topbar"><button type="button" id="profile-back-button" aria-label="Back to home">←</button><strong id="profile-sticky-handle" aria-live="polite"></strong><span class="profile-topbar-spacer"></span></div><div class="profile-frame"><div class="profile-hero" id="profile-hero"><video class="profile-video" id="profile-video" playsinline muted loop></video><div class="profile-video-empty" id="profile-video-empty"><span>Profile video</span><small>Add a video to introduce yourself</small></div><div class="profile-avatar" id="profile-avatar"><img id="profile-photo-preview" alt="Profile photo" hidden><svg id="profile-avatar-placeholder" viewBox="0 0 200 200" role="img" aria-label="Profile picture placeholder"><circle cx="100" cy="100" r="100" fill="#d2d2d2"/><path d="M44 184c7-35 27-51 56-51s49 16 56 51" fill="#f7f7f7"/><path d="M65 81c0-34 14-54 36-54 24 0 37 20 37 54v20c-4 27-20 42-37 42S68 128 65 101z" fill="#777"/><path d="M61 83c-2-41 17-62 42-62 30 0 44 23 40 63-9-8-14-20-17-31-15 13-38 18-65 18z" fill="#222"/></svg></div></div><div class="profile-details">
+<div class="profile-identity"><div class="profile-name-line"><h2 id="profile-display-name">Your name</h2><span class="profile-verified" id="profile-verified-mark" hidden aria-label="Verified account">✓</span></div>
+<p id="profile-display-username" aria-label="WorldServa ID">User ID: loading...</p>
+<p id="profile-display-bio"></p><div class="profile-meta"><a id="profile-display-website" target="_blank" rel="noopener" hidden></a><span id="profile-joined-date" hidden></span></div></div>
+<div class="profile-stats" aria-label="Profile statistics"><div><strong id="profile-post-count">0</strong><span>Posts</span></div><div><strong id="profile-follower-count">—</strong><span>Followers</span></div><div><strong id="profile-following-count">—</strong><span>Following</span></div></div>
+<div class="profile-actions"><button type="button" id="profile-follow-action" disabled>Follow</button><button type="button" id="profile-message-action">Message</button><button type="button" id="profile-call-action" disabled title="Calling is available on member profiles when a callable contact is available.">Call</button></div>
+<nav class="profile-tabs" aria-label="Profile sections" role="tablist"><button type="button" class="active" role="tab" aria-selected="true" data-profile-tab="posts">Posts</button><button type="button" role="tab" aria-selected="false" data-profile-tab="media">Media</button><button type="button" role="tab" aria-selected="false" data-profile-tab="groups">Groups</button><button type="button" role="tab" aria-selected="false" data-profile-tab="about">About</button></nav>
+<section class="profile-tab-panel active" id="profile-tab-posts" role="tabpanel" aria-label="Posts"><div class="profile-post-grid" id="profile-post-grid"></div><p class="profile-empty-state" id="profile-post-empty">Your posts will appear here.</p></section>
+<section class="profile-tab-panel" id="profile-tab-media" role="tabpanel" aria-label="Media" hidden><div class="profile-post-grid" id="profile-media-grid"></div><p class="profile-empty-state" id="profile-media-empty">Your photos and videos will appear here.</p></section>
+<section class="profile-tab-panel" id="profile-tab-groups" role="tabpanel" aria-label="Groups" hidden><p class="profile-empty-state">Groups you join will appear here.</p></section>
+<section class="profile-tab-panel profile-about-panel" id="profile-tab-about" role="tabpanel" aria-label="About" hidden><div><span>About</span><p id="profile-about-bio">No bio added yet.</p></div><div><span>Website</span><p id="profile-about-website">Not added</p></div><div><span>WorldServa ID</span><p id="profile-about-id">Loading…</p></div></section>
+</div></div></section>
 <div class="edit-profile-overlay" id="edit-profile-overlay" aria-hidden="true"><section class="edit-profile-panel" role="dialog" aria-modal="true" aria-labelledby="edit-profile-heading"><div class="edit-profile-heading-row"><h2 id="edit-profile-heading">Edit profile</h2><button type="button" class="edit-profile-close" id="edit-profile-close" aria-label="Close edit profile">×</button></div><div class="edit-profile-media-preview"><div class="edit-video-preview" id="edit-video-preview"><video id="edit-video-player" muted playsinline loop></video><span id="edit-video-placeholder">Profile video preview</span></div><div class="edit-photo-preview" id="edit-photo-preview"><img id="edit-photo-thumb" alt="Selected profile photo" hidden><span id="edit-photo-placeholder">Photo</span></div></div><div class="edit-profile-media-actions"><label id="edit-photo-action" class="edit-media-button">Change photo<input id="profile-photo-input" type="file" accept="image/*" hidden></label><label id="edit-video-action" class="edit-media-button">Add/change video<input id="profile-video-input" type="file" accept="video/*" hidden></label><button type="button" class="edit-media-remove" id="remove-profile-media">Remove media</button></div><div class="photo-review-overlay" id="photo-review-overlay" aria-hidden="true"><section class="photo-review-panel" role="dialog" aria-modal="true" aria-labelledby="photo-review-title"><h2 id="photo-review-title" style="font-size:18px">Review photo</h2><p style="font:12px Arial,sans-serif;color:#555;margin-top:6px">Your complete photo is shown below. Choose Crop photo to adjust it, or use the full photo without cropping.</p><div class="photo-review-stage"><img id="photo-review-image" alt="Full selected photo"></div><div class="photo-review-actions"><button type="button" id="cancel-photo-review">Cancel</button><button type="button" id="crop-photo-now">Crop photo</button><button type="button" id="use-full-photo">Use full photo</button></div></section></div><div class="media-crop-overlay" id="media-crop-overlay" aria-hidden="true"><section class="media-crop-panel" role="dialog" aria-modal="true" aria-labelledby="media-crop-title"><h2 id="media-crop-title" style="font-size:18px;text-align:center">Crop photo</h2><p style="font:12px Arial,sans-serif;color:#aaa;margin-top:6px;text-align:center">Drag to reposition. Pinch or slide to zoom. The circular guide shows the visible profile photo area.</p><div class="media-crop-stage" id="media-crop-stage"><img id="media-crop-image" alt="Full photo crop preview" hidden><video id="media-crop-video" muted playsinline loop hidden></video><div class="crop-selection" id="crop-selection" aria-label="Square crop area"><span class="crop-resize-handle"></span></div></div><div class="crop-zoom-slider"><span>−</span><input id="crop-zoom" type="range" min="1" max="150" step="1" value="50" aria-label="Zoom photo in or out"><span>+</span><output id="crop-zoom-value" aria-live="polite">50%</output></div><div class="media-crop-controls"><label>Horizontal<input id="crop-x" type="range" min="0" max="100" value="50"></label><label>Vertical<input id="crop-y" type="range" min="0" max="100" value="50"></label></div><div class="media-crop-actions"><button type="button" id="cancel-media-crop" aria-label="Cancel crop">×</button><button type="button" id="apply-media-crop" aria-label="Confirm crop">✓</button></div></section></div><form id="edit-profile-form"><label id="edit-full-name-field">Full name<input id="edit-full-name" name="fullName" type="text" maxlength="60" placeholder="Your name"></label><label id="edit-bio-field">Bio<textarea id="edit-bio" name="bio" rows="3" maxlength="160" placeholder="Write something about yourself"></textarea></label><label id="edit-website-field">Website<input id="edit-website" name="website" type="url" placeholder="https://example.com"></label><div class="edit-profile-actions"><button type="button" id="cancel-edit-profile">Cancel</button><button type="submit" id="save-edit-profile">Save changes</button></div></form></section></div></main>
 
 <div id="world-text-compose" aria-hidden="true"><div class="text-compose-head"><button type="button" id="world-text-compose-cancel">← Back</button><strong>Write something</strong><button type="button" id="world-text-compose-next">Next</button></div><textarea id="world-text-compose-input" placeholder="What would you like to share?" aria-label="Write your post"></textarea></div>
@@ -2149,3 +2160,103 @@ document.addEventListener('click',function(e){
  if(!e.target.closest('#wi-thread-menu')&&!e.target.closest('#wi-thread-more'))document.getElementById('wi-thread-menu')?.classList.remove('open');
 },true);
 </script>
+
+<style id="worldserva-profile-redesign-v1">
+:root{--ws-profile-gold:#d6c29a;--ws-profile-gold-bright:#e7cf9f;--ws-profile-border:rgba(214,194,154,.2)}
+body.profile-view header{height:56px!important;min-height:56px!important;padding:0 14px!important;background:rgba(1,1,1,.85)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+body.profile-view .logo-area{display:none!important}
+body.profile-view header .menu-dots{margin-left:auto!important;order:3!important;min-width:44px;min-height:44px}
+body.profile-view .profile-menu{top:52px!important;left:auto!important;right:10px!important;width:min(320px,calc(100vw - 20px))!important;border:1px solid var(--ws-profile-border)!important;border-radius:14px!important;background:#090909!important}
+body.profile-view main{top:0!important}
+body.profile-view .profile-page{display:block!important;padding:0!important;background:#050505!important;scrollbar-width:thin}
+.profile-topbar{position:sticky;top:0;z-index:18;height:56px;display:flex;align-items:center;gap:14px;padding:0 14px;background:rgba(1,1,1,.85);border-bottom:1px solid rgba(214,194,154,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.profile-topbar button{width:44px;height:44px;border:0;background:transparent;color:var(--ws-profile-gold-bright);font:28px/1 Arial,sans-serif;cursor:pointer;border-radius:50%;touch-action:manipulation}
+.profile-topbar strong{font:600 15px/1.2 'Libre Baskerville',Georgia,serif;color:#f3e6cc;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
+.profile-topbar.title-visible strong{opacity:1;transform:none}
+.profile-topbar-spacer{flex:1}
+body.profile-view .profile-frame{max-width:920px!important;margin:0 auto!important;padding:0 0 36px!important}
+body.profile-view .profile-hero{height:120px!important;min-height:120px!important;border:0!important;border-radius:0!important;background:linear-gradient(120deg,#302719,#090909 58%,#4b3a20)!important;overflow:visible!important}
+body.profile-view .profile-video{border-radius:0!important;object-fit:cover!important}
+body.profile-view .profile-video-empty{border:0!important;background:linear-gradient(110deg,rgba(214,194,154,.09),transparent 55%)!important;color:rgba(238,220,184,.55)!important}
+body.profile-view .profile-avatar{left:18px!important;bottom:-44px!important;width:88px!important;height:88px!important;border:3px solid #050505!important;box-shadow:0 0 0 1px var(--ws-profile-gold)!important;background:#28231b!important}
+body.profile-view .profile-avatar img{object-fit:cover!important}
+body.profile-view .profile-details{padding:56px 18px 18px!important}
+.profile-identity{padding-bottom:16px}
+.profile-name-line{display:flex;align-items:center;gap:8px}
+body.profile-view .profile-details h2{margin:0!important;color:#f5ead6!important;font:600 clamp(21px,4vw,27px)/1.25 'Libre Baskerville',Georgia,serif!important}
+.profile-verified{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ws-profile-gold);color:#090909;font:bold 12px Arial,sans-serif}
+body.profile-view .profile-details #profile-display-username{margin:5px 0 9px!important;color:#bcae91!important;font:12px/1.4 Arial,sans-serif!important;letter-spacing:.3px}
+body.profile-view .profile-details #profile-display-bio{max-width:680px;margin:0 0 9px!important;color:#e3dccf!important;font:14px/1.55 Arial,sans-serif!important;white-space:pre-wrap}
+.profile-meta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+body.profile-view .profile-details .profile-meta a,body.profile-view .profile-meta span{color:var(--ws-profile-gold)!important;font:12px/1.4 Arial,sans-serif!important;text-decoration:none}
+.profile-stats{display:flex;gap:clamp(24px,8vw,58px);padding:14px 0;border-top:1px solid var(--ws-profile-border);border-bottom:1px solid var(--ws-profile-border)}
+.profile-stats div{display:flex;align-items:baseline;gap:6px}
+.profile-stats strong{color:#f1e5d0;font:600 16px Arial,sans-serif;font-variant-numeric:tabular-nums}
+.profile-stats span{color:#aa9b80;font:12px Arial,sans-serif}
+.profile-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;padding:16px 0}
+.profile-actions button{min-height:42px;border:1px solid var(--ws-profile-gold);border-radius:7px;background:var(--ws-profile-gold);color:#090909;font:600 13px Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+.profile-actions button:nth-child(2){background:transparent;color:var(--ws-profile-gold-bright)}
+.profile-actions button:disabled{opacity:.5;cursor:not-allowed}
+.profile-tabs{position:sticky;top:56px;z-index:12;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--ws-profile-border);background:rgba(5,5,5,.96);backdrop-filter:blur(12px)}
+.profile-tabs::-webkit-scrollbar{display:none}
+.profile-tabs button{flex:1 0 25%;min-width:76px;min-height:48px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:#a99c83;font:13px Arial,sans-serif;cursor:pointer}
+.profile-tabs button.active{border-bottom-color:var(--ws-profile-gold-bright);color:var(--ws-profile-gold-bright);font-weight:700}
+.profile-tab-panel{padding-top:14px}
+.profile-tab-panel[hidden]{display:none!important}
+.profile-post-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.profile-post-tile{position:relative;display:block;aspect-ratio:1/1;min-width:0;overflow:hidden;border:0;background:#17130e;color:#eee;cursor:pointer;text-align:left;padding:0}
+.profile-post-tile img,.profile-post-tile video{width:100%;height:100%;display:block;object-fit:cover}
+.profile-post-tile .profile-tile-text{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;padding:12px;color:#eee;font:12px/1.5 Arial,sans-serif;white-space:pre-wrap}
+.profile-empty-state{padding:34px 16px;text-align:center;color:#998d77;font:13px/1.5 Arial,sans-serif}
+.profile-about-panel{display:grid;gap:0}
+.profile-about-panel>div{padding:13px 0;border-bottom:1px solid rgba(214,194,154,.12)}
+.profile-about-panel span{color:#a99672;font:11px Arial,sans-serif;text-transform:uppercase;letter-spacing:1px}
+.profile-about-panel p{margin:6px 0 0;color:#e8ddca;font:14px/1.5 Arial,sans-serif;overflow-wrap:anywhere}
+@media(min-width:700px){body.profile-view .profile-frame{padding-inline:24px!important}.profile-post-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.profile-post-tile{aspect-ratio:1/1}}
+@media(max-width:420px){.profile-stats{gap:20px}.profile-stats div{gap:4px}.profile-stats strong{font-size:15px}.profile-stats span{font-size:11px}.profile-actions{gap:6px}.profile-actions button{font-size:12px}}
+</style>
+<script id="worldserva-profile-redesign-v1">
+(function(){
+ const root=document.querySelector('.profile-page');if(!root||root.dataset.redesignBound)return;root.dataset.redesignBound='1';
+ const $=id=>document.getElementById(id);
+ const topbar=$('profile-topbar'),title=$('profile-sticky-handle'),tabs=Array.from(root.querySelectorAll('[data-profile-tab]'));
+ function handleText(){const id=$('profile-display-username')?.textContent||'';const n=$('profile-display-name')?.textContent||'Profile';return id.startsWith('User ID:')?n+' · '+id:id||n;}
+ function updateTitle(){if(!topbar)return;const cover=$('profile-hero');const threshold=cover?cover.getBoundingClientRect().bottom<=topbar.getBoundingClientRect().bottom:root.scrollTop>100;topbar.classList.toggle('title-visible',threshold);title.textContent=handleText();}
+ root.addEventListener('scroll',updateTitle,{passive:true});window.addEventListener('resize',updateTitle,{passive:true});
+ $('profile-back-button')?.addEventListener('click',()=>document.querySelector('.bottom-nav .nav-btn:first-child')?.click());
+ function setTab(name){tabs.forEach(button=>{const active=button.dataset.profileTab===name;button.classList.toggle('active',active);button.setAttribute('aria-selected',active?'true':'false');});['posts','media','groups','about'].forEach(key=>{const panel=$('profile-tab-'+key);if(panel){panel.hidden=key!==name;panel.classList.toggle('active',key===name);}});if(name==='posts'||name==='media')renderTiles();}
+ tabs.forEach(button=>button.addEventListener('click',()=>setTab(button.dataset.profileTab)));
+ function renderTiles(){
+  const posts=Array.from(document.querySelectorAll('#world-post-feed .world-feed-post')).filter(item=>item.dataset.mine==='true');
+  const postGrid=$('profile-post-grid'),mediaGrid=$('profile-media-grid');if(!postGrid||!mediaGrid)return;
+  postGrid.replaceChildren();mediaGrid.replaceChildren();
+  let mediaCount=0;
+  posts.forEach(post=>{
+   const text=post.querySelector('.post-caption,.post-text-content')?.textContent||'';
+   const media=post.querySelector('img,video');const tile=document.createElement('button');tile.type='button';tile.className='profile-post-tile';tile.setAttribute('aria-label','Open your post');
+   if(media){const preview=document.createElement(media.tagName.toLowerCase());preview.src=media.currentSrc||media.src;if(preview.tagName==='VIDEO'){preview.muted=true;preview.playsInline=true;}tile.appendChild(preview);mediaCount++;const m=tile.cloneNode(true);m.addEventListener('click',()=>post.scrollIntoView({behavior:'smooth',block:'center'}));mediaGrid.appendChild(m);}
+   else{const caption=document.createElement('span');caption.className='profile-tile-text';caption.textContent=text||'Text post';tile.appendChild(caption);}
+   tile.addEventListener('click',()=>{if(!media)post.scrollIntoView({behavior:'smooth',block:'center'});else post.scrollIntoView({behavior:'smooth',block:'center'});});postGrid.appendChild(tile);
+  });
+  $('profile-post-count').textContent=String(posts.length);
+  $('profile-post-empty').hidden=posts.length>0;
+  $('profile-media-empty').hidden=mediaCount>0;
+ }
+ function syncAbout(){
+  const bio=$('profile-display-bio')?.textContent?.trim()||'';const website=$('profile-display-website');
+  $('profile-about-bio').textContent=bio||'No bio added yet.';
+  $('profile-about-website').textContent=website&&!website.hidden?website.href:'Not added';
+  $('profile-about-id').textContent=$('profile-display-username')?.textContent||'Unavailable';
+  title.textContent=handleText();
+ }
+ $('profile-message-action')?.addEventListener('click',()=>document.querySelector('.bottom-nav .nav-btn:nth-child(4)')?.click());
+ const share=async()=>{const url=location.origin+'/';try{if(navigator.share)await navigator.share({title:'WORLDSERVA profile',url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert('Profile link copied.');}else{prompt('Copy your profile link',url);}}catch(e){if(e.name!=='AbortError')console.warn('Profile share was not completed',e);}};
+ $('profile-share-action')?.addEventListener('click',share);
+ const shareMenu=$('menu-share-profile');if(shareMenu&&!shareMenu.dataset.profileShareBound){shareMenu.dataset.profileShareBound='1';shareMenu.addEventListener('click',share);}
+ const observer=new MutationObserver(()=>{renderTiles();syncAbout();updateTitle();});
+ observer.observe(document.querySelector('#world-post-feed')||root,{childList:true,subtree:true});
+ ['profile-display-name','profile-display-username','profile-display-bio','profile-display-website'].forEach(id=>{const el=$(id);if(el)new MutationObserver(syncAbout).observe(el,{childList:true,subtree:true,attributes:true,characterData:true});});
+ renderTiles();syncAbout();updateTitle();setTab('posts');
+})();
+</script>
+

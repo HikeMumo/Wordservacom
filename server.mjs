@@ -392,6 +392,11 @@ async function handle(req, res) {
         const id = String(input.requestId || '');
         const status = input.decision === 'accept' ? 'accepted' : input.decision === 'decline' ? 'declined' : '';
         if (!/^[0-9a-f-]{36}$/i.test(id) || !status) return send(res, 400, { error: 'Choose whether to accept or decline this request.' });
+        if (status === 'accepted') {
+          const accepted = await supa('/rest/v1/rpc/worldserva_accept_dm_request', 'POST', { p_request_id: id }, token);
+          if (!accepted.ok) return send(res, 400, { error: accepted.data?.message || 'This request is no longer pending or could not be accepted.' });
+          return send(res, 200, { ok:true, status:'accepted' });
+        }
         const updated = await supa('/rest/v1/worldserva_dm_requests?id=eq.' + id + '&recipient_id=eq.' + user.id + '&status=eq.pending', 'PATCH', { status, updated_at: new Date().toISOString() }, token);
         if (!updated.ok) return send(res, 400, { error: 'This request is no longer pending or could not be updated.' });
         if (!updated.data?.length) return send(res, 404, { error: 'Message request not found.' });

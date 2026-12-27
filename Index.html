@@ -1239,9 +1239,18 @@ $('wi-request-accept').addEventListener('click',async()=>{const c=current();if(!
    const names=choices.map((x,j)=>(j+1)+'. '+x.name).join('\n');
    const pick=prompt('Forward to conversation:\n'+names);const target=choices[Number(pick)-1];
    if(target){
-    if(target.serverRequestId||target.serverGroupId||target.serverChannelId){const forwarded='Forwarded: '+(m.text||m.mediaName||'Attachment');if(target.serverRequestId)await dmApi('/api/dm/messages',{requestId:target.serverRequestId,message:forwarded});else if(target.serverGroupId)await dmApi('/api/dm/group-messages',{groupId:target.serverGroupId,message:forwarded});else await dmApi('/api/dm/channel-messages',{channelId:target.serverChannelId,message:forwarded});await loadRemoteMessages(target);}
-    else{target.messages=target.messages||[];target.messages.push({...m,mine:true,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),reaction:'',forwarded:true});target.updated=Date.now();persist();renderList();}
-    toast('Message forwarded.');clearMessageSelection();
+    try{
+     if(target.serverRequestId||target.serverGroupId||target.serverChannelId){
+      if(target.serverRequestId&&(target.serverStatus!=='accepted'||target.blocked))throw new Error('That private conversation is not available for forwarding.');
+      if(target.serverChannelId&&!target.canPublish)throw new Error('You cannot publish to that broadcast channel.');
+      const forwarded='Forwarded: '+(m.text||m.mediaName||'Attachment');
+      if(target.serverRequestId)await dmApi('/api/dm/messages',{requestId:target.serverRequestId,message:forwarded});
+      else if(target.serverGroupId)await dmApi('/api/dm/group-messages',{groupId:target.serverGroupId,message:forwarded});
+      else await dmApi('/api/dm/channel-messages',{channelId:target.serverChannelId,message:forwarded});
+      await loadRemoteMessages(target);
+     }else{target.messages=target.messages||[];target.messages.push({...m,mine:true,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),reaction:'',forwarded:true});target.updated=Date.now();persist();renderList();}
+     toast('Message forwarded.');clearMessageSelection();
+    }catch(error){toast(error.message||'Message could not be forwarded.');}
    }else if(pick!==null)toast('Choose a valid conversation number.');
    return;
   }

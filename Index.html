@@ -1396,6 +1396,73 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
 })();
 </script>
 
+
+<script id="worldserva-search-and-navigation-repair">
+(function(){
+  'use strict';
+  const searchIcon=document.querySelector('header .search-icon');
+  const navItems=Array.from(document.querySelectorAll('.bottom-nav .nav-btn'));
+  navItems.forEach((item,index)=>{
+    item.setAttribute('role','button');
+    item.setAttribute('tabindex','0');
+    item.setAttribute('aria-label',['Home','WorldServa AI','Create','Inbox','Profile'][index]||'Navigation');
+    item.addEventListener('keydown',event=>{
+      if(event.key==='Enter'||event.key===' '){
+        event.preventDefault();
+        item.click();
+      }
+    });
+  });
+  if(!searchIcon)return;
+  searchIcon.setAttribute('role','button');
+  searchIcon.setAttribute('tabindex','0');
+  searchIcon.setAttribute('aria-label','Search WorldServa');
+  searchIcon.style.cursor='pointer';
+  const overlay=document.createElement('div');
+  overlay.id='ws-global-search';
+  overlay.setAttribute('aria-hidden','true');
+  overlay.innerHTML='<section role="dialog" aria-modal="true" aria-label="Search WorldServa"><div class="ws-search-head"><strong>Search WorldServa</strong><button type="button" class="ws-search-close" aria-label="Close search">×</button></div><input type="search" class="ws-search-input" placeholder="Search posts, people and conversations" autocomplete="off"><div class="ws-search-results" aria-live="polite"><p>Enter a name or keyword to search.</p></div></section>';
+  const style=document.createElement('style');
+  style.textContent='#ws-global-search{position:fixed;inset:0;z-index:2147483000;display:none;align-items:flex-start;justify-content:center;padding:12vh 14px 20px;background:#000c}#ws-global-search.open{display:flex}#ws-global-search section{width:min(620px,100%);max-height:75vh;overflow:auto;background:#090909;border:1px solid #D6C29A;border-radius:16px;padding:16px;color:#D6C29A;box-shadow:0 18px 60px #000b}#ws-global-search .ws-search-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}#ws-global-search button{background:transparent;border:1px solid #D6C29A66;border-radius:8px;color:#D6C29A;padding:7px 12px;cursor:pointer}#ws-global-search input{box-sizing:border-box;width:100%;min-height:46px;padding:12px;border:1px solid #D6C29A88;border-radius:10px;background:#15120d;color:#D6C29A;font:16px Arial,sans-serif}#ws-global-search .ws-search-results{display:grid;gap:8px;margin-top:12px}#ws-global-search .ws-search-result{display:block;width:100%;text-align:left;padding:12px;border:1px solid #D6C29A33;border-radius:9px;background:#11100d;color:#D6C29A;cursor:pointer}#ws-global-search .ws-search-result small{display:block;opacity:.7;margin-top:4px}#ws-global-search .ws-search-results p{opacity:.75;font:13px Arial,sans-serif}';
+  document.head.appendChild(style);
+  document.body.appendChild(overlay);
+  const input=overlay.querySelector('.ws-search-input');
+  const results=overlay.querySelector('.ws-search-results');
+  function close(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');}
+  function open(){overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');input.value='';results.innerHTML='<p>Enter a name or keyword to search.</p>';setTimeout(()=>input.focus(),0);}
+  function runSearch(){
+    const q=input.value.trim().toLocaleLowerCase();
+    results.replaceChildren();
+    if(!q){results.innerHTML='<p>Enter a name or keyword to search.</p>';return;}
+    const matches=[];
+    document.querySelectorAll('.world-feed-post').forEach(el=>{
+      const text=(el.innerText||'').toLocaleLowerCase();
+      if(text.includes(q))matches.push({label:(el.querySelector('.post-author')?.textContent||'Post')+' — '+(el.querySelector('.post-caption,.post-text-content')?.textContent||'').slice(0,100),detail:'Community post',target:el});
+    });
+    document.querySelectorAll('.wi-convo').forEach(el=>{
+      const text=(el.innerText||'').toLocaleLowerCase();
+      if(text.includes(q))matches.push({label:(el.innerText||'Conversation').trim().slice(0,140),detail:'Inbox conversation',target:el});
+    });
+    const profile=document.querySelector('.profile-details');
+    if(profile&&(profile.innerText||'').toLocaleLowerCase().includes(q))matches.push({label:(profile.innerText||'Profile').trim(),detail:'Your profile',target:profile});
+    if(!matches.length){const p=document.createElement('p');p.textContent='No matching posts, conversations or profile details were found in the content currently loaded on this device.';results.appendChild(p);return;}
+    matches.slice(0,30).forEach(match=>{
+      const button=document.createElement('button');button.type='button';button.className='ws-search-result';
+      const label=document.createElement('span');label.textContent=match.label;
+      const detail=document.createElement('small');detail.textContent=match.detail;
+      button.append(label,detail);
+      button.addEventListener('click',()=>{close();match.target.scrollIntoView({behavior:'smooth',block:'center'});});
+      results.appendChild(button);
+    });
+  }
+  searchIcon.addEventListener('click',open);
+  searchIcon.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});
+  input.addEventListener('input',runSearch);
+  overlay.querySelector('.ws-search-close').addEventListener('click',close);
+  overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&overlay.classList.contains('open'))close();});
+})();
+</script>
 </body>
 </html>
 

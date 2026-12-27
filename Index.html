@@ -883,7 +883,7 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
    closeProfileMenu();
    const body=document.createElement("div");body.style.cssText="display:grid;gap:9px;font:13px Arial,sans-serif;";
    const options=[
-    ["Edit profile","Update your name, biography and profile media.",()=>{document.getElementById("open-edit-profile")?.click();}],
+    ["Edit profile","Update your name, biography and profile media.",()=>{document.querySelector(".menu-dots")?.click();setTimeout(()=>document.getElementById("menu-edit-profile")?.click(),100);}],
     ["Inbox settings","Manage message requests, read receipts and message filters.",()=>{document.querySelectorAll(".bottom-nav .nav-btn")[3]?.click();setTimeout(()=>{document.getElementById("wi-settings-open")?.click();setTimeout(()=>document.getElementById("wi-open-settings-index")?.click(),100);},180);}],
     ["Privacy policy","Review how WorldServa handles account and platform data.",()=>location.href="/privacy"],
     ["Terms and conditions","Review the WorldServa terms.",()=>location.href="/terms"],

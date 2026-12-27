@@ -27,8 +27,10 @@ app = FastAPI(title="WorldServa AI Private Model Gateway", docs_url=None, redoc_
 
 
 class Message(BaseModel):
-    role: Literal["system", "user", "assistant"]
-    content: str | list[dict] = Field()
+    role: Literal["system", "user", "assistant", "tool"]
+    content: str | list[dict] | None = None
+    tool_calls: list[dict] | None = None
+    tool_call_id: str | None = None
 
 
 class ChatRequest(BaseModel):
@@ -83,8 +85,15 @@ async def chat(body: ChatRequest, authorization: str | None = Header(default=Non
     ollama_messages = []
     contains_images = False
     for item in body.messages:
+        if item.role == "assistant" and item.tool_calls:
+            ollama_messages.append({
+                "role": "assistant",
+                "content": item.content or "",
+                "tool_calls": item.tool_calls[:3],
+            })
+            continue
         if isinstance(item.content, str):
-            if not item.content.strip() or len(item.content) > 6000:
+            if not item.content.strip() or len(item.content) > 12000:
                 raise HTTPException(status_code=400, detail="Invalid message text.")
             ollama_messages.append({"role": item.role, "content": item.content})
             continue

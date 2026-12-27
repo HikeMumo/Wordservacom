@@ -486,6 +486,15 @@ async function handle(req, res) {
       }
       return send(res, 404, { error: 'Post endpoint not found.' });
     }
+    if (route === '/api/account/delete') {
+      const user=await getUser(req,res);
+      if(!user)return send(res,401,{error:'Sign in again before deleting your account.'});
+      if(input.confirmation!=='DELETE')return send(res,400,{error:'Type DELETE to confirm account removal.'});
+      const removed=await supa('/rest/v1/rpc/worldserva_delete_own_account','POST',{},user._worldservaAccessToken);
+      if(!removed.ok)return send(res,400,{error:'Your account could not be deleted. Please contact WorldServa support.'});
+      res.setHeader('Set-Cookie',COOKIE+'=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+      return send(res,200,{ok:true});
+    }
     if (route.startsWith('/api/dm/')) {
       const user = await getUser(req, res);
       if (!user) return send(res, 401, { error: 'Sign in to use WorldServa messaging.' });

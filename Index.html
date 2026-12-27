@@ -1336,7 +1336,7 @@ let editingMessageIndex=null,editMessageScrollTop=0;
  function createConversation(name,type,folderName,firstText,members){const c={id:'c'+Date.now()+Math.random().toString(16).slice(2,6),name,type:type||'person',folder:folderName||'Primary',messages:[],updated:Date.now(),time:'Now',members:members||[],unread:false,pinned:false,starred:false,muted:false,archived:false,priority:false,label:'',verified:false};if(firstText)c.messages.push({text:firstText,mine:true,time:'Now'});state.conversations.unshift(c);persist();return c;}
  root.querySelectorAll('.wi-chip').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('.wi-chip').forEach(x=>x.classList.toggle('active',x===b));priority=b.dataset.priority;renderList();}));
  $('wi-search-input').addEventListener('input',renderList);$('wi-back-list').addEventListener('click',closeThread);
- $('wi-new').addEventListener('click',()=>panel('wi-new-panel'));
+ // New message is now opened from the Inbox three-dots menu only.
  $('wi-menu-new').addEventListener('click',()=>{$('wi-dots-menu').classList.remove('open');panel('wi-new-panel');});$('wi-settings-open').addEventListener('click',()=>{$('wi-dots-menu').classList.toggle('open')});$('wi-open-settings-index').addEventListener('click',()=>{$('wi-dots-menu').classList.remove('open');panel('wi-settings-index-panel')});$('wi-open-inbox-settings').addEventListener('click',()=>{loadSettings();panel('wi-settings-panel')});
  const controls=$('wi-controls');if(controls)controls.addEventListener('click',()=>{loadSettings();panel('wi-settings-panel')});
  $('wi-choice-conversation').addEventListener('click',()=>panel('wi-conversation-panel'));$('wi-choice-group').addEventListener('click',()=>panel('wi-group-panel'));$('wi-choice-channel').addEventListener('click',()=>panel('wi-channel-panel'));
@@ -2079,3 +2079,32 @@ body:has(#world-inbox.open) .bottom-nav .nav-btn:nth-child(4) .icon{stroke:var(-
 #world-inbox .wi-send{min-width:58px;padding:0 14px;font:13px Arial,sans-serif;letter-spacing:.2px}
 #world-inbox #wi-back-list{font:12px Arial,sans-serif;padding:8px 10px;border:1px solid rgba(212,175,110,.2);border-radius:18px;color:#D4AF6E}
 </style>
+
+<style id="worldserva-inbox-menu-click-fix">
+#world-inbox .wi-head{position:relative;z-index:80}
+#world-inbox .wi-head-actions{position:relative;z-index:90}
+#world-inbox #wi-settings-open{position:relative;z-index:91;display:grid!important;place-items:center;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
+#world-inbox #wi-dots-menu{position:absolute;top:48px;right:12px;z-index:9999;pointer-events:auto;min-width:170px}
+#world-inbox #wi-dots-menu.open{display:block!important}
+#world-inbox #wi-dots-menu button{position:relative;z-index:10000;min-height:42px;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
+#world-inbox .wi-thread-head{position:relative;z-index:80}
+#world-inbox #wi-thread-more{position:relative;z-index:91;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
+#world-inbox #wi-thread-menu{position:relative;z-index:90;pointer-events:auto}
+#world-inbox #wi-thread-menu button{min-height:42px;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
+</style>
+<script id="worldserva-inbox-menu-failsafe">
+document.addEventListener('click',function(e){
+ const inbox=document.getElementById('world-inbox');
+ if(!inbox)return;
+ const topButton=e.target.closest('#wi-settings-open');
+ if(topButton){e.preventDefault();e.stopPropagation();const menu=document.getElementById('wi-dots-menu');if(menu)menu.classList.toggle('open');return;}
+ const newButton=e.target.closest('#wi-menu-new');
+ if(newButton){e.preventDefault();const menu=document.getElementById('wi-dots-menu');if(menu)menu.classList.remove('open');const panel=document.getElementById('wi-new-panel');if(panel)panel.classList.add('open');return;}
+ const settingsButton=e.target.closest('#wi-open-settings-index');
+ if(settingsButton){e.preventDefault();const menu=document.getElementById('wi-dots-menu');if(menu)menu.classList.remove('open');const panel=document.getElementById('wi-settings-index-panel');if(panel)panel.classList.add('open');return;}
+ const threadButton=e.target.closest('#wi-thread-more');
+ if(threadButton){e.preventDefault();const menu=document.getElementById('wi-thread-menu');if(menu)menu.classList.toggle('open');return;}
+ if(!e.target.closest('#wi-dots-menu')&&!e.target.closest('#wi-settings-open'))document.getElementById('wi-dots-menu')?.classList.remove('open');
+ if(!e.target.closest('#wi-thread-menu')&&!e.target.closest('#wi-thread-more'))document.getElementById('wi-thread-menu')?.classList.remove('open');
+},true);
+</script>

@@ -3,10 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "engines": {
-    "node": ">=20"
+    "node": ">=20.16.0"
   },
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test domains/test/*.test.mjs"
+  },
+  "dependencies": {
+    "mammoth": "1.13.1",
+    "pdf-parse": "2.4.5"
   }
 }

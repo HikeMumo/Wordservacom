@@ -351,6 +351,29 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,*::-webkit-scrollbar
         #world-inbox .wi-bottom-tools,
         #world-inbox .wi-thread-head,
         #world-inbox .wi-compose{flex-shrink:0}
+
+/* Shared community feed actions */
+.world-feed-post .post-author{position:absolute;top:16px;left:16px;z-index:5;padding:7px 10px;border-radius:18px;background:rgba(0,0,0,.62);color:#fff;font:12px Arial,sans-serif;backdrop-filter:blur(8px)}
+.world-feed-post .post-actions{position:absolute;right:14px;bottom:18px;z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.world-feed-post .post-more-button{width:42px;height:42px;border:1px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font:700 23px/1 Arial,sans-serif;cursor:pointer}
+.world-feed-post .post-action-menu{display:none;min-width:178px;padding:6px;background:rgba(8,8,8,.96);border:1px solid rgba(214,194,154,.65);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.55)}
+.world-feed-post .post-action-menu.open{display:grid;gap:2px}
+.world-feed-post .post-action-menu button{width:100%;padding:11px 12px;border:0;border-radius:7px;background:transparent;color:#fff;text-align:left;font:13px Arial,sans-serif;cursor:pointer}
+.world-feed-post .post-action-menu button:active{background:#29251e}
+.world-feed-post .post-action-menu button.delete-post-action{color:#ff9b9b}
+.world-feed-post .post-interaction-count{position:absolute;right:16px;bottom:70px;z-index:4;color:#fff;background:rgba(0,0,0,.62);border-radius:14px;padding:5px 9px;font:12px Arial,sans-serif}
+#world-post-comments-modal{display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.78);align-items:flex-end;justify-content:center;padding:12px}
+#world-post-comments-modal.open{display:flex}
+#world-post-comments-modal .comments-panel{width:min(620px,100%);max-height:min(78dvh,720px);display:flex;flex-direction:column;background:#090909;border:1px solid #8c7954;border-radius:16px;overflow:hidden;color:#fff}
+#world-post-comments-modal .comments-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #333}
+#world-post-comments-modal .comments-head button{background:transparent;border:0;color:#fff;font-size:26px}
+#world-post-comments-modal .comments-list{padding:12px 16px;overflow:auto;flex:1;min-height:100px}
+#world-post-comments-modal .post-comment{padding:10px 0;border-bottom:1px solid #292929;font:13px/1.5 Arial,sans-serif;overflow-wrap:anywhere}
+#world-post-comments-modal .post-comment strong{color:#d6c29a;margin-right:7px}
+#world-post-comments-modal .comments-compose{display:flex;gap:8px;padding:12px;border-top:1px solid #333}
+#world-post-comments-modal .comments-compose input{flex:1;min-width:0;background:#171717;border:1px solid #555;border-radius:22px;padding:11px 14px;color:#fff}
+#world-post-comments-modal .comments-compose button{background:#d6c29a;color:#080808;border:0;border-radius:22px;padding:0 16px;font-weight:700}
+
 </style>
 
 <style id="worldserva-text-editor-visibility-fix">
@@ -957,8 +980,33 @@ async function loadPostMedia(key){const db=await postDbPromise;return new Promis
 function readPostHistory(){try{const v=JSON.parse(localStorage.getItem(POST_META_KEY)||'[]');return Array.isArray(v)?v:[];}catch(_){return [];}}
 function writePostHistory(items){localStorage.setItem(POST_META_KEY,JSON.stringify(items));}
 function ensurePostFeed(){const main=document.querySelector('main');let feed=document.getElementById('world-post-feed');if(!feed){feed=document.createElement('section');feed.id='world-post-feed';feed.style.cssText='position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;width:100%;height:100%;padding:0;margin:0;';main.appendChild(feed);}return feed;}
-function renderPostRecord(record,blob){const feed=ensurePostFeed(),item=document.createElement('article');item.className='world-feed-post';item.dataset.category=record.category||'Spotlight';if(!blob)item.classList.add('text-only-post');if(record.text){const p=document.createElement('p');p.className=blob?'post-caption':'post-text-content';p.textContent=record.text;if(record.kind==='text'){const bg=record.background||'#000';p.style.cssText='background:'+bg+';color:'+(bg==='#ffffff'?'#000':'#fff')+';padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;font:18px/1.5 Times New Roman,serif';}item.appendChild(p);}if(record.kind==='text'&&record.caption){const cp=document.createElement('p');cp.className='post-caption';cp.textContent=record.caption;cp.style.cssText='margin:10px 0;padding:0;background:transparent;color:#fff;font:16px/1.5 Times New Roman,serif';item.appendChild(cp);}if(blob){const url=URL.createObjectURL(blob),m=document.createElement(record.mime&&record.mime.startsWith('video/')?'video':'img');m.src=url;if(m.tagName==='VIDEO'){m.controls=true;m.playsInline=true;}item.appendChild(m);}feed.prepend(item);}
-async function restorePostHistory(){try{const records=readPostHistory();for(const record of records){const blob=record.mediaKey?await loadPostMedia(record.mediaKey):null;renderPostRecord(record,blob);}filterFeed();}catch(err){console.error('Could not restore saved WORLDSERVA posts',err);}}
+function renderPostRecord(record,blob){
+ const feed=ensurePostFeed(),item=document.createElement('article');
+ item.className='world-feed-post';item.id='post-'+record.id;item.dataset.postId=record.id;item.dataset.category=record.category||'Spotlight';
+ item.dataset.mine=record.mine?'true':'false';if(!blob&&!record.mediaUrl)item.classList.add('text-only-post');
+ const author=document.createElement('div');author.className='post-author';author.textContent=record.mine?'You':'WorldServa ID '+(record.userNumber||'member');item.appendChild(author);
+ if(record.text){const p=document.createElement('p');p.className=(blob||record.mediaUrl)?'post-caption':'post-text-content';p.textContent=record.text;if(record.kind==='text'){const bg=record.background||'#000';p.style.cssText='background:'+bg+';color:'+(bg.toLowerCase()==='#ffffff'?'#000':'#fff')+';padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;font:18px/1.5 Times New Roman,serif';}item.appendChild(p);}
+ if(record.kind==='text'&&record.caption){const cp=document.createElement('p');cp.className='post-caption';cp.textContent=record.caption;cp.style.cssText='margin:10px 0;padding:0;background:transparent;color:#fff;font:16px/1.5 Times New Roman,serif';item.appendChild(cp);}
+ if(record.mediaUrl||blob){const m=document.createElement((record.mime||'').startsWith('video/')?'video':'img');m.src=record.mediaUrl||URL.createObjectURL(blob);if(m.tagName==='VIDEO'){m.controls=true;m.playsInline=true;}item.appendChild(m);}
+ const count=document.createElement('div');count.className='post-interaction-count';count.textContent=(record.likes||0)+' likes · '+((record.comments||[]).length)+' comments';item.appendChild(count);
+ const actions=document.createElement('div');actions.className='post-actions';
+ const more=document.createElement('button');more.type='button';more.className='post-more-button';more.setAttribute('aria-label','Post actions');more.textContent='⋮';actions.appendChild(more);
+ const menu=document.createElement('div');menu.className='post-action-menu';menu.innerHTML='<button type="button" data-action="like"></button><button type="button" data-action="comment">Comment / view comments</button><button type="button" data-action="share">Share post</button><button type="button" data-action="copy">Copy post link</button><button type="button" data-action="save">Save post</button>';
+ if(record.mine){const del=document.createElement('button');del.type='button';del.className='delete-post-action';del.dataset.action='delete';del.textContent='Delete post';menu.appendChild(del);}
+ menu.querySelector('[data-action="like"]').textContent=(record.likedByMe?'Unlike':'Like')+' · '+(record.likes||0);
+ actions.appendChild(menu);item.appendChild(actions);
+ feed.prepend(item);
+}
+async function restorePostHistory(){
+ try{
+  const response=await fetch('/api/posts',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-HTTP-Method-Override':'GET'},body:'{}'});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error||'Could not load the shared feed.');
+  const feed=ensurePostFeed();feed.innerHTML='';
+  for(const record of (payload.posts||[]))renderPostRecord(record,null);
+  filterFeed();
+ }catch(err){console.error('Could not restore shared WORLDSERVA posts',err);const feed=ensurePostFeed();if(!feed.children.length){const note=document.createElement('p');note.textContent='The community feed could not load. Please refresh to try again.';note.style.cssText='padding:24px;color:#fff;text-align:center';feed.appendChild(note);}}
+}
 
 function open(el){el.classList.add('open');el.setAttribute('aria-hidden','false')}function close(el){el.classList.remove('open');el.setAttribute('aria-hidden','true')}function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}cameraVideo.srcObject=null;if(faceStream){faceStream.getTracks().forEach(t=>t.stop());faceStream=null;}faceOverlayEnabled=false;faceOverlay.hidden=true;faceOverlay.srcObject=null;if(faceOption)faceOption.textContent='Face overlay: Off';if(recorder&&recorder.state==='recording')recorder.stop();}
 function openPost(kind='post',cat='Spotlight'){currentKind=kind;category.value=kind==='class'?'Classes':cat;postText.placeholder=kind==='class'?'Write the class title, details, or learning content…':'What would you like to share?';postText.value='';preview.innerHTML='';close(post);close(menu);openEditor()}
@@ -994,7 +1042,37 @@ document.getElementById('world-video-start').addEventListener('input',e=>{trimSt
 document.getElementById('world-video-end').addEventListener('input',e=>{trimEnd=Math.max(Number(e.target.value),trimStart+.1);e.target.value=trimEnd;document.getElementById('world-video-end-label').textContent=trimEnd.toFixed(1)+'s';if(editorVideo)editorVideo.currentTime=trimEnd;});
 async function exportEditedImage(){const im=document.getElementById('world-editor-image');if(!im||!editorMedia)return editorMedia;const shape=document.getElementById('world-crop-shape').value;const ratio=shape==='free'?im.naturalWidth/im.naturalHeight:eval(shape.replace(':','/'));let w=im.naturalWidth,h=im.naturalHeight;if(w/h>ratio)w=h*ratio;else h=w/ratio;const zoom=Number(document.getElementById('world-image-zoom').value)||1;w/=zoom;h/=zoom;const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(Number(document.getElementById('world-image-rotate').value)*Math.PI/180);x.drawImage(im,-w/2,-h/2,w,h);return await new Promise(resolve=>c.toBlob(b=>resolve(b||editorMedia),editorMedia.type||'image/jpeg',.94));}
 async function exportTrimmedVideo(){if(!editorVideo||trimStart<=0&&trimEnd>=editorVideo.duration)return editorMedia;const v=editorVideo;const capture=v.captureStream||v.mozCaptureStream;if(!capture||!window.MediaRecorder)return editorMedia;const stream=capture.call(v);let mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(!mime)return editorMedia;const chunks=[];const rec=new MediaRecorder(stream,{mimeType:mime});const done=new Promise(resolve=>{rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>resolve(new Blob(chunks,{type:mime}));});v.pause();v.currentTime=trimStart;await new Promise(resolve=>{v.onseeked=resolve;setTimeout(resolve,500)});rec.start();await v.play();await new Promise(resolve=>{const tick=()=>{if(v.currentTime>=trimEnd||v.ended){v.pause();if(rec.state!=='inactive')rec.stop();resolve();}else requestAnimationFrame(tick)};tick()});const out=await done;stream.getTracks().forEach(t=>t.stop());return out.size?out:editorMedia;}
-document.getElementById('world-editor-publish').addEventListener('click',async()=>{const btn=document.getElementById('world-editor-publish');btn.disabled=true;btn.textContent='Preparing…';try{const textBody=currentKind==='text'?(editorStage.querySelector('.world-editor-text-preview')?.innerText||postText.value).trim():editorText.value.trim();const caption=editorText.value.trim();const txt=currentKind==='text'?textBody:(caption||textBody);let media=editorMedia;if(media&&chosenMime.startsWith('image/'))media=await exportEditedImage();else if(media&&chosenMime.startsWith('video/'))media=await exportTrimmedVideo();const record={id:'post-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),category:category.value,kind:currentKind,text:txt,caption:currentKind==='text'?caption:'',background:document.getElementById('world-text-background')?.value||'#000',mime:chosenMime,createdAt:Date.now()};if(media){record.mediaKey=record.id;await savePostMedia(record.mediaKey,media);}const records=readPostHistory();records.unshift(record);writePostHistory(records.slice(0,100));renderPostRecord(record,media);filterFeed();postText.value='';chosenMedia=null;chosenMime='';preview.innerHTML='';closeEditor();close(post);}catch(err){alert('Could not save this post on this device. Please check available browser storage and try again.');console.error(err);}finally{btn.disabled=false;btn.textContent='Publish';}});
+document.getElementById('world-editor-publish').addEventListener('click',async()=>{
+ const btn=document.getElementById('world-editor-publish');btn.disabled=true;btn.textContent='Publishing…';
+ try{
+  const textBody=currentKind==='text'?(editorStage.querySelector('.world-editor-text-preview')?.innerText||postText.value).trim():editorText.value.trim();
+  const caption=editorText.value.trim();const txt=currentKind==='text'?textBody:(caption||textBody);
+  let media=editorMedia;if(media&&chosenMime.startsWith('image/'))media=await exportEditedImage();else if(media&&chosenMime.startsWith('video/'))media=await exportTrimmedVideo();
+  if(!txt&&!media)throw new Error('Write something or attach a photo/video before publishing.');
+  let mediaBase64='';
+  if(media){mediaBase64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Could not read the selected media.'));reader.readAsDataURL(media);});}
+  const response=await fetch('/api/posts',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({category:category.value,kind:currentKind,text:txt,caption:currentKind==='text'?caption:'',background:document.getElementById('world-text-background')?.value||'#000000',mime:chosenMime,mediaBase64})});
+  const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Your post could not be published.');
+  postText.value='';chosenMedia=null;chosenMime='';preview.innerHTML='';closeEditor();close(post);await restorePostHistory();
+ }catch(err){alert(err.message||'Could not publish this post. Please try again.');console.error('WORLDSERVA post publish failed',err);}
+ finally{btn.disabled=false;btn.textContent='Publish';}
+});
+
+
+function postApi(path,data){return fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(async r=>{const p=await r.json().catch(()=>({}));if(!r.ok)throw new Error(p.error||'Post action failed.');return p;});}
+function commentsModal(){let modal=document.getElementById('world-post-comments-modal');if(modal)return modal;modal=document.createElement('div');modal.id='world-post-comments-modal';modal.innerHTML='<section class="comments-panel" role="dialog" aria-modal="true" aria-label="Post comments"><div class="comments-head"><strong>Comments</strong><button type="button" aria-label="Close comments">×</button></div><div class="comments-list"></div><form class="comments-compose"><input maxlength="3000" placeholder="Write a comment…" required><button type="submit">Send</button></form></section>';document.body.appendChild(modal);modal.querySelector('.comments-head button').addEventListener('click',()=>modal.classList.remove('open'));modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});return modal;}
+async function openPostComments(item){const modal=commentsModal(),list=modal.querySelector('.comments-list'),form=modal.querySelector('form');modal.dataset.postId=item.dataset.postId;list.innerHTML='';const existing=item._postComments||[];if(!existing.length){const empty=document.createElement('p');empty.textContent='No comments yet. Start the conversation.';empty.style.cssText='color:#aaa;font:13px Arial,sans-serif';list.appendChild(empty);}existing.forEach(c=>{const row=document.createElement('div');row.className='post-comment';const name=document.createElement('strong');name.textContent=c.mine?'You':'WS ID '+c.userNumber;row.appendChild(name);row.appendChild(document.createTextNode(c.text));list.appendChild(row);});form.onsubmit=async e=>{e.preventDefault();const input=form.querySelector('input'),text=input.value.trim();if(!text)return;const button=form.querySelector('button');button.disabled=true;try{await postApi('/api/posts/comment',{postId:item.dataset.postId,text});input.value='';await restorePostHistory();const updated=document.querySelector('[data-post-id="'+item.dataset.postId+'"]');if(updated){updated._postComments=updated._postComments||[];await openPostComments(updated);}}catch(err){alert(err.message);}finally{button.disabled=false;}};modal.classList.add('open');}
+document.addEventListener('click',async e=>{
+ const more=e.target.closest('.post-more-button');if(more){const item=more.closest('.world-feed-post'),menu=item.querySelector('.post-action-menu');document.querySelectorAll('.post-action-menu.open').forEach(m=>{if(m!==menu)m.classList.remove('open')});menu.classList.toggle('open');return;}
+ const action=e.target.closest('.post-action-menu [data-action]');if(!action)return;const item=action.closest('.world-feed-post'),id=item.dataset.postId,kind=action.dataset.action;item.querySelector('.post-action-menu').classList.remove('open');
+ try{
+  if(kind==='like'){const button=action,liked=button.textContent.startsWith('Unlike');await postApi('/api/posts/like',{postId:id,liked:!liked});button.textContent=(liked?'Like':'Unlike')+' · '+(Number((button.textContent.match(/·\s*(\d+)/)||[])[1]||0)+(liked?-1:1));const count=item.querySelector('.post-interaction-count');if(count){const n=Number((count.textContent.match(/^(\d+)/)||[])[1]||0)+(liked?-1:1);count.textContent=n+' likes · '+((item._postComments||[]).length)+' comments';}}
+  else if(kind==='comment')await openPostComments(item);
+  else if(kind==='share'||kind==='copy'){const url=location.origin+'/#post-'+id;if(kind==='share'&&navigator.share)await navigator.share({title:'WORLDSERVA post',url});else{await navigator.clipboard.writeText(url);alert('Post link copied.');}}
+  else if(kind==='save'){const saved=JSON.parse(localStorage.getItem('worldserva-saved-posts')||'[]');if(!saved.includes(id))saved.push(id);localStorage.setItem('worldserva-saved-posts',JSON.stringify(saved));alert('Post saved.');}
+  else if(kind==='delete'){if(!confirm('Delete this post for everyone? This cannot be undone.'))return;await postApi('/api/posts/delete',{postId:id});item.remove();}
+ }catch(err){if(err.name!=='AbortError')alert(err.message||'That action could not be completed.');}
+});
 
 function filterFeed(){const active=document.querySelector('nav .nav-item.active');const tab=active?active.textContent.trim():'Spotlight';const feed=document.getElementById('world-post-feed');if(!feed)return;Array.from(feed.children).forEach(item=>{item.style.display=tab==='Favourites'?'none':(item.dataset.category===tab?'block':'none')});}
 restorePostHistory();document.querySelectorAll('nav .nav-item').forEach(t=>t.addEventListener('click',()=>setTimeout(filterFeed,0)));document.addEventListener('keydown',e=>{if(e.key==='Escape'){close(menu);close(post);stopCamera();close(cam)}});

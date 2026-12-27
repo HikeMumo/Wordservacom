@@ -411,10 +411,22 @@ async function handle(req, res) {
         const data = await response.json().catch(() => ({}));
         return { ok: response.ok, status: response.status, data };
       };
+      if (route === '/api/posts/groups' && req.method === 'GET') {
+        const memberships = await supa('/rest/v1/worldserva_group_members?user_id=eq.' + encodeURIComponent(user.id) + '&select=group_id', 'GET', undefined, token);
+        if (!memberships.ok) return send(res, 502, { error: 'Your groups could not be loaded.' });
+        const groupIds = [...new Set((memberships.data || []).map(x => x.group_id).filter(Boolean))];
+        if (!groupIds.length) return send(res, 200, { groups: [] });
+        const groups = await supa('/rest/v1/worldserva_groups?id=in.(' + groupIds.join(',') + ')&select=id,name&order=name.asc', 'GET', undefined, token);
+        if (!groups.ok) return send(res, 502, { error: 'Your groups could not be loaded.' });
+        return send(res, 200, { groups: groups.data || [] });
+      }
       if (route === '/api/posts' && req.headers['x-http-method-override'] === 'GET') {
         const posts = await supa('/rest/v1/worldserva_posts?select=id,user_id,category,kind,text,caption,background,mime,media_path,media_items,audience,group_name,reply_privacy,media_metadata,created_at&order=created_at.desc&limit=100', 'GET', undefined, token);
         if (!posts.ok) return send(res, 502, { error: 'Could not load the community feed.' });
-        const rows = posts.data || [];
+        const memberships = await supa('/rest/v1/worldserva_group_members?user_id=eq.' + encodeURIComponent(user.id) + '&select=group_id', 'GET', undefined, token);
+        if (!memberships.ok) return send(res, 502, { error: 'Your group visibility could not be checked.' });
+        const groupIds = new Set((memberships.data || []).map(x => x.group_id));
+        const rows = (posts.data || []).filter(p => p.audience === 'public' || p.user_id === user.id || (p.audience === 'group' && p.group_id && groupIds.has(p.group_id)));
         if (!rows.length) return send(res, 200, { posts: [] });
         const ids = rows.map(p => p.id);
         const users = [...new Set(rows.map(p => p.user_id))];
@@ -436,7 +448,7 @@ async function handle(req, res) {
             return mediaUrl ? {url:mediaUrl,mime:String(item.mime||''),altText:String(item.altText||''),coverFrame:Number(item.coverFrame||0),muted:Boolean(item.muted)} : null;
           }));
           const validItems = mediaItems.filter(Boolean);
-          return { id:p.id, userId:p.user_id, userNumber:numbers.get(p.user_id) || 'WorldServa member', mine:p.user_id===user.id, category:p.category, kind:p.kind, text:p.text, caption:p.caption, background:p.background, mime:p.mime, mediaUrl:validItems[0]?.url || null, mediaItems:validItems, audience:p.audience||'public', groupName:p.group_name||'', replyPrivacy:p.reply_privacy||'everyone', mediaMetadata:p.media_metadata||{}, createdAt:p.created_at,
+          return { id:p.id, userId:p.user_id, userNumber:numbers.get(p.user_id) || 'WorldServa member', mine:p.user_id===user.id, category:p.category, kind:p.kind, text:p.text, caption:p.caption, background:p.background, mime:p.mime, mediaUrl:validItems[0]?.url || null, mediaItems:validItems, audience:p.audience||'public', groupName:p.group_name||'', groupId:p.group_id||null, replyPrivacy:p.reply_privacy||'everyone', mediaMetadata:p.media_metadata||{}, createdAt:p.created_at,
             likes:(likes.data || []).filter(x => x.post_id===p.id).length,
             likedByMe:(likes.data || []).some(x => x.post_id===p.id && x.user_id===user.id),
             comments:(comments.data || []).filter(x => x.post_id===p.id).map(c => ({ id:c.id, userNumber:numbers.get(c.user_id) || 'WorldServa member', mine:c.user_id===user.id, text:c.body, createdAt:c.created_at })) };
@@ -450,7 +462,7 @@ async function handle(req, res) {
         const category = ['Classes','Spotlight','Alliance'].includes(input.category) ? input.category : 'Spotlight';
         const audience = ['public','followers','only_me','group'].includes(input.audience) ? input.audience : 'public';
         const replyPrivacy = ['everyone','followers','mentioned'].includes(input.replyPrivacy) ? input.replyPrivacy : 'everyone';
-        const groupName = String(input.groupName || '').trim().slice(0,120);
+        const groupName = String(input.groupName || '').trim().slice(0,120);\n        const groupId = /^[0-9a-f-]{36}$/i.test(String(input.groupId || '')) ? String(input.groupId) : null;\n        if (audience === 'followers') return send(res, 400, { error: 'Followers-only posts are not available until member follow relationships are enabled.' });\n        if (audience === 'group' && !groupId) return send(res, 400, { error: 'Choose one of your groups before posting to a group.' });\n        if (groupId) { const membership = await supa('/rest/v1/worldserva_group_members?group_id=eq.' + encodeURIComponent(groupId) + '&user_id=eq.' + encodeURIComponent(user.id) + '&select=group_id', 'GET', undefined, token); if (!membership.ok || !membership.data?.length) return send(res, 403, { error: 'You must be a member of the selected group to post there.' }); }
         const submittedItems = Array.isArray(input.mediaItems) ? input.mediaItems : (input.mediaBase64 ? [{mediaBase64:input.mediaBase64,mime:input.mime,altText:''}] : []);
         if (submittedItems.length > 4) return send(res, 400, { error: 'Choose up to four photos, or one video.' });
         if (submittedItems.some(x => String(x.mime || '').startsWith('video/')) && submittedItems.length > 1) return send(res, 400, { error: 'A video must be posted on its own.' });
@@ -475,7 +487,7 @@ async function handle(req, res) {
             user_id:user.id, category, kind, text, caption,
             background:String(input.background || '#000000').slice(0,32),
             mime:first?.mime || '', media_path:first?.path || null,
-            media_items:uploadedItems, audience, group_name:groupName,
+            media_items:uploadedItems, audience, group_name:groupName, group_id:audience === 'group' ? groupId : null,
             reply_privacy:replyPrivacy,
             media_metadata:input.mediaMetadata && typeof input.mediaMetadata === 'object' ? input.mediaMetadata : {}
           }, token);

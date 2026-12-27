@@ -69,7 +69,7 @@ function send(res, status, data, headers = {}) {
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=()',
     'Cross-Origin-Resource-Policy': 'same-origin',
-    'Content-Security-Policy': "default-src 'self'; object-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self' data:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests",
+    'Content-Security-Policy': `default-src 'self'; object-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'${SUPABASE_URL ? ' ' + new URL(SUPABASE_URL).origin + ' wss://' + new URL(SUPABASE_URL).host : ''}; font-src 'self' data:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests`,
     ...headers
   });
   res.end(body);
@@ -295,6 +295,10 @@ async function handle(req, res) {
       const profile = await supa('/rest/v1/worldserva_profiles?user_id=eq.' + encodeURIComponent(user.id) + '&select=user_number', 'GET', undefined, token);
       if (!profile.ok || !profile.data?.[0]) return send(res, 503, { error: 'Your WorldServa ID is not available yet.' });
       const myNumber = String(profile.data[0].user_number);
+      if (route === '/api/dm/realtime-auth') {
+        if (!SUPABASE_URL || !SUPABASE_KEY || !token) return send(res, 503, { error: 'Realtime messaging is not configured.' });
+        return send(res, 200, { url: SUPABASE_URL, anonKey: SUPABASE_KEY, accessToken: token });
+      }
       if (route === '/api/dm/lookup') {
         const number = String(input.userNumber || '').trim();
         if (!/^\d{6,18}$/.test(number)) return send(res, 400, { error: 'Enter a valid numeric WorldServa ID.' });

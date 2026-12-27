@@ -312,7 +312,7 @@ async function handle(req, res) {
         const name = String(input.name || '').trim();
         const numbers = Array.isArray(input.memberNumbers) ? [...new Set(input.memberNumbers.map(x => String(x).trim()).filter(Boolean))] : [];
         if (!name || name.length > 80) return send(res, 400, { error: 'Enter a group name of up to 80 characters.' });
-        if (numbers.length > 20 || numbers.some(n => !/^\\d{6,18}$/.test(n))) return send(res, 400, { error: 'Enter up to 20 valid numeric WorldServa IDs.' });
+        if (numbers.length > 20 || numbers.some(n => !/^\d{6,18}$/.test(n))) return send(res, 400, { error: 'Enter up to 20 valid numeric WorldServa IDs.' });
         const ids = new Set([user.id]);
         for (const number of numbers) {
           if (number === myNumber) continue;

@@ -730,7 +730,6 @@ async function handle(req, res) {
         console.error('WorldServa AI private model request failed:', error.name);
         return send(res, 502, { error: error.name === 'TimeoutError' ? 'WorldServa AI took too long to respond. Please retry.' : 'WorldServa AI is temporarily unavailable.' });
       }
-      }
     }
     if (route.startsWith('/api/v1/domains/')) {
       const user = await getUser(req, res);

@@ -492,7 +492,134 @@ async function handle(req, res) {
       const token = user._worldservaAccessToken;
       const profile = await supa('/rest/v1/worldserva_profiles?user_id=eq.' + encodeURIComponent(user.id) + '&select=user_number', 'GET', undefined, token);
       if (!profile.ok || !profile.data?.[0]) return send(res, 503, { error: 'Your WorldServa ID is not available yet.' });
+
       const myNumber = String(profile.data[0].user_number);
+      if (route === '/api/dm/preferences') {
+        if (req.headers['x-http-method-override'] === 'GET') {
+          const rows = await supa('/rest/v1/worldserva_dm_preferences?owner_id=eq.' + user.id + '&select=conversation_type,conversation_id,pinned,starred,muted,archived,hidden,restricted,label,contact_name,updated_at', 'GET', undefined, token);
+          if (!rows.ok) return send(res, 502, { error:'Inbox preferences could not be loaded.' });
+          return send(res, 200, { preferences:rows.data || [] });
+        }
+        const type = String(input.conversationType || '');
+        const id = String(input.conversationId || '');
+        if (!['dm','group','channel'].includes(type) || !/^[0-9a-f-]{36}$/i.test(id)) return send(res,400,{error:'Choose a valid conversation.'});
+        const fields = { owner_id:user.id, conversation_type:type, conversation_id:id,
+          pinned:!!input.pinned, starred:!!input.starred, muted:!!input.muted,
+          archived:!!input.archived, hidden:!!input.hidden, restricted:!!input.restricted,
+          label:String(input.label || '').slice(0,60), contact_name:String(input.contactName || '').slice(0,60), updated_at:new Date().toISOString() };
+        const saved = await supa('/rest/v1/worldserva_dm_preferences?on_conflict=owner_id,conversation_type,conversation_id','POST',fields,token,'resolution=merge-duplicates,return=representation');
+        if (!saved.ok) return send(res,400,{error:'Inbox preferences could not be saved.'});
+        return send(res,200,{ok:true,preference:saved.data?.[0] || fields});
+      }
+      if (route === '/api/dm/settings') {
+        if (req.headers['x-http-method-override'] === 'GET') {
+          const rows=await supa('/rest/v1/worldserva_inbox_settings?user_id=eq.'+user.id+'&select=who_can_message,read_receipts,push_enabled,keyword_filter,blocked_keywords,greeting,away_message','GET',undefined,token);
+          return send(res,200,{settings:rows.data?.[0] || null});
+        }
+        const settings={user_id:user.id,who_can_message:['Everyone','Followers only','No one'].includes(input.whoCanMessage)?input.whoCanMessage:'Followers only',
+          read_receipts:input.readReceipts!==false,push_enabled:!!input.pushEnabled,keyword_filter:input.keywordFilter!==false,
+          blocked_keywords:String(input.blockedKeywords||'').slice(0,1000),greeting:String(input.greeting||'').slice(0,500),away_message:String(input.awayMessage||'').slice(0,500),updated_at:new Date().toISOString()};
+        const saved=await supa('/rest/v1/worldserva_inbox_settings?on_conflict=user_id','POST',settings,token,'resolution=merge-duplicates,return=representation');
+        if(!saved.ok)return send(res,400,{error:'Inbox settings could not be saved.'});
+        return send(res,200,{ok:true,settings:saved.data?.[0]||settings});
+      }
+      if (route === '/api/dm/channels') {
+        if (req.headers['x-http-method-override'] === 'GET') {
+          const memberships=await supa('/rest/v1/worldserva_channel_members?user_id=eq.'+user.id+'&select=channel_id,role&order=joined_at.desc','GET',undefined,token);
+          if(!memberships.ok)return send(res,502,{error:'Your channels could not be loaded.'});
+          const ids=(memberships.data||[]).map(x=>x.channel_id);
+          if(!ids.length)return send(res,200,{channels:[]});
+          const channels=await supa('/rest/v1/worldserva_channels?id=in.('+ids.join(',')+')&select=id,name,description,owner_id,created_at,updated_at&order=updated_at.desc','GET',undefined,token);
+          if(!channels.ok)return send(res,502,{error:'Your channels could not be loaded.'});
+          return send(res,200,{channels:channels.data||[]});
+        }
+        const name=String(input.name||'').trim(),description=String(input.description||'').trim();
+        const numbers=Array.isArray(input.memberNumbers)?[...new Set(input.memberNumbers.map(x=>String(x).trim()).filter(Boolean))]:[];
+        if(!name||name.length>80||description.length>1000||numbers.length>100||numbers.some(n=>!/^\\d{6,18}$/.test(n)))return send(res,400,{error:'Enter a valid channel name, description and up to 100 numeric WorldServa IDs.'});
+        const created=await supa('/rest/v1/worldserva_channels','POST',{name,description,owner_id:user.id},token);
+        if(!created.ok||!created.data?.[0]?.id)return send(res,400,{error:'The broadcast channel could not be created.'});
+        const channelId=created.data[0].id;
+        const memberIds=new Set([user.id]);
+        for(const number of numbers){if(number===myNumber)continue;const found=await supa('/rest/v1/rpc/worldserva_lookup_user_number','POST',{p_user_number:number},token);if(!found.ok||!found.data?.[0]?.user_id)return send(res,404,{error:'WorldServa ID not found: '+number});memberIds.add(found.data[0].user_id);}
+        const added=await supa('/rest/v1/worldserva_channel_members','POST',[...memberIds].map(id=>({channel_id:channelId,user_id:id,role:id===user.id?'owner':'subscriber'})),token);
+        if(!added.ok)return send(res,400,{error:'Channel created but its members could not be added.'});
+        return send(res,200,{ok:true,channel:created.data[0]});
+      }
+      if (route === '/api/dm/channel-messages') {
+        const id=String(input.channelId||'');
+        if(!/^[0-9a-f-]{36}$/i.test(id))return send(res,400,{error:'Choose a valid channel.'});
+        if(req.headers['x-http-method-override']==='GET'){
+          const rows=await supa('/rest/v1/worldserva_channel_messages?channel_id=eq.'+id+'&select=id,sender_id,body,created_at&order=created_at.asc&limit=200','GET',undefined,token);
+          if(!rows.ok)return send(res,403,{error:'You are not a member of this channel.'});
+          return send(res,200,{messages:(rows.data||[]).map(m=>({id:m.id,mine:m.sender_id===user.id,text:m.body,createdAt:m.created_at}))});
+        }
+        const body=String(input.message||'').trim();
+        if(!body||body.length>5000)return send(res,400,{error:'Write a channel post of up to 5,000 characters.'});
+        const created=await supa('/rest/v1/worldserva_channel_messages','POST',{channel_id:id,sender_id:user.id,body},token);
+        if(!created.ok)return send(res,403,{error:'Only channel owners and admins can publish.'});
+        return send(res,200,{ok:true,messageId:created.data?.[0]?.id||null});
+      }
+      if (route === '/api/dm/message-action') {
+        const id=String(input.messageId||''),type=String(input.conversationType||''),action=String(input.action||'');
+        if(!/^[0-9a-f-]{36}$/i.test(id)||!['dm','group'].includes(type)||!['edit','delete-everyone','delete-me'].includes(action))return send(res,400,{error:'Invalid message action.'});
+        const table=type==='dm'?'worldserva_dm_messages':'worldserva_group_messages';
+        const hideTable=type==='dm'?'worldserva_dm_message_hides':'worldserva_group_message_hides';
+        const found=await supa('/rest/v1/'+table+'?id=eq.'+id+'&select=id,sender_id','GET',undefined,token);
+        if(!found.ok||!found.data?.[0])return send(res,404,{error:'Message not found or you do not have access.'});
+        if(action==='delete-me'){
+          const hidden=await supa('/rest/v1/'+hideTable,'POST',{message_id:id,user_id:user.id},token,'resolution=ignore-duplicates,return=minimal');
+          if(!hidden.ok)return send(res,400,{error:'Message could not be hidden from your Inbox.'});
+          return send(res,200,{ok:true});
+        }
+        if(found.data[0].sender_id!==user.id)return send(res,403,{error:'You can change only messages you sent.'});
+        if(action==='delete-everyone'){
+          const removed=await supa('/rest/v1/'+table+'?id=eq.'+id+'&sender_id=eq.'+user.id,'DELETE',undefined,token,'return=representation');
+          if(!removed.ok||!removed.data?.length)return send(res,400,{error:'Message could not be deleted for everyone.'});
+          return send(res,200,{ok:true});
+        }
+        const body=String(input.message||'').trim();
+        if(!body||body.length>5000)return send(res,400,{error:'Edited message must contain up to 5,000 characters.'});
+        const updated=await supa('/rest/v1/'+table+'?id=eq.'+id+'&sender_id=eq.'+user.id,'PATCH',{body,edited_at:new Date().toISOString()},token);
+        if(!updated.ok||!updated.data?.length)return send(res,400,{error:'Message could not be edited.'});
+        return send(res,200,{ok:true});
+      }
+      if (route === '/api/dm/conversation-action') {
+        const id=String(input.conversationId||''),type=String(input.conversationType||''),action=String(input.action||'');
+        if(!/^[0-9a-f-]{36}$/i.test(id)||!['dm','group','channel'].includes(type)||!['block','unblock','report','restrict','delete','preference'].includes(action))return send(res,400,{error:'Invalid conversation action.'});
+        if(type!=='dm'&&['block','unblock','report'].includes(action))return send(res,400,{error:'This action is available only for private conversations.'});
+        if(type==='dm'){
+          const reqRow=await supa('/rest/v1/worldserva_dm_requests?id=eq.'+id+'&select=id,sender_id,recipient_id','GET',undefined,token);
+          const row=reqRow.data?.[0];if(!row||![row.sender_id,row.recipient_id].includes(user.id))return send(res,404,{error:'Conversation not found.'});
+          const peer=row.sender_id===user.id?row.recipient_id:row.sender_id;
+          if(action==='block'||action==='unblock'){
+            const result=action==='block'
+              ?await supa('/rest/v1/worldserva_dm_blocks','POST',{owner_id:user.id,blocked_user_id:peer},token,'resolution=ignore-duplicates,return=minimal')
+              :await supa('/rest/v1/worldserva_dm_blocks?owner_id=eq.'+user.id+'&blocked_user_id=eq.'+peer,'DELETE',undefined,token,'return=minimal');
+            if(!result.ok)return send(res,400,{error:'Block setting could not be updated.'});
+            return send(res,200,{ok:true});
+          }
+          if(action==='report'){
+            const reason=String(input.reason||'Other').slice(0,500);
+            const result=await supa('/rest/v1/worldserva_dm_reports','POST',{reporter_id:user.id,reported_user_id:peer,request_id:id,reason},token);
+            if(!result.ok)return send(res,400,{error:'Report could not be submitted.'});
+            return send(res,200,{ok:true});
+          }
+        }
+        const prefs=await supa('/rest/v1/worldserva_dm_preferences?owner_id=eq.'+user.id+'&conversation_type=eq.'+type+'&conversation_id=eq.'+id+'&select=*','GET',undefined,token);
+        const current=prefs.data?.[0]||{};
+        const fields={owner_id:user.id,conversation_type:type,conversation_id:id,pinned:!!(input.pinned??current.pinned),starred:!!(input.starred??current.starred),muted:!!(input.muted??current.muted),archived:!!(input.archived??current.archived),hidden:action==='delete'?true:!!(input.hidden??current.hidden),restricted:action==='restrict'?!current.restricted:!!(input.restricted??current.restricted),label:String(input.label??current.label??'').slice(0,60),contact_name:String(input.contactName??current.contact_name??'').slice(0,60),updated_at:new Date().toISOString()};
+        const saved=await supa('/rest/v1/worldserva_dm_preferences?on_conflict=owner_id,conversation_type,conversation_id','POST',fields,token,'resolution=merge-duplicates,return=representation');
+        if(!saved.ok)return send(res,400,{error:'Conversation settings could not be saved.'});
+        return send(res,200,{ok:true,preference:saved.data?.[0]||fields});
+      }
+      if (route === '/api/dm/media-url') {
+        const path=String(input.path||'');
+        if(!/^[0-9a-f-]{36}\\/[A-Za-z0-9._-]{1,180}$/i.test(path))return send(res,400,{error:'Invalid attachment path.'});
+        const signed=await fetch(SUPABASE_URL+'/storage/v1/object/sign/worldserva-messages/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});
+        const data=await signed.json().catch(()=>({}));
+        if(!signed.ok||!data.signedURL)return send(res,403,{error:'This attachment is unavailable or you do not have access.'});
+        return send(res,200,{url:new URL(data.signedURL,SUPABASE_URL).toString()});
+      }
       if (route === '/api/dm/realtime-auth') {
         if (!SUPABASE_URL || !SUPABASE_KEY || !token) return send(res, 503, { error: 'Realtime messaging is not configured.' });
         return send(res, 200, { url: SUPABASE_URL, anonKey: SUPABASE_KEY, accessToken: token, userId: user.id });
@@ -540,13 +667,15 @@ async function handle(req, res) {
         const id = String(input.groupId || '');
         if (!/^[0-9a-f-]{36}$/i.test(id)) return send(res, 400, { error: 'Choose a valid group.' });
         if (req.headers['x-http-method-override'] === 'GET') {
-          const rows = await supa('/rest/v1/worldserva_group_messages?group_id=eq.' + id + '&select=id,sender_id,body,created_at&order=created_at.asc&limit=200', 'GET', undefined, token);
+          const rows = await supa('/rest/v1/worldserva_group_messages?group_id=eq.' + id + '&select=id,sender_id,body,created_at,message_type,media_path,media_mime,media_name,edited_at&order=created_at.asc&limit=200', 'GET', undefined, token);
           if (!rows.ok) return send(res, 403, { error: 'You are not a member of this group.' });
-          return send(res, 200, { messages:(rows.data||[]).map(m=>({ id:m.id, mine:m.sender_id===user.id, text:m.body, createdAt:m.created_at })) });
+          const hides=await supa('/rest/v1/worldserva_group_message_hides?user_id=eq.'+user.id+'&select=message_id','GET',undefined,token);
+          const hidden=new Set((hides.data||[]).map(x=>x.message_id));
+          return send(res, 200, { messages:(rows.data||[]).filter(m=>!hidden.has(m.id)).map(m=>({ id:m.id, mine:m.sender_id===user.id, text:m.body, createdAt:m.created_at, messageType:m.message_type, mediaPath:m.media_path, mediaMime:m.media_mime, mediaName:m.media_name, editedAt:m.edited_at })) });
         }
-        const body = String(input.message || '').trim();
+        const body = String(input.message || (input.mediaPath ? '[Attachment]' : '')).trim();
         if (!body || body.length > 5000) return send(res, 400, { error: 'Write a message of up to 5,000 characters.' });
-        const created = await supa('/rest/v1/worldserva_group_messages', 'POST', { group_id:id, sender_id:user.id, body }, token);
+        const created = await supa('/rest/v1/worldserva_group_messages', 'POST', { group_id:id, sender_id:user.id, body, message_type:['image','video','file','audio'].includes(input.messageType)?input.messageType:'text', media_path:input.mediaPath||null, media_mime:input.mediaMime||null, media_name:input.mediaName||null }, token);
         if (!created.ok) return send(res, 403, { error: 'You can send messages only in a group you belong to.' });
         return send(res, 200, { ok:true, messageId:created.data?.[0]?.id || null });
       }
@@ -567,6 +696,10 @@ async function handle(req, res) {
         if (!found.ok || !Array.isArray(found.data) || !found.data[0]) return send(res, 404, { error: 'No WorldServa account was found for that ID.' });
         const recipientId = found.data[0].user_id;
         if (recipientId === user.id) return send(res, 400, { error: 'You cannot send a request to yourself.' });
+        const blocks=await supa('/rest/v1/worldserva_dm_blocks?or=(and(owner_id.eq.'+user.id+',blocked_user_id.eq.'+recipientId+'),and(owner_id.eq.'+recipientId+',blocked_user_id.eq.'+user.id+'))&select=owner_id&limit=1','GET',undefined,token);
+        if(blocks.data?.length)return send(res,403,{error:'A message request cannot be sent because one account has blocked the other.'});
+        const recipientSettings=await supa('/rest/v1/worldserva_inbox_settings?user_id=eq.'+recipientId+'&select=who_can_message','GET',undefined,token);
+        if(recipientSettings.data?.[0]?.who_can_message==='No one')return send(res,403,{error:'This member is not accepting message requests.'});
         const prior = await supa('/rest/v1/worldserva_dm_requests?select=id,status&or=(and(sender_id.eq.' + user.id + ',recipient_id.eq.' + recipientId + '),and(sender_id.eq.' + recipientId + ',recipient_id.eq.' + user.id + '))&order=created_at.desc&limit=1', 'GET', undefined, token);
         if (!prior.ok) return send(res, 502, { error: 'Could not check existing message requests.' });
         if (prior.data?.[0]?.status === 'pending') return send(res, 409, { error: 'A message request is already pending between these accounts.' });
@@ -608,13 +741,20 @@ async function handle(req, res) {
         const id = String(input.requestId || '');
         if (!/^[0-9a-f-]{36}$/i.test(id)) return send(res, 400, { error: 'Choose a valid conversation.' });
         if (req.headers['x-http-method-override'] === 'GET') {
-          const rows = await supa('/rest/v1/worldserva_dm_messages?request_id=eq.' + id + '&select=id,sender_id,body,created_at&order=created_at.asc&limit=200', 'GET', undefined, token);
+          const rows = await supa('/rest/v1/worldserva_dm_messages?request_id=eq.' + id + '&select=id,sender_id,body,created_at,message_type,media_path,media_mime,media_name,edited_at&order=created_at.asc&limit=200', 'GET', undefined, token);
           if (!rows.ok) return send(res, 403, { error: 'Messages are available only after the request is accepted.' });
-          return send(res, 200, { messages:(rows.data||[]).map(m=>({ id:m.id, mine:m.sender_id===user.id, text:m.body, createdAt:m.created_at })) });
+          const hides=await supa('/rest/v1/worldserva_dm_message_hides?user_id=eq.'+user.id+'&select=message_id','GET',undefined,token);
+          const hidden=new Set((hides.data||[]).map(x=>x.message_id));
+          return send(res, 200, { messages:(rows.data||[]).filter(m=>!hidden.has(m.id)).map(m=>({ id:m.id, mine:m.sender_id===user.id, text:m.body, createdAt:m.created_at, messageType:m.message_type, mediaPath:m.media_path, mediaMime:m.media_mime, mediaName:m.media_name, editedAt:m.edited_at })) });
         }
-        const body = String(input.message || '').trim();
+        const body = String(input.message || (input.mediaPath ? '[Attachment]' : '')).trim();
         if (!body || body.length > 5000) return send(res, 400, { error: 'Write a message of up to 5,000 characters.' });
-        const created = await supa('/rest/v1/worldserva_dm_messages', 'POST', { request_id:id, sender_id:user.id, body }, token);
+        const requestRow=await supa('/rest/v1/worldserva_dm_requests?id=eq.'+id+'&select=sender_id,recipient_id,status','GET',undefined,token);
+        const peer=requestRow.data?.[0]?(requestRow.data[0].sender_id===user.id?requestRow.data[0].recipient_id:requestRow.data[0].sender_id):null;
+        if(!peer||requestRow.data[0].status!=='accepted')return send(res,403,{error:'This conversation is not accepted.'});
+        const blocked=await supa('/rest/v1/worldserva_dm_blocks?or=(and(owner_id.eq.'+user.id+',blocked_user_id.eq.'+peer+'),and(owner_id.eq.'+peer+',blocked_user_id.eq.'+user.id+'))&select=owner_id&limit=1','GET',undefined,token);
+        if(blocked.data?.length)return send(res,403,{error:'Messaging is unavailable because one account has blocked the other.'});
+        const created = await supa('/rest/v1/worldserva_dm_messages', 'POST', { request_id:id, sender_id:user.id, body, message_type:['image','video','file','audio'].includes(input.messageType)?input.messageType:'text', media_path:input.mediaPath||null, media_mime:input.mediaMime||null, media_name:input.mediaName||null }, token);
         if (!created.ok) return send(res, 403, { error: 'You can send messages only in an accepted conversation.' });
         return send(res, 200, { ok:true, messageId:created.data?.[0]?.id || null });
       }

@@ -954,17 +954,26 @@ async function handle(req, res) {
       return send(res, 200, { ok: true, confirmationRequired: true, message: 'Enter the verification code sent to your email address.' });
     }
     if (route === '/api/password-reset-request') {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(res, 400, { error: 'Enter a valid email address.' });
-      const redirect = PUBLIC_APP_URL + '/auth/confirm?mode=reset';
-      const result = await supa('/auth/v1/recover?redirect_to=' + encodeURIComponent(redirect), 'POST', { email });
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return send(res, 400, { error: 'Enter a valid email address.' });
+      const result = await supa('/auth/v1/recover', 'POST', { email });
       if (!result.ok) return send(res, result.status === 429 ? 429 : 400, { error: result.data.msg || result.data.message || 'We could not request a password reset. Please try again later.' });
-      return send(res, 200, { ok: true, message: 'If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.' });
+      return send(res, 200, { ok: true, message: 'If an account exists for this email, a verification code has been sent.' });
+    }
+    if (route === '/api/password-reset-verify') {
+      const token = String(input.token || '').replace(/\\s/g, '');
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !/^\\d{6}$/.test(token)) return send(res, 400, { error: 'Enter a valid email address and six-digit code.' });
+      const result = await supa('/auth/v1/verify', 'POST', { email, token, type: 'recovery' });
+      if (!result.ok || !result.data.access_token || !result.data.refresh_token) return send(res, 400, { error: result.data.msg || result.data.message || 'That code is invalid or expired. Request a new code.' });
+      const verified = await supa('/auth/v1/user', 'GET', undefined, result.data.access_token);
+      if (!verified.ok || !verified.data?.id || !verified.data.email_confirmed_at) return send(res, 403, { error: 'Email verification could not be confirmed. Request a new code.' });
+      saveSession(res, result.data, undefined, false);
+      return send(res, 200, { ok: true, verified: true });
     }
     if (route === '/api/update-password') {
       const nextPassword = String(input.password || '');
       if (nextPassword !== String(input.confirmPassword || '')) return send(res, 400, { error: 'Your passwords do not match.' });
-      if (nextPassword.length < 12 || !/[a-z]/.test(nextPassword) || !/[A-Z]/.test(nextPassword) || !/[0-9]/.test(nextPassword) || !/[^A-Za-z0-9]/.test(nextPassword)) {
-        return send(res, 400, { error: 'Use at least 12 characters with uppercase, lowercase, a number and a symbol.' });
+      if (nextPassword.length < 8 || !/[0-9]|[^A-Za-z0-9]/.test(nextPassword)) {
+        return send(res, 400, { error: 'Use at least 8 characters and include a number or symbol.' });
       }
       const user = await getUser(req, res);
       if (!user) return send(res, 401, { error: 'Your password reset session has expired. Request a new reset link.' });

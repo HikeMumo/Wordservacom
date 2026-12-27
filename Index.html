@@ -1134,7 +1134,7 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
     :c.serverChannelId?await dmApi('/api/dm/channel-messages',{channelId:c.serverChannelId},'GET')
     :await dmApi('/api/dm/messages',{requestId:c.serverRequestId},'GET');
    const initial=c.serverStatus==='pending'&&c.initialMessage?{text:c.initialMessage,mine:c.initialMine,time:'Request'}:null;
-   c.messages=(result.messages||[]).map(m=>({id:m.id,text:m.text,mine:m.mine,time:new Date(m.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),messageType:m.messageType||'text',mediaPath:m.mediaPath||'',mediaMime:m.mediaMime||'',mediaName:m.mediaName||'',editedAt:m.editedAt||null}));
+   c.messages=(result.messages||[]).map(m=>({id:m.id,text:m.text,mine:m.mine,time:new Date(m.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),messageType:m.messageType||'text',mediaPath:m.mediaPath||'',mediaMime:m.mediaMime||'',mediaName:m.mediaName||'',editedAt:m.editedAt||null,read:!!m.read}));
    if(initial)c.messages.unshift(initial);
    renderMessages();
   }catch(e){toast(e.message);}

@@ -1421,7 +1421,7 @@ $('wi-save-info').addEventListener('click',()=>{const c=current();if(!c)return;c
   folder=tab.dataset.folder;
   folderBar.querySelectorAll('.wi-tab').forEach(x=>{const active=x===tab;x.classList.toggle('active',active);x.setAttribute('aria-selected',active?'true':'false');x.setAttribute('tabindex',active?'0':'-1');});
   renderList();
-  if(['All','Primary','Requests','Filtered'].includes(folder))refreshRemote();
+  refreshRemote();
  },true);
  // Inbox is opened only by the existing Inbox item; other navigation is untouched.
  const nav=document.querySelectorAll('.bottom-nav .nav-btn');if(nav[3]){nav[3].addEventListener('click',function(event){event.preventDefault();event.stopImmediatePropagation();openInbox();},true);nav[3].setAttribute('role','button');nav[3].setAttribute('tabindex','0');nav[3].setAttribute('aria-label','Open Inbox');nav[3].addEventListener('keydown',function(event){if(event.key==='Enter'||event.key===' '){event.preventDefault();openInbox();}});}

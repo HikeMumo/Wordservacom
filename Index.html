@@ -202,7 +202,9 @@
 .wi-head strong{font-size:18px}.wi-head button,.wi-icon-btn{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
 .wi-head-actions{display:flex;gap:18px;align-items:center}.wi-head-actions button{font-size:20px}
 .wi-search{padding:12px 16px 8px}.wi-search input{width:100%;border:0;border-radius:24px;background:#1b1b1b;color:#fff;padding:12px 16px;font:14px Arial,sans-serif;outline:none}
-.wi-tabs{display:flex;gap:22px;padding:9px 16px 12px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #252525}\n#world-inbox .wi-tabs{position:relative;z-index:5;pointer-events:auto;touch-action:pan-x;isolation:isolate}\n#world-inbox .wi-tabs .wi-tab{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation;flex:0 0 auto;user-select:none;-webkit-user-select:none}
+.wi-tabs{display:flex;gap:22px;padding:9px 16px 12px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #252525}
+#world-inbox .wi-tabs{position:relative;z-index:50;pointer-events:auto;touch-action:pan-x;isolation:isolate}
+#world-inbox .wi-tabs .wi-tab{position:relative;z-index:51;pointer-events:auto;touch-action:manipulation;flex:0 0 auto;user-select:none;-webkit-user-select:none}
 .wi-tab{border:0;background:none;color:#888;font:13px 'Libre Baskerville',serif;padding:5px 0;cursor:pointer}.wi-tab.active{color:#fff;border-bottom:2px solid #fff}
 .wi-priority{display:flex;gap:8px;padding:10px 16px;overflow-x:auto}.wi-chip{border:1px solid #444;border-radius:20px;background:transparent;color:#ddd;padding:7px 12px;font:11px Arial,sans-serif;white-space:nowrap;cursor:pointer}.wi-chip.active{background:#fff;color:#111;border-color:#fff}
 .wi-list{flex:1;min-height:0;overflow-y:auto}.wi-empty{padding:48px 24px;text-align:center;color:#aaa;font:13px/1.7 Arial,sans-serif}.wi-empty strong{display:block;color:#fff;font:17px 'Libre Baskerville',serif;margin-bottom:8px}
@@ -1029,10 +1031,14 @@ restorePostHistory();document.querySelectorAll('nav .nav-item').forEach(t=>t.add
    try{refreshRemote();}catch(error){console.error('WorldServa Inbox folder refresh failed:',error);}
   }
  }
+ // Capture at document level before handlers can stop events at the Inbox root.
+ document.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='touch')selectInboxFolder(event);
+ },true);
+ document.addEventListener('click',selectInboxFolder,true);
  root.addEventListener('pointerup',event=>{
   if(event.pointerType==='touch')selectInboxFolder(event);
  },true);
- root.addEventListener('click',selectInboxFolder,true);
 
  function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){toast('Storage is full. Remove large attachments or clear old conversations.');}}
  async function dmApi(path,data={},method='POST'){const response=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(method==='GET'?{'X-HTTP-Method-Override':'GET'}:{})},body:JSON.stringify(data)});const payload=await response.json().catch(()=>({}));if(!response.ok){const error=new Error((payload.error||'Messaging request failed.')+' (HTTP '+response.status+')');error.status=response.status;throw error;}return payload;}

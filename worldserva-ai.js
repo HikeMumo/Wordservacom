@@ -15,7 +15,12 @@
   #wsai-new-chat{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 14px;border:1px solid rgba(214,194,154,.66);border-radius:12px;background:linear-gradient(120deg,rgba(214,194,154,.16),rgba(214,194,154,.05));color:#E6D6B5;font:600 12px Arial,sans-serif;letter-spacing:.4px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
   #wsai-new-chat:hover{background:rgba(214,194,154,.2);border-color:#E6D6B5;transform:translateY(-1px)}
   .wsai-history-label{padding:15px 19px 9px;color:rgba(214,194,154,.55);font:10px Arial,sans-serif;letter-spacing:1.8px;text-transform:uppercase}
+  #wsai-chat-search{display:block;width:calc(100% - 22px);margin:0 11px 9px;padding:10px 12px;border:1px solid rgba(214,194,154,.2);border-radius:9px;background:rgba(255,255,255,.035);color:#E6D6B5;font:12px Arial,sans-serif;outline:none}
+  #wsai-chat-search:focus{border-color:rgba(214,194,154,.65);box-shadow:0 0 0 2px rgba(214,194,154,.08)}
   #wsai-history{flex:1;min-height:0;overflow:auto;padding:0 9px 14px}
+  #wsai-stop{display:none;min-width:42px;height:42px;border:1px solid rgba(214,194,154,.5);border-radius:12px;background:rgba(214,194,154,.1);color:#E6D6B5;font:12px Arial,sans-serif;cursor:pointer}
+  #wsai-stop.visible{display:inline-flex;align-items:center;justify-content:center}
+  #wsai-stop:disabled{opacity:.45}
   .wsai-history-item{display:flex;align-items:center;gap:5px;margin:3px 0;border:1px solid transparent;border-radius:9px;color:#D6C29A}
   .wsai-history-item.active{background:rgba(214,194,154,.11);border-color:rgba(214,194,154,.16)}
   .wsai-history-open{flex:1;min-width:0;padding:11px 10px;border:0;background:transparent;color:inherit;text-align:left;font:12px Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -140,6 +145,7 @@
         <button id="wsai-new-chat" type="button"><span aria-hidden="true">＋</span> New chat</button>
       </div>
       <div class="wsai-history-label">Recent conversations</div>
+      <input id="wsai-chat-search" type="search" placeholder="Search conversations…" aria-label="Search conversations">
       <div id="wsai-history" aria-live="polite"></div>
       <div class="wsai-side-foot">LUXURY • POWER • EXCLUSIVITY<br>Conversations are saved on this device.</div>
     </aside>
@@ -160,7 +166,7 @@
             <div id="wsai-plus-wrap"><button id="wsai-plus" type="button" aria-label="Add attachment" aria-expanded="false">+</button><div id="wsai-attach-menu"><button class="wsai-attach-option" type="button" data-attach="camera">Take photo</button><button class="wsai-attach-option" type="button" data-attach="photo">Choose photo</button><button class="wsai-attach-option" type="button" data-attach="files">Upload files</button><button class="wsai-attach-option" type="button" data-attach="plugins">Plugins</button></div></div>
             <textarea id="wsai-input" rows="1" maxlength="6000" placeholder="Message WorldServa AI…" aria-label="Message WorldServa AI"></textarea>
             <button id="wsai-mic" type="button" aria-label="Start voice input" title="Speak a message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"></path></svg></button>
-            <button id="wsai-send" type="submit" aria-label="Send message">↑</button>
+            <button id="wsai-stop" type="button" aria-label="Stop generating">■ Stop</button><button id="wsai-send" type="submit" aria-label="Send message">↑</button>
           </div>
         </form>
         <input id="wsai-upload-camera-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden><input id="wsai-upload-gallery-input" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="wsai-upload-files-input" type="file" multiple hidden>
@@ -174,6 +180,8 @@
   const input=document.getElementById('wsai-input');
   const feed=document.getElementById('wsai-feed');
   const sendBtn=document.getElementById('wsai-send');
+  const stopBtn=document.getElementById('wsai-stop');
+  const searchInput=document.getElementById('wsai-chat-search');
   const historyList=document.getElementById('wsai-history');
   const newChatBtn=document.getElementById('wsai-new-chat');
   const menuBtn=document.getElementById('wsai-menu');
@@ -193,6 +201,8 @@
   let chats=[];
   let activeId=null;
   let busy=false;
+  let activeController=null;
+  let historyQuery='';
   const welcome='Hello. I am WorldServa AI. How can I help you today?';
 
   function id(){return 'chat-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);}
@@ -202,7 +212,7 @@
   const thirty=34;
   function renderHistory(){
     historyList.replaceChildren();
-    chats.forEach(chat=>{
+    chats.filter(chat=>!historyQuery||((chat.title||'')+' '+chat.messages.map(m=>m.content).join(' ')).toLowerCase().includes(historyQuery)).forEach(chat=>{
       const row=document.createElement('div');row.className='wsai-history-item'+(chat.id===activeId?' active':'');
       const openBtn=document.createElement('button');openBtn.type='button';openBtn.className='wsai-history-open';openBtn.textContent=chat.title||'New conversation';openBtn.addEventListener('click',()=>{activeId=chat.id;renderChat();closeSidebar();});
       const rename=document.createElement('button');rename.type='button';rename.className='wsai-history-delete';rename.textContent='✎';rename.title='Rename conversation';rename.setAttribute('aria-label','Rename conversation');rename.addEventListener('click',e=>{e.stopPropagation();const next=window.prompt('Conversation name:',chat.title||'New conversation');if(next===null||!next.trim())return;chat.title=next.trim().slice(0,80);chat.updated=Date.now();save();renderHistory();});
@@ -229,18 +239,19 @@
   }
   async function requestChatReply(chat){
     if(busy||!chat||!chat.messages.length)return;
-    busy=true;sendBtn.disabled=true;sendBtn.textContent='…';
+    busy=true;activeController=new AbortController();sendBtn.disabled=true;sendBtn.textContent='…';stopBtn.classList.add('visible');
     const pending=bubble({role:'assistant',content:'WorldServa AI is thinking…',pending:true});
     try{
-      const response=await fetch('/api/worldserva-ai',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({messages:chat.messages.slice(-24).map(m=>({role:m.role,content:m.content}))})});
+      const response=await fetch('/api/worldserva-ai',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({messages:chat.messages.slice(-24).map(m=>({role:m.role,content:m.content}))}),signal:activeController.signal});
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.error||'WorldServa AI could not respond. Please try again.');
       const reply=data.reply||'No response was returned.';
       chat.messages.push({role:'assistant',content:reply});chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();
       if(activeId===chat.id)renderChat();
     }catch(err){
-      pending.textContent=err.message;pending.classList.remove('pending');pending.classList.add('error');
-    }finally{busy=false;sendBtn.disabled=false;sendBtn.textContent='↑';}
+      if(err.name==='AbortError'){pending.textContent='Generation stopped.';pending.classList.remove('pending');}
+      else {pending.textContent=err.message;pending.classList.remove('pending');pending.classList.add('error');}
+    }finally{busy=false;activeController=null;stopBtn.classList.remove('visible');sendBtn.disabled=false;sendBtn.textContent='↑';}
   }
   function editUserMessage(index){
     const chat=current();const message=chat?.messages[index];if(!message||message.role!=='user'||busy)return;
@@ -295,6 +306,8 @@
   menuBtn.addEventListener('click',()=>panel.classList.toggle('wsai-sidebar-open'));
   scrim.addEventListener('click',closeSidebar);
   newChatBtn.addEventListener('click',createChat);
+  searchInput.addEventListener('input',()=>{historyQuery=searchInput.value.trim().toLowerCase();renderHistory();});
+  stopBtn.addEventListener('click',()=>{if(activeController)activeController.abort();});
   plus.addEventListener('click',()=>{const isOpen=attachMenu.classList.toggle('open');plus.setAttribute('aria-expanded',String(isOpen));});
   attachMenu.addEventListener('click',e=>{const option=e.target.closest('[data-attach]');if(!option)return;attachMenu.classList.remove('open');plus.setAttribute('aria-expanded','false');pluginNote.classList.remove('open');if(option.dataset.attach==='camera')uploadCameraInput.click();if(option.dataset.attach==='photo')uploadGalleryInput.click();if(option.dataset.attach==='files')uploadFilesInput.click();if(option.dataset.attach==='plugins')pluginNote.classList.add('open');});
   function addImageFiles(fileList){
@@ -397,15 +410,15 @@
     const chat=current();input.value='';resizeInput();const imageBatch=pendingImages.slice();const fileBatch=pendingFiles.slice();pendingImages=[];pendingFiles=[];const sentVoice=voiceNote;const voiceTranscriptText=voiceTranscript.trim();if(sentVoice){URL.revokeObjectURL(sentVoice.url);voiceNote=null;voiceTranscript='';setVoiceComposerLock(false);}attachStatus.textContent='';
     const extractedFiles=[];let remainingText=Math.max(0,5400-(prompt||'').length);for(const item of fileBatch){if(item.tooLarge){extractedFiles.push('[File '+item.name+' skipped: larger than 200 KB]');continue;}if(remainingText<=0){extractedFiles.push('[Additional file content omitted to fit the message limit.]');break;}try{const raw=await item.file.text();const header='--- Attached file: '+item.name+' ---\\n';const allowance=Math.max(0,remainingText-header.length);const excerpt=raw.slice(0,Math.min(allowance,12000));extractedFiles.push(header+excerpt+(excerpt.length<raw.length?'\\n[File content truncated to fit the message limit.]':''));remainingText-=header.length+excerpt.length;}catch(_){extractedFiles.push('[Could not read '+item.name+']');}}
     const messageText=[prompt,...extractedFiles].filter(Boolean).join('\\n\\n').slice(0,5600);chat.messages.push({role:'user',content:messageText+(sentVoice?' [Voice note transcript: '+(voiceTranscriptText||'No transcript available')+']':'')+(imageBatch.length?' [Attached '+imageBatch.length+' image(s): '+imageBatch.map(item=>item.name).join(', ')+']':'')});chat.title=titleFor(chat.messages);chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderChat();
-    renderPreviews();busy=true;sendBtn.disabled=true;sendBtn.textContent='…';
+    renderPreviews();busy=true;activeController=new AbortController();sendBtn.disabled=true;sendBtn.textContent='…';stopBtn.classList.add('visible');
     const pending=bubble({role:'assistant',content:'WorldServa AI is thinking…',pending:true});
     try{
-      const response=await fetch('/api/worldserva-ai',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({messages:chat.messages.slice(-24).map((m,index,arr)=>({role:m.role,content:imageBatch.length&&index===arr.length-1?([{type:'text',text:messageText||'Please inspect the attached image(s) and describe what you can determine.'},...imageBatch.map(item=>({type:'image_url',image_url:{url:item.dataUrl}}))]):m.content}))})});
+      const response=await fetch('/api/worldserva-ai',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({messages:chat.messages.slice(-24).map((m,index,arr)=>({role:m.role,content:imageBatch.length&&index===arr.length-1?([{type:'text',text:messageText||'Please inspect the attached image(s) and describe what you can determine.'},...imageBatch.map(item=>({type:'image_url',image_url:{url:item.dataUrl}}))]):m.content}))}),signal:activeController.signal});
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.error||'WorldServa AI could not respond. Please try again.');
       const reply=data.reply||'No response was returned.';pending.textContent=reply;pending.classList.remove('pending');
       chat.messages.push({role:'assistant',content:reply});chat.updated=Date.now();chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderHistory();feed.scrollTop=feed.scrollHeight;
-    }catch(err){pending.textContent=err.message;pending.classList.remove('pending');pending.classList.add('error');chat.messages.pop();attachStatus.textContent='';save();}
-    finally{busy=false;sendBtn.disabled=false;sendBtn.textContent='↑';renderPreviews();input.focus();}
+    }catch(err){if(err.name==='AbortError'){pending.textContent='Generation stopped.';pending.classList.remove('pending');}else{pending.textContent=err.message;pending.classList.remove('pending');pending.classList.add('error');chat.messages.pop();attachStatus.textContent='';save();}}
+    finally{busy=false;activeController=null;stopBtn.classList.remove('visible');sendBtn.disabled=false;sendBtn.textContent='↑';renderPreviews();input.focus();}
   });
 })();

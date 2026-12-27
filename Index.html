@@ -2091,6 +2091,20 @@ body:has(#world-inbox.open) .bottom-nav .nav-btn:nth-child(4) .icon{stroke:var(-
 #world-inbox #wi-thread-more{position:relative;z-index:91;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
 #world-inbox #wi-thread-menu{position:relative;z-index:90;pointer-events:auto}
 #world-inbox #wi-thread-menu button{min-height:42px;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
+
+/* Inbox new-message panel: keep the action choices flat and above the folder tabs. */
+#world-inbox .wi-panel{z-index:90!important;background:#080808!important;isolation:isolate}
+#world-inbox #wi-new-panel{display:none;flex-direction:column;align-items:stretch;gap:0;padding:18px 20px;overflow-y:auto}
+#world-inbox #wi-new-panel.open{display:flex}
+#world-inbox #wi-new-panel>button:not([data-panel-close]){
+ display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:58px;
+ margin:0;padding:16px 4px;border:0;border-bottom:1px solid rgba(214,194,154,.22);
+ border-radius:0;background:transparent;box-shadow:none;color:#d6c29a;
+ text-align:left;font:16px 'Libre Baskerville',serif
+}
+#world-inbox #wi-new-panel>button:not([data-panel-close]):active{background:rgba(214,194,154,.07)}
+#world-inbox #wi-new-panel>[data-panel-close]{align-self:flex-start;margin:0 0 18px 0;border:0;border-radius:0;background:transparent;padding:8px 0;color:#d6c29a}
+
 </style>
 <script id="worldserva-inbox-menu-failsafe">
 document.addEventListener('click',function(e){

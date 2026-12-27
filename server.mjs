@@ -284,7 +284,7 @@ async function handle(req, res) {
   if (route === '/healthz') return send(res, 200, { ok: true, service: 'worldserva-auth-gateway' });
   if (['/about', '/privacy', '/terms', '/contact', '/status', '/roadmap'].includes(route) && req.method === 'GET') return send(res, 200, publicInfoPage(route));
   if (route.startsWith('/api/')) {
-    if (req.method !== 'POST' && !(req.method === 'GET' && (route === '/api/session' || route === '/api/ai/chats'))) {
+    if (req.method !== 'POST' && !(req.method === 'GET' && (route === '/api/session' || route === '/api/ai/chats' || route === '/api/posts/groups'))) {
       res.setHeader('Allow', 'GET, POST'); return send(res, 405, { error: 'Method not allowed.' });
     }
     if (req.method === 'POST' && !sameOrigin(req)) return send(res, 403, { error: 'Request origin rejected.' });
@@ -411,6 +411,24 @@ async function handle(req, res) {
         const data = await response.json().catch(() => ({}));
         return { ok: response.ok, status: response.status, data };
       };
+      if (route === '/api/posts/upload' && req.method === 'POST') {
+        if (input.action === 'delete') {
+          const objectPath = String(input.path || '');
+          if (!objectPath.startsWith(user.id + '/') || objectPath.includes('..')) return send(res, 403, { error: 'You can remove only your own temporary uploads.' });
+          const removed = await storageRequest('/storage/v1/object/worldserva-posts', 'DELETE', JSON.stringify({ prefixes:[objectPath] }));
+          if (!removed.ok) return send(res, 502, { error: 'Temporary media could not be removed.' });
+          return send(res, 200, { ok:true });
+        }
+        const match = String(input.mediaBase64 || '').match(/^data:(image\/(?:jpeg|png|webp)|video\/(?:mp4|webm|quicktime));base64,([A-Za-z0-9+/=]+)$/);
+        if (!match || match[2].length > 52 * 1024 * 1024) return send(res, 400, { error: 'Use JPG, PNG, WebP, MP4, WebM or MOV media up to 38 MB.' });
+        const bytes = Buffer.from(match[2], 'base64');
+        if (!bytes.length || bytes.length > 38 * 1024 * 1024) return send(res, 413, { error: 'Each media file must be 38 MB or smaller.' });
+        const extension = ({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov' })[match[1]];
+        const objectPath = user.id + '/' + crypto.randomUUID() + '.' + extension;
+        const uploaded = await storageRequest('/storage/v1/object/worldserva-posts/' + objectPath.split('/').map(encodeURIComponent).join('/'), 'POST', bytes, match[1]);
+        if (!uploaded.ok) return send(res, 502, { error: 'Media could not be uploaded. Please retry.' });
+        return send(res, 200, { path:objectPath, mime:match[1], size:bytes.length });
+      }
       if (route === '/api/posts/groups' && req.method === 'GET') {
         const memberships = await supa('/rest/v1/worldserva_group_members?user_id=eq.' + encodeURIComponent(user.id) + '&select=group_id', 'GET', undefined, token);
         if (!memberships.ok) return send(res, 502, { error: 'Your groups could not be loaded.' });
@@ -475,8 +493,17 @@ async function handle(req, res) {
         let totalBytes = 0;
         try {
           for (const item of submittedItems) {
+            const supported = ['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime'];
+            const mime = String(item.mime || '');
+            if (!supported.includes(mime)) throw new Error('This post contains an unsupported media format.');
+            if (item.path) {
+              const objectName = String(item.path);
+              if (!objectName.startsWith(user.id + '/') || objectName.includes('..') || objectName.length > 300) throw new Error('A media upload does not belong to your account.');
+              uploadedItems.push({path:objectName,mime,altText:String(item.altText||'').slice(0,500),coverFrame:Math.max(0,Number(item.coverFrame)||0),muted:Boolean(item.muted),trimStart:Math.max(0,Number(item.trimStart)||0),trimEnd:Math.max(0,Number(item.trimEnd)||0)});
+              continue;
+            }
             const match = String(item.mediaBase64 || '').match(/^data:(image\/(?:jpeg|png|webp)|video\/(?:mp4|webm|quicktime));base64,([A-Za-z0-9+/=]+)$/);
-            if (!match || match[2].length > 52 * 1024 * 1024) throw new Error('Use supported JPG, PNG, WebP, MP4, WebM or MOV media up to 38 MB each.');
+            if (!match || match[1] !== mime || match[2].length > 52 * 1024 * 1024) throw new Error('Use supported JPG, PNG, WebP, MP4, WebM or MOV media up to 38 MB each.');
             const bytes = Buffer.from(match[2], 'base64');
             totalBytes += bytes.length;
             if (bytes.length > 38 * 1024 * 1024 || totalBytes > 50 * 1024 * 1024) throw new Error('Each file must be 38 MB or smaller and the total post media must be 50 MB or smaller.');

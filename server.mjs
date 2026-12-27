@@ -536,12 +536,14 @@ async function handle(req, res) {
       }
       if (route === '/api/posts/delete') {
         if (!validId) return send(res, 400, { error: 'Choose a valid post.' });
-        const found = await supa('/rest/v1/worldserva_posts?id=eq.' + postId + '&select=id,user_id,media_path', 'GET', undefined, token);
+        const found = await supa('/rest/v1/worldserva_posts?id=eq.' + postId + '&select=id,user_id,media_path,media_items', 'GET', undefined, token);
         if (!found.ok || !found.data?.[0]) return send(res, 404, { error: 'Post not found.' });
         if (found.data[0].user_id !== user.id) return send(res, 403, { error: 'You can delete only your own posts.' });
         const removed = await supa('/rest/v1/worldserva_posts?id=eq.' + postId + '&user_id=eq.' + user.id, 'DELETE', undefined, token);
         if (!removed.ok) return send(res, 400, { error: 'Post could not be deleted.' });
-        if (found.data[0].media_path) await storageRequest('/storage/v1/object/worldserva-posts', 'DELETE', JSON.stringify({ prefixes:[found.data[0].media_path] }));
+        const paths = Array.isArray(found.data[0].media_items) ? found.data[0].media_items.map(x => x && x.path).filter(Boolean) : [];
+        if (!paths.length && found.data[0].media_path) paths.push(found.data[0].media_path);
+        for (const path of paths) await storageRequest('/storage/v1/object/worldserva-posts', 'DELETE', JSON.stringify({ prefixes:[path] }));
         return send(res, 200, { ok:true });
       }
       return send(res, 404, { error: 'Post endpoint not found.' });

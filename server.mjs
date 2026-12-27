@@ -313,7 +313,7 @@ async function handle(req, res) {
     if (!allowedAttempt) return send(res, 429, { error: 'Too many attempts. Please wait and try again.' });
     // Secondary shared-network abuse guard; generous enough for multiple accounts on one Wi-Fi/mobile carrier.
     if (isDmRoute) {
-      const ipGuard = await rateLimit(req, route + ':network', 100, 10 * 60 * 1000);
+      const ipGuard = await rateLimit(req, route, 100, 10 * 60 * 1000);
       if (ipGuard === null) return send(res, 503, { error: 'Security checks are temporarily unavailable. Please try again shortly.' });
       if (!ipGuard) return send(res, 429, { error: 'This network has made too many messaging attempts. Please wait briefly and try again.' });
     }

@@ -412,7 +412,7 @@ async function handle(req, res) {
         return { ok: response.ok, status: response.status, data };
       };
       if (route === '/api/posts' && req.headers['x-http-method-override'] === 'GET') {
-        const posts = await supa('/rest/v1/worldserva_posts?select=id,user_id,category,kind,text,caption,background,mime,media_path,created_at&order=created_at.desc&limit=100', 'GET', undefined, token);
+        const posts = await supa('/rest/v1/worldserva_posts?select=id,user_id,category,kind,text,caption,background,mime,media_path,media_items,audience,group_name,reply_privacy,media_metadata,created_at&order=created_at.desc&limit=100', 'GET', undefined, token);
         if (!posts.ok) return send(res, 502, { error: 'Could not load the community feed.' });
         const rows = posts.data || [];
         if (!rows.length) return send(res, 200, { posts: [] });
@@ -428,12 +428,15 @@ async function handle(req, res) {
         if (!profiles.ok) return send(res, 502, { error: 'Could not load member identities.' });
         const numbers = new Map((profiles.data || []).map(p => [p.user_id, String(p.user_number)]));
         const signedPosts = await Promise.all(rows.map(async p => {
-          let mediaUrl = null;
-          if (p.media_path) {
-            const signed = await storageRequest('/storage/v1/object/sign/worldserva-posts/' + p.media_path.split('/').map(encodeURIComponent).join('/'), 'POST', JSON.stringify({ expiresIn: 3600 }));
-            if (signed.ok && signed.data.signedURL) mediaUrl = SUPABASE_URL + '/storage/v1' + signed.data.signedURL;
-          }
-          return { id:p.id, userId:p.user_id, userNumber:numbers.get(p.user_id) || 'WorldServa member', mine:p.user_id===user.id, category:p.category, kind:p.kind, text:p.text, caption:p.caption, background:p.background, mime:p.mime, mediaUrl, createdAt:p.created_at,
+          const storedItems = Array.isArray(p.media_items) && p.media_items.length ? p.media_items : (p.media_path ? [{path:p.media_path,mime:p.mime,altText:''}] : []);
+          const mediaItems = await Promise.all(storedItems.map(async item => {
+            if (!item || typeof item.path !== 'string') return null;
+            const signed = await storageRequest('/storage/v1/object/sign/worldserva-posts/' + item.path.split('/').map(encodeURIComponent).join('/'), 'POST', JSON.stringify({ expiresIn: 3600 }));
+            const mediaUrl = signed.ok && signed.data.signedURL ? SUPABASE_URL + '/storage/v1' + signed.data.signedURL : null;
+            return mediaUrl ? {url:mediaUrl,mime:String(item.mime||''),altText:String(item.altText||''),coverFrame:Number(item.coverFrame||0),muted:Boolean(item.muted)} : null;
+          }));
+          const validItems = mediaItems.filter(Boolean);
+          return { id:p.id, userId:p.user_id, userNumber:numbers.get(p.user_id) || 'WorldServa member', mine:p.user_id===user.id, category:p.category, kind:p.kind, text:p.text, caption:p.caption, background:p.background, mime:p.mime, mediaUrl:validItems[0]?.url || null, mediaItems:validItems, audience:p.audience||'public', groupName:p.group_name||'', replyPrivacy:p.reply_privacy||'everyone', mediaMetadata:p.media_metadata||{}, createdAt:p.created_at,
             likes:(likes.data || []).filter(x => x.post_id===p.id).length,
             likedByMe:(likes.data || []).some(x => x.post_id===p.id && x.user_id===user.id),
             comments:(comments.data || []).filter(x => x.post_id===p.id).map(c => ({ id:c.id, userNumber:numbers.get(c.user_id) || 'WorldServa member', mine:c.user_id===user.id, text:c.body, createdAt:c.created_at })) };
@@ -445,26 +448,43 @@ async function handle(req, res) {
         const caption = String(input.caption || '').trim();
         const kind = ['post','text','class'].includes(input.kind) ? input.kind : 'post';
         const category = ['Classes','Spotlight','Alliance'].includes(input.category) ? input.category : 'Spotlight';
-        if ((!text && !input.mediaBase64) || text.length > 10000 || caption.length > 3000) return send(res, 400, { error: 'Write something or attach media before publishing.' });
-        let mediaPath = null;
-        const mime = String(input.mime || '').slice(0,100);
-        if (input.mediaBase64) {
-          const match = String(input.mediaBase64).match(/^data:(image\/(?:jpeg|png|webp)|video\/(?:mp4|webm|quicktime));base64,([A-Za-z0-9+/=]+)$/);
-          if (!match || match[2].length > 52 * 1024 * 1024) return send(res, 400, { error: 'Use a supported image or video up to 38 MB.' });
-          const bytes = Buffer.from(match[2], 'base64');
-          if (bytes.length > 38 * 1024 * 1024) return send(res, 400, { error: 'Media must be 38 MB or smaller.' });
-          const extension = ({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov' })[match[1]];
-          const objectName = user.id + '/' + crypto.randomUUID() + '.' + extension;
-          const upload = await storageRequest('/storage/v1/object/worldserva-posts/' + objectName.split('/').map(encodeURIComponent).join('/'), 'POST', bytes, match[1]);
-          if (!upload.ok) return send(res, 502, { error: 'Post media could not be uploaded. Please retry.' });
-          mediaPath = objectName;
+        const audience = ['public','followers','only_me','group'].includes(input.audience) ? input.audience : 'public';
+        const replyPrivacy = ['everyone','followers','mentioned'].includes(input.replyPrivacy) ? input.replyPrivacy : 'everyone';
+        const groupName = String(input.groupName || '').trim().slice(0,120);
+        const submittedItems = Array.isArray(input.mediaItems) ? input.mediaItems : (input.mediaBase64 ? [{mediaBase64:input.mediaBase64,mime:input.mime,altText:''}] : []);
+        if (submittedItems.length > 4) return send(res, 400, { error: 'Choose up to four photos, or one video.' });
+        if (submittedItems.some(x => String(x.mime || '').startsWith('video/')) && submittedItems.length > 1) return send(res, 400, { error: 'A video must be posted on its own.' });
+        if ((!text && !submittedItems.length) || text.length > 10000 || caption.length > 3000) return send(res, 400, { error: 'Write something or attach media before publishing.' });
+        const uploadedItems = [];
+        let totalBytes = 0;
+        try {
+          for (const item of submittedItems) {
+            const match = String(item.mediaBase64 || '').match(/^data:(image\/(?:jpeg|png|webp)|video\/(?:mp4|webm|quicktime));base64,([A-Za-z0-9+/=]+)$/);
+            if (!match || match[2].length > 52 * 1024 * 1024) throw new Error('Use supported JPG, PNG, WebP, MP4, WebM or MOV media up to 38 MB each.');
+            const bytes = Buffer.from(match[2], 'base64');
+            totalBytes += bytes.length;
+            if (bytes.length > 38 * 1024 * 1024 || totalBytes > 50 * 1024 * 1024) throw new Error('Each file must be 38 MB or smaller and the total post media must be 50 MB or smaller.');
+            const extension = ({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov' })[match[1]];
+            const objectName = user.id + '/' + crypto.randomUUID() + '.' + extension;
+            const upload = await storageRequest('/storage/v1/object/worldserva-posts/' + objectName.split('/').map(encodeURIComponent).join('/'), 'POST', bytes, match[1]);
+            if (!upload.ok) throw new Error('Post media could not be uploaded. Please retry.');
+            uploadedItems.push({path:objectName,mime:match[1],altText:String(item.altText||'').slice(0,500),coverFrame:Math.max(0,Number(item.coverFrame)||0),muted:Boolean(item.muted),trimStart:Math.max(0,Number(item.trimStart)||0),trimEnd:Math.max(0,Number(item.trimEnd)||0)});
+          }
+          const first = uploadedItems[0] || null;
+          const created = await supa('/rest/v1/worldserva_posts', 'POST', {
+            user_id:user.id, category, kind, text, caption,
+            background:String(input.background || '#000000').slice(0,32),
+            mime:first?.mime || '', media_path:first?.path || null,
+            media_items:uploadedItems, audience, group_name:groupName,
+            reply_privacy:replyPrivacy,
+            media_metadata:input.mediaMetadata && typeof input.mediaMetadata === 'object' ? input.mediaMetadata : {}
+          }, token);
+          if (!created.ok || !created.data?.[0]?.id) throw new Error('Your post could not be published. Please try again.');
+          return send(res, 200, { ok:true, postId:created.data[0].id });
+        } catch (error) {
+          for (const item of uploadedItems) await storageRequest('/storage/v1/object/worldserva-posts', 'DELETE', JSON.stringify({ prefixes:[item.path] }));
+          return send(res, 400, { error:error.message || 'Your post could not be published. Please try again.' });
         }
-        const created = await supa('/rest/v1/worldserva_posts', 'POST', { user_id:user.id, category, kind, text, caption, background:String(input.background || '#000000').slice(0,32), mime:mediaPath ? mime : '', media_path:mediaPath }, token);
-        if (!created.ok || !created.data?.[0]?.id) {
-          if (mediaPath) await storageRequest('/storage/v1/object/worldserva-posts', 'DELETE', JSON.stringify({ prefixes:[mediaPath] }));
-          return send(res, 502, { error: 'Your post could not be published. Please try again.' });
-        }
-        return send(res, 200, { ok:true, postId:created.data[0].id });
       }
       if (route === '/api/posts/like') {
         if (!validId) return send(res, 400, { error: 'Choose a valid post.' });

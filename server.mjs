@@ -516,6 +516,20 @@ async function handle(req, res) {
       if (route === '/api/posts/comment') {
         const body = String(input.text || '').trim();
         if (!validId || !body || body.length > 3000) return send(res, 400, { error: 'Write a comment of up to 3,000 characters.' });
+        const post = await supa('/rest/v1/worldserva_posts?id=eq.' + postId + '&select=user_id,audience,group_id,reply_privacy,media_metadata', 'GET', undefined, token);
+        if (!post.ok || !post.data?.[0]) return send(res, 404, { error: 'Post not found.' });
+        const target = post.data[0];
+        if (target.audience === 'only_me' && target.user_id !== user.id) return send(res, 403, { error: 'This post is private.' });
+        if (target.audience === 'group' && target.user_id !== user.id) {
+          const member = await supa('/rest/v1/worldserva_group_members?group_id=eq.' + encodeURIComponent(target.group_id) + '&user_id=eq.' + encodeURIComponent(user.id) + '&select=group_id', 'GET', undefined, token);
+          if (!member.ok || !member.data?.length) return send(res, 403, { error: 'You are not a member of this post’s group.' });
+        }
+        if (target.reply_privacy === 'mentioned' && target.user_id !== user.id) {
+          const profile = await supa('/rest/v1/worldserva_profiles?user_id=eq.' + encodeURIComponent(user.id) + '&select=user_number', 'GET', undefined, token);
+          const userNumber = String(profile.data?.[0]?.user_number || '');
+          const allowed = String(target.media_metadata?.people || '').split(',').map(x => x.trim()).filter(Boolean);
+          if (!userNumber || !allowed.includes(userNumber)) return send(res, 403, { error: 'Only the post author and people mentioned can reply.' });
+        }
         const result = await supa('/rest/v1/worldserva_post_comments', 'POST', { post_id:postId, user_id:user.id, body }, token);
         if (!result.ok) return send(res, 400, { error: 'Your comment could not be saved.' });
         return send(res, 200, { ok:true });

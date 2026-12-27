@@ -2,7 +2,7 @@
 
 This package is the C++ extension boundary for Python services. It is built with **pybind11**, the default choice when Python needs to call a maintained C++ library or performance-critical native routine.
 
-The native helper provides cosine similarity for numeric vectors. The Python gateway exposes it through the authenticated `/v1/similarity` endpoint, and the Node.js AI orchestration layer can call it as a model tool when vector comparison is useful. The normal chat path remains independent of native code, so a native-extension issue cannot disable ordinary chat.
+The native helper provides cosine similarity for numeric vectors. The Python gateway exposes it through the authenticated `/v1/similarity` endpoint for backend ranking and vector-comparison work. It is not yet part of normal chat inference; the chat path remains independent of native code, so a native-extension issue cannot disable ordinary chat.
 
 ## Build and test
 

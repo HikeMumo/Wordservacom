@@ -906,7 +906,7 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
    const modal=createProfileModal("ws-delete-account-modal","Delete WorldServa Account",body);
    input.addEventListener("input",()=>{remove.disabled=input.value.trim()!=="DELETE";remove.style.opacity=remove.disabled?".5":"1";});
    cancel.addEventListener("click",modal.close);
-   remove.addEventListener("click",async()=>{if(remove.disabled)return;remove.disabled=true;remove.textContent="Deleting…";try{const response=await fetch("/api/account/delete",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({confirmation:"DELETE"})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Account deletion failed.");location.replace("/auth.html?account_deleted=1");}catch(error){remove.disabled=false;remove.textContent="Delete account";toast(error.message||"Account deletion failed.");}});
+   remove.addEventListener("click",async()=>{if(remove.disabled)return;remove.disabled=true;remove.textContent="Deleting…";try{const response=await fetch("/api/account/delete",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({confirmation:"DELETE"})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Account deletion failed.");location.replace("/auth.html?account_deleted=1");}catch(error){remove.disabled=false;remove.textContent="Delete account";alert(error.message||"Account deletion failed.");}});
    actions.append(cancel,remove);body.appendChild(actions);input.focus();
  });
  const logoutButton=document.getElementById("logout-button");

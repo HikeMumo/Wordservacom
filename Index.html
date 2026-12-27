@@ -2318,3 +2318,20 @@ body.profile-view .profile-hero{
  margin:0!important;border-radius:0!important;
 }
 </style>
+
+
+<style id="worldserva-profile-avatar-size-balance">
+/* Enlarge the profile avatar while keeping its overlap within half the cover height. */
+body.profile-view .profile-avatar{
+ width:108px!important;height:108px!important;
+ bottom:-52px!important;
+}
+body.profile-view .profile-details{padding-top:66px!important}
+@media(min-width:700px){
+ body.profile-view .profile-avatar{
+  width:124px!important;height:124px!important;
+  bottom:-60px!important;
+ }
+ body.profile-view .profile-details{padding-top:74px!important}
+}
+</style>

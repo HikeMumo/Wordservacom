@@ -349,7 +349,7 @@ async function handle(req, res) {
         }
         const created = await supa('/rest/v1/worldserva_posts', 'POST', { user_id:user.id, category, kind, text, caption, background:String(input.background || '#000000').slice(0,32), mime:mediaPath ? mime : '', media_path:mediaPath }, token);
         if (!created.ok || !created.data?.[0]?.id) {
-          if (mediaPath) await storageRequest('/storage/v1/object/worldserva-posts/' + mediaPath.split('/').map(encodeURIComponent).join('/'), 'DELETE');
+          if (mediaPath) await storageRequest('/storage/v1/object/worldserva-posts', 'DELETE', JSON.stringify({ prefixes:[mediaPath] }));
           return send(res, 502, { error: 'Your post could not be published. Please try again.' });
         }
         return send(res, 200, { ok:true, postId:created.data[0].id });
@@ -379,7 +379,7 @@ async function handle(req, res) {
         if (found.data[0].user_id !== user.id) return send(res, 403, { error: 'You can delete only your own posts.' });
         const removed = await supa('/rest/v1/worldserva_posts?id=eq.' + postId + '&user_id=eq.' + user.id, 'DELETE', undefined, token);
         if (!removed.ok) return send(res, 400, { error: 'Post could not be deleted.' });
-        if (found.data[0].media_path) await storageRequest('/storage/v1/object/worldserva-posts/' + found.data[0].media_path.split('/').map(encodeURIComponent).join('/'), 'DELETE');
+        if (found.data[0].media_path) await storageRequest('/storage/v1/object/worldserva-posts', 'DELETE', JSON.stringify({ prefixes:[found.data[0].media_path] }));
         return send(res, 200, { ok:true });
       }
       return send(res, 404, { error: 'Post endpoint not found.' });

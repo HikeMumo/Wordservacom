@@ -11,11 +11,11 @@ for (const [index, match] of tags.entries()) {
   const type = (attrs.match(/\btype\s*=\s*["']([^"']+)["']/i) || [])[1] || 'text/javascript';
   if (!/^(text|application)\/(javascript|ecmascript)$/i.test(type) && type !== 'module') continue;
   try {
-    new vm.Script(source, { filename: \`Index.html:inline-script-\${index + 1}.js\` });
+    new vm.Script(source, { filename: 'Index.html:inline-script-' + (index + 1) + '.js' });
     checked++;
   } catch (error) {
-    console.error(\`Inline script \${index + 1} failed syntax check: \${error.message}\`);
+    console.error('Inline script ' + (index + 1) + ' failed syntax check: ' + error.message);
     process.exitCode = 1;
   }
 }
-if (!process.exitCode) console.log(\`Checked \${checked} inline JavaScript blocks in Index.html.\`);
+if (!process.exitCode) console.log('Checked ' + checked + ' inline JavaScript blocks in Index.html.');

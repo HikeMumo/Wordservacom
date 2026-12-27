@@ -868,7 +868,7 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
    closeProfileMenu();const shareData={title:"WORLDSERVA profile",text:"View my WORLDSERVA profile",url:location.origin+location.pathname};
    try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(shareData.url);alert("Profile link copied.");}else alert("Profile link: "+shareData.url);}catch(error){if(error.name!=="AbortError")alert("Could not share the profile link.");}
  });
- document.getElementById("menu-settings").addEventListener("click",function(){closeProfileMenu();const panel=document.getElementById("ws-profile-settings");if(panel){panel.hidden=false;panel.setAttribute("aria-hidden","false");const first=panel.querySelector("button,input,select");if(first)first.focus();}});
+ document.getElementById("menu-settings").addEventListener("click",function(){closeProfileMenu();alert("Profile settings are not available yet.");});
  document.getElementById("menu-switch-account").addEventListener("click",function(){closeProfileMenu();location.href="/auth.html?switch=1";});
  document.getElementById("menu-delete-account").addEventListener("click",function(){closeProfileMenu();alert("Account deletion is not available in this release. Please contact WORLDSERVA support to request account deletion.");});
  const logoutButton=document.getElementById("logout-button");
@@ -1393,73 +1393,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
  window.addEventListener('offline',offline);
  window.addEventListener('online',online);
  if(!navigator.onLine)offline();
-})();
-</script>
-
-
-<style id="ws-icon-repair-styles">
-#ws-search-overlay,#ws-profile-settings{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.88);display:none;align-items:flex-start;justify-content:center;padding:clamp(16px,5vh,48px) 14px;overflow:auto}
-#ws-search-overlay.open,#ws-profile-settings.open{display:flex}
-.ws-repair-panel{width:min(620px,100%);max-height:90dvh;overflow:auto;background:#080808;border:1px solid #D6C29A;border-radius:16px;padding:18px;color:#D6C29A;box-shadow:0 12px 40px #000}
-.ws-repair-panel h2{font-size:20px;margin:0 0 14px}
-.ws-repair-panel input,.ws-repair-panel select{width:100%;min-height:46px;margin:8px 0 14px;padding:10px 12px;background:#151515;border:1px solid #8d7955;border-radius:8px;color:#D6C29A}
-.ws-repair-panel button{min-height:42px;padding:9px 14px;border:1px solid #D6C29A;border-radius:8px;background:#080808;color:#D6C29A;cursor:pointer}
-.ws-repair-panel .ws-repair-close{float:right;font-size:20px}
-#ws-search-results{display:grid;gap:8px;margin-top:12px}
-#ws-search-results a{display:block;padding:10px;border:1px solid #514632;border-radius:8px;color:#D6C29A;text-decoration:none}
-#ws-profile-settings label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #514632}
-#ws-profile-settings label input{width:auto;min-height:0;margin:0}
-</style>
-<section id="ws-search-overlay" aria-hidden="true">
- <div class="ws-repair-panel" role="dialog" aria-modal="true" aria-labelledby="ws-search-title">
-  <button type="button" class="ws-repair-close" data-ws-close="ws-search-overlay" aria-label="Close search">×</button>
-  <h2 id="ws-search-title">Search WorldServa</h2>
-  <input id="ws-global-search" type="search" placeholder="Search posts on this page…" autocomplete="off">
-  <div id="ws-search-results" aria-live="polite"></div>
- </div>
-</section>
-<section id="ws-profile-settings" aria-hidden="true" hidden>
- <div class="ws-repair-panel" role="dialog" aria-modal="true" aria-labelledby="ws-profile-settings-title">
-  <button type="button" class="ws-repair-close" data-ws-close="ws-profile-settings" aria-label="Close settings">×</button>
-  <h2 id="ws-profile-settings-title">Profile settings</h2>
-  <label>Reduce motion <input id="ws-setting-reduced-motion" type="checkbox"></label>
-  <label>Confirm before opening external links <input id="ws-setting-external-confirm" type="checkbox"></label>
-  <p style="font-size:12px;line-height:1.5;margin:14px 0">These preferences are saved on this device. Account, privacy and security controls remain managed by your WorldServa account.</p>
-  <button type="button" id="ws-settings-save">Save preferences</button>
- </div>
-</section>
-<script id="ws-frozen-icon-repair">
-(function(){
- const search=document.querySelector('.search-icon');
- const searchOverlay=document.getElementById('ws-search-overlay');
- const searchInput=document.getElementById('ws-global-search');
- const results=document.getElementById('ws-search-results');
- const settings=document.getElementById('ws-profile-settings');
- function close(id){const el=document.getElementById(id);if(!el)return;el.classList.remove('open');el.hidden=id==='ws-profile-settings';el.setAttribute('aria-hidden','true');}
- function open(el){if(!el)return;el.hidden=false;el.classList.add('open');el.setAttribute('aria-hidden','false');}
- if(search&&searchOverlay){
-  search.setAttribute('role','button');search.setAttribute('tabindex','0');search.setAttribute('aria-label','Search WorldServa');
-  const launch=()=>{open(searchOverlay);setTimeout(()=>searchInput&&searchInput.focus(),0);};
-  search.addEventListener('click',launch);search.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();launch();}});
- }
- if(searchInput&&results){
-  searchInput.addEventListener('input',()=>{
-   const q=searchInput.value.trim().toLowerCase();results.replaceChildren();
-   if(!q)return;
-   const candidates=[...document.querySelectorAll('#world-post-feed .world-feed-post, #world-post-feed article, .world-feed-post')];
-   const matches=candidates.filter(node=>node.innerText.toLowerCase().includes(q)).slice(0,30);
-   matches.forEach(node=>{const a=document.createElement('a');a.href='#';a.textContent=(node.innerText||'').trim().replace(/\\s+/g,' ').slice(0,180)||'Matching post';a.addEventListener('click',e=>{e.preventDefault();close('ws-search-overlay');node.scrollIntoView({behavior:'smooth',block:'center'});});results.appendChild(a);});
-   if(!matches.length){const p=document.createElement('p');p.textContent='No matching posts found on this page.';results.appendChild(p);}
-  });
- }
- document.addEventListener('click',e=>{const trigger=e.target.closest('[data-ws-close]');if(trigger)close(trigger.dataset.wsClose);});
- [searchOverlay,settings].forEach(el=>{if(el)el.addEventListener('click',e=>{if(e.target===el)close(el.id);});});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){close('ws-search-overlay');close('ws-profile-settings');}});
- const reduced=document.getElementById('ws-setting-reduced-motion');
- const external=document.getElementById('ws-setting-external-confirm');
- try{if(reduced)reduced.checked=localStorage.getItem('ws_pref_reduced_motion')==='1';if(external)external.checked=localStorage.getItem('ws_pref_external_confirm')==='1';}catch(_){}
- const save=document.getElementById('ws-settings-save');
- if(save)save.addEventListener('click',()=>{try{localStorage.setItem('ws_pref_reduced_motion',reduced.checked?'1':'0');localStorage.setItem('ws_pref_external_confirm',external.checked?'1':'0');}catch(_){}close('ws-profile-settings');});
 })();
 </script>
 

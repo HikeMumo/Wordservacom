@@ -112,7 +112,7 @@ async def chat(body: ChatRequest, authorization: str | None = Header(default=Non
             })
             continue
         if isinstance(item.content, str):
-            if not item.content.strip() or len(item.content) > 12000:
+            if not item.content.strip() or len(item.content) > 30000:
                 raise HTTPException(status_code=400, detail="Invalid message text.")
             ollama_messages.append({"role": item.role, "content": item.content})
             continue

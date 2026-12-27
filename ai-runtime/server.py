@@ -11,6 +11,11 @@ import httpx
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
+try:
+    import worldserva_native
+except ImportError:
+    worldserva_native = None
+
 API_KEY = os.environ.get("WORLDSERVA_AI_MODEL_API_KEY", "").strip()
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://ollama:11434").rstrip("/")
 DEFAULT_MODEL = os.environ.get("WORLDSERVA_AI_MODEL", "qwen2.5:3b")
@@ -32,11 +37,35 @@ class ChatRequest(BaseModel):
     temperature: float = Field(default=0.7, ge=0, le=2)
     max_tokens: int = Field(default=1000, ge=1, le=2000)
     stream: bool = False
+    tools: list[dict] | None = Field(default=None, max_length=8)
+
+
+class SimilarityRequest(BaseModel):
+    left: list[float] = Field(min_length=1, max_length=4096)
+    right: list[float] = Field(min_length=1, max_length=4096)
 
 
 @app.get("/healthz")
 async def health():
-    return {"ok": True, "service": "worldserva-ai-private-model-gateway"}
+    return {
+        "ok": True,
+        "service": "worldserva-ai-private-model-gateway",
+        "native_cpp": worldserva_native is not None,
+    }
+
+
+@app.post("/v1/similarity")
+async def similarity(body: SimilarityRequest, authorization: str | None = Header(default=None)):
+    supplied = authorization.removeprefix("Bearer ").strip() if authorization else ""
+    if not hmac.compare_digest(supplied, API_KEY):
+        raise HTTPException(status_code=401, detail="Invalid WorldServa AI service key.")
+    if worldserva_native is None:
+        raise HTTPException(status_code=503, detail="Native similarity engine is not available.")
+    try:
+        score = worldserva_native.cosine_similarity(body.left, body.right)
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(status_code=422, detail="Vectors must be non-empty, equal in length, and non-zero.") from exc
+    return {"similarity": score}
 
 
 @app.post("/v1/chat/completions")
@@ -106,6 +135,8 @@ async def chat(body: ChatRequest, authorization: str | None = Header(default=Non
             "num_predict": body.max_tokens,
         },
     }
+    if body.tools:
+        payload["tools"] = body.tools
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(120.0, connect=5.0)) as client:
             response = await client.post(f"{OLLAMA_URL}/api/chat", json=payload)
@@ -119,14 +150,30 @@ async def chat(body: ChatRequest, authorization: str | None = Header(default=Non
     except (httpx.HTTPError, ValueError):
         raise HTTPException(status_code=503, detail="The local AI model is not available.")
 
-    answer = str((result.get("message") or {}).get("content") or "").strip()
-    if not answer:
+    model_message = result.get("message") or {}
+    answer = str(model_message.get("content") or "").strip()
+    native_calls = model_message.get("tool_calls") or []
+    tool_calls = []
+    for call in native_calls[:3]:
+        function = call.get("function") or {}
+        name = str(function.get("name") or "")
+        arguments = function.get("arguments") or {}
+        if name and isinstance(arguments, dict):
+            tool_calls.append({
+                "id": "call_" + uuid.uuid4().hex,
+                "type": "function",
+                "function": {"name": name, "arguments": __import__("json").dumps(arguments)},
+            })
+    if not answer and not tool_calls:
         raise HTTPException(status_code=502, detail="The local AI model returned an empty response.")
 
+    message = {"role": "assistant", "content": answer or None}
+    if tool_calls:
+        message["tool_calls"] = tool_calls
     return {
         "id": "wsai-" + uuid.uuid4().hex,
         "object": "chat.completion",
         "created": int(time.time()),
         "model": selected_model,
-        "choices": [{"index": 0, "message": {"role": "assistant", "content": answer}, "finish_reason": "stop"}],
+        "choices": [{"index": 0, "message": message, "finish_reason": "tool_calls" if tool_calls else "stop"}],
     }

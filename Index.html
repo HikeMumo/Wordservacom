@@ -1364,7 +1364,9 @@ $('wi-create-group').addEventListener('click',async()=>{const name=$('wi-group-n
    return;
   }
   if(action==='label'){
-   const value=prompt('Save this conversation label:',c.label||'General');if(value===null)return;c.label=value.trim().slice(0,60);
+   const value=prompt(c.serverRequestId?'Save this contact name:':'Save this conversation label:',c.serverRequestId?(c.contactName||c.name):(c.label||'General'));if(value===null)return;
+   if(c.serverRequestId){c.contactName=value.trim().slice(0,60);c.name=c.contactName;if(c.otherUserNumber)state.contactNames[c.otherUserNumber]=c.contactName;persist();}
+   else c.label=value.trim().slice(0,60);
   }else if(['pin','star','mute','archive'].includes(action)){
    const key={pin:'pinned',star:'starred',mute:'muted',archive:'archived'}[action];c[key]=!c[key];
    if(action==='archive'&&c.archived){closeThread();}

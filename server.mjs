@@ -733,10 +733,33 @@ async function handle(req, res) {
       }
       if (route === '/api/dm/realtime-auth') {
         if (!SUPABASE_URL || !SUPABASE_KEY || !token) return send(res, 503, { error: 'Realtime messaging is not configured.' });
-        const iceServers=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
-        const turnUrls=String(process.env.WORLDSERVA_TURN_URLS||'').split(',').map(x=>x.trim()).filter(Boolean);
-        const turnSecret=String(process.env.WORLDSERVA_TURN_SHARED_SECRET||'');
-        if(turnUrls.length&&turnSecret){const expiry=Math.floor(Date.now()/1000)+3600;const username=expiry+':'+user.id;const credential=crypto.createHmac('sha1',turnSecret).update(username).digest('base64');iceServers.push({urls:turnUrls,username,credential});}
+        let iceServers=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
+        const turnKeyId=String(process.env.WORLDSERVA_TURN_KEY_ID||'').trim();
+        const turnApiToken=String(process.env.WORLDSERVA_TURN_API_TOKEN||'').trim();
+        if(Boolean(turnKeyId)!==Boolean(turnApiToken))return send(res,503,{error:'Secure call relay is not fully configured.'});
+        if(turnKeyId&&turnApiToken){
+          try{
+            const turnResponse=await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/'+encodeURIComponent(turnKeyId)+'/credentials/generate-ice-servers',{
+              method:'POST',
+              headers:{Authorization:'Bearer '+turnApiToken,'Content-Type':'application/json'},
+              body:JSON.stringify({ttl:86400}),
+              signal:AbortSignal.timeout(10000)
+            });
+            const turnData=await turnResponse.json().catch(()=>({}));
+            if(!turnResponse.ok||!Array.isArray(turnData.iceServers)||!turnData.iceServers.length){
+              console.error('WORLDSERVA TURN credential request failed:',turnResponse.status);
+              return send(res,502,{error:'Secure call relay credentials could not be issued. Please try again.'});
+            }
+            iceServers=turnData.iceServers;
+          }catch(error){
+            console.error('WORLDSERVA TURN credential request failed:',error.name);
+            return send(res,502,{error:'Secure call relay is temporarily unavailable. Please try again.'});
+          }
+        }else{
+          const turnUrls=String(process.env.WORLDSERVA_TURN_URLS||'').split(',').map(x=>x.trim()).filter(Boolean);
+          const turnSecret=String(process.env.WORLDSERVA_TURN_SHARED_SECRET||'');
+          if(turnUrls.length&&turnSecret){const expiry=Math.floor(Date.now()/1000)+3600;const username=expiry+':'+user.id;const credential=crypto.createHmac('sha1',turnSecret).update(username).digest('base64');iceServers.push({urls:turnUrls,username,credential});}
+        }
         return send(res, 200, { url: SUPABASE_URL, anonKey: SUPABASE_KEY, accessToken: token, userId: user.id, iceServers });
       }
       if (route === '/api/dm/call-target') {

@@ -1245,13 +1245,13 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
     :c.serverChannelId?await dmApi('/api/dm/channel-messages',{channelId:c.serverChannelId},'GET')
     :await dmApi('/api/dm/messages',{requestId:c.serverRequestId},'GET');
    // Ignore superseded requests and responses for a conversation no longer open.
-   if(messageLoadVersions.get(key)!==version||current()?.id!==c.id)return;
-   // The server response is authoritative; do not let a stale Requests-list
-   // snapshot hide the accepted conversation history.
-   if(c.serverRequestId&&result.status)c.serverStatus=result.status;
-   c.messages=(result.messages||[]).map(m=>({id:m.id,text:m.text,mine:m.mine,time:m.createdAt?new Date(m.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'',messageType:m.messageType||'text',mediaPath:m.mediaPath||'',mediaMime:m.mediaMime||'',mediaName:m.mediaName||'',editedAt:m.editedAt||null,read:!!m.read}));
-   if(c.serverRequestId){
-    const locked=c.serverStatus!=='accepted'||!!c.blocked;
+   const live=current();if(messageLoadVersions.get(key)!==version||!live||live.id!==c.id)return;
+   // Update the currently displayed object, not the stale object captured
+   // before an Inbox refresh replaced remoteRows.
+   if(live.serverRequestId&&result.status)live.serverStatus=result.status;
+   live.messages=(result.messages||[]).map(m=>({id:m.id,text:m.text,mine:m.mine,time:m.createdAt?new Date(m.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'',messageType:m.messageType||'text',mediaPath:m.mediaPath||'',mediaMime:m.mediaMime||'',mediaName:m.mediaName||'',editedAt:m.editedAt||null,read:!!m.read}));
+   if(live.serverRequestId){
+    const locked=live.serverStatus!=='accepted'||!!live.blocked;
     $('wi-message-input').disabled=locked;
     $('wi-send').disabled=locked;
     $('wi-voice').disabled=locked;

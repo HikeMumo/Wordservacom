@@ -1325,7 +1325,7 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
   box.dataset.renderMarkup=markup;
   box.innerHTML=markup;
   box.querySelectorAll('audio[data-audio-key]').forEach(async player=>{try{const blob=await loadMedia(player.dataset.audioKey);if(blob&&player.isConnected&&current()&&current().id===threadId){const url=URL.createObjectURL(blob);player.src=url;player.addEventListener('ended',()=>URL.revokeObjectURL(url),{once:true});}}catch(err){console.error('Could not load saved voice note',err);}});
-  box.querySelectorAll('audio[data-media-path]').forEach(async player=>{try{const url=await messageMediaUrl(player.dataset.mediaPath);if(!player.isConnected||!current()||current().id!==threadId)return;player.src=url;player.load();player.addEventListener('error',()=>toast('This voice note could not be decoded or played on this device.'),{once:true});}catch(err){console.error('Could not load voice note URL',err);if(player.isConnected)toast(err.message||'Voice note could not be loaded.');}});
+  box.querySelectorAll('audio[data-media-path]').forEach(async player=>{try{player.controls=true;player.preload='auto';player.style.setProperty('pointer-events','auto','important');const url=await messageMediaUrl(player.dataset.mediaPath);if(!player.isConnected||!current()||current().id!==threadId)return;if(!url)throw new Error('The voice note did not receive a playable media URL.');player.src=url;player.load();player.addEventListener('loadedmetadata',()=>{player.dataset.mediaReady='true';},{once:true});player.addEventListener('error',()=>{console.error('Voice note media error',player.error?.code,player.currentSrc);toast('Voice note audio could not be loaded. Please try again.');},{once:true});}catch(err){console.error('Could not load voice note URL',err);if(player.isConnected)toast(err.message||'Voice note could not be loaded.');}});
   box.onclick=async event=>{const button=event.target.closest('.wi-media-open');if(!button)return;const popup=window.open('about:blank','_blank');button.disabled=true;try{const url=await messageMediaUrl(button.dataset.mediaPath);if(popup)popup.location.href=url;else toast('Allow pop-ups to open this attachment.');}catch(error){if(popup)popup.close();toast(error.message||'Attachment could not be opened.');}finally{button.disabled=false;}};
   box.scrollTop=box.scrollHeight;
   box.querySelectorAll('audio').forEach(player=>{player.style.setProperty('pointer-events','auto','important');player.style.setProperty('touch-action','manipulation','important');player.style.setProperty('position','relative','important');player.style.setProperty('z-index','3','important');});
@@ -1406,7 +1406,7 @@ let editingMessageIndex=null,editMessageScrollTop=0;
     if(!value&&!media&&!audio)return false;
     const button=$('wi-send');button.disabled=true;
     try{let attachment=null;if(media instanceof File)attachment=await uploadInboxAttachment(media,c);else if(audio){let blob;if(typeof audio==='string'&&audio.startsWith('data:')){const parts=audio.split(',');const mime=(parts[0].match(/data:([^;]+)/)||[])[1]||'audio/webm';const raw=atob(parts[1]||'');const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);blob=new Blob([bytes],{type:mime});}else if(audio instanceof Blob)blob=audio;if(blob){const ext=blob.type.includes('ogg')?'ogg':blob.type.includes('mp4')?'m4a':'webm';attachment=await uploadInboxAttachment(new File([blob],'voice-note.'+ext,{type:blob.type||'audio/webm'}),c);attachment.messageType='audio';}}
-     await dmApi('/api/dm/channel-messages',{channelId:c.serverChannelId,message:value||(attachment?'['+attachment.messageType+' attachment]':''),...attachment});$('wi-message-input').value='';await loadRemoteMessages(c);toast('Channel post published.');return true;
+     await dmApi('/api/dm/channel-messages',{channelId:c.serverChannelId,message:value||(attachment?'['+attachment.messageType+' attachment]':''),...attachment});$('wi-message-input').value='';try{await loadRemoteMessages(c);}catch(refreshError){console.warn('Channel post sent; history refresh will retry.',refreshError);}toast('Channel post published.');return true;
     }catch(e){toast(e.message);return false;}finally{button.disabled=false;} 
    }
    if(!value&&!media&&!audio)return;
@@ -1434,8 +1434,8 @@ let editingMessageIndex=null,editMessageScrollTop=0;
     $('wi-message-input').value='';
     // Keep the optimistic bubble visible while the canonical server history
     // is fetched; replace it only when that fetch succeeds.
-    try{await loadRemoteMessages(c);}catch(_){}
-    await refreshRemote();const refreshed=remoteRows.find(x=>x.serverRequestId===c.serverRequestId);if(refreshed){activeId=refreshed.id;await loadRemoteMessages(refreshed);} $('wi-messages').scrollTop=$('wi-messages').scrollHeight;return true;
+    try{await loadRemoteMessages(c);}catch(refreshError){console.warn('Message sent; conversation history refresh will retry.',refreshError);}
+    try{await refreshRemote();const refreshed=remoteRows.find(x=>x.serverRequestId===c.serverRequestId);if(refreshed){activeId=refreshed.id;try{await loadRemoteMessages(refreshed);}catch(refreshError){console.warn('Sent message history refresh deferred.',refreshError);}}}catch(refreshError){console.warn('Inbox refresh deferred after successful send.',refreshError);} $('wi-messages').scrollTop=$('wi-messages').scrollHeight;return true;
    }catch(e){
     c.messages=c.messages.filter(m=>m.id!==optimisticId);
     renderMessages();toast(e.message||'Message could not be sent.');return false;

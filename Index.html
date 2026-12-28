@@ -203,8 +203,8 @@
 .wi-head-actions{display:flex;gap:18px;align-items:center}.wi-head-actions button{font-size:20px}
 .wi-search{padding:12px 16px 8px}.wi-search input{width:100%;border:0;border-radius:24px;background:#1b1b1b;color:#fff;padding:12px 16px;font:14px Arial,sans-serif;outline:none}
 .wi-tabs{display:flex;gap:22px;padding:9px 16px 12px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #252525}
-#world-inbox .wi-tabs{position:relative;z-index:50;pointer-events:auto;touch-action:pan-x;isolation:isolate}
-#world-inbox .wi-tabs .wi-tab{position:relative;z-index:51;pointer-events:auto;touch-action:manipulation;flex:0 0 auto;user-select:none;-webkit-user-select:none}
+#world-inbox .wi-tabs{position:relative;z-index:9999;pointer-events:auto;touch-action:pan-x;isolation:isolate}
+#world-inbox .wi-tabs .wi-tab{position:relative;z-index:10000;pointer-events:auto;touch-action:manipulation;flex:0 0 auto;user-select:none;-webkit-user-select:none}
 .wi-tab{border:0;background:none;color:#888;font:13px 'Libre Baskerville',serif;padding:5px 0;cursor:pointer}.wi-tab.active{color:#fff;border-bottom:2px solid #fff}
 .wi-priority{display:flex;gap:8px;padding:10px 16px;overflow-x:auto}.wi-chip{border:1px solid #444;border-radius:20px;background:transparent;color:#ddd;padding:7px 12px;font:11px Arial,sans-serif;white-space:nowrap;cursor:pointer}.wi-chip.active{background:#fff;color:#111;border-color:#fff}
 .wi-list{flex:1;min-height:0;overflow-y:auto}.wi-empty{padding:48px 24px;text-align:center;color:#aaa;font:13px/1.7 Arial,sans-serif}.wi-empty strong{display:block;color:#fff;font:17px 'Libre Baskerville',serif;margin-bottom:8px}
@@ -1176,36 +1176,29 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
  let state={conversations:[],contactNames:{},settings:{who:'Followers only',readReceipts:true,push:false,keywordFilter:true,keywords:'',greeting:'',away:''}};
  try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&Array.isArray(saved.conversations))state={...state,...saved,settings:{...state.settings,...saved.settings}};}catch(e){} state.contactNames=state.contactNames||{};
  let folder='All',priority='all',activeId=null,mediaRecorder=null,voiceChunks=[],voiceStream=null,remoteRows=[];
- // Bind Inbox folder navigation immediately, before the rest of this large
- // module initializes. A later optional feature must never disable the tabs.
+ // Single document-level capture handler: tab activation must not depend on
+ // bubbling through nested Inbox panels or optional feature listeners.
  function selectInboxFolder(event){
   const target=event.target;
-  const button=target&&target.closest?target.closest('.wi-tab[data-folder]'):null;
+  const button=target&&target.closest?target.closest('#world-inbox .wi-tab[data-folder]'):null;
   if(!button||!root.contains(button))return;
-  if(folder===button.dataset.folder&&button.classList.contains('active'))return;
-  event.preventDefault();
-  event.stopPropagation();
+  if(event.type==='keydown'&&event.key!=='Enter'&&event.key!==' ')return;
+  if(event.type==='keydown')event.preventDefault();
+  else {event.preventDefault();event.stopPropagation();}
+  folder=button.dataset.folder;
   root.querySelectorAll('.wi-tab[data-folder]').forEach(tab=>{
    const active=tab===button;
    tab.classList.toggle('active',active);
    tab.setAttribute('aria-selected',active?'true':'false');
    tab.setAttribute('tabindex',active?'0':'-1');
   });
-  folder=button.dataset.folder;
   try{renderList();}catch(error){console.error('WorldServa Inbox folder render failed:',error);}
   if(folder==='Requests'||folder==='All'||folder==='Primary'){
-   try{refreshRemote();}catch(error){console.error('WorldServa Inbox folder refresh failed:',error);}
+   Promise.resolve().then(()=>refreshRemote()).catch(error=>console.error('WorldServa Inbox folder refresh failed:',error));
   }
  }
- // Use the browser's native click activation for touch, mouse and keyboard.
- // Do not cancel pointerdown: Android Chrome suppresses the follow-up click
- // when pointerdown is prevented, which makes folder tabs appear unresponsive.
- root.querySelectorAll('.wi-tab[data-folder]').forEach(tab=>{
-  tab.addEventListener('click',event=>selectInboxFolder(event));
-  tab.addEventListener('keydown',event=>{
-   if(event.key==='Enter'||event.key===' '){event.preventDefault();selectInboxFolder({target:tab,preventDefault(){},stopPropagation(){}});}
-  });
- });
+ document.addEventListener('click',selectInboxFolder,true);
+ document.addEventListener('keydown',selectInboxFolder,true);
 
  function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){toast('Storage is full. Remove large attachments or clear old conversations.');}}
  async function dmApi(path,data={},method='POST'){const response=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(method==='GET'?{'X-HTTP-Method-Override':'GET'}:{})},body:JSON.stringify(data)});const payload=await response.json().catch(()=>({}));if(!response.ok){const error=new Error((payload.error||'Messaging request failed.')+' (HTTP '+response.status+')');error.status=response.status;throw error;}return payload;}
@@ -1524,16 +1517,6 @@ $('wi-save-info').addEventListener('click',()=>{const c=current();if(!c)return;c
  $('wi-save-settings').addEventListener('click',async()=>{const next={who:$('wi-who').value,readReceipts:$('wi-read-receipts').checked,push:$('wi-push').checked,keywordFilter:$('wi-keyword-filter').checked,keywords:$('wi-keywords').value,greeting:$('wi-auto-greeting').value,away:$('wi-away-message').value};const button=$('wi-save-settings');button.disabled=true;try{await dmApi('/api/dm/settings',{whoCanMessage:next.who,readReceipts:next.readReceipts,pushEnabled:next.push,keywordFilter:next.keywordFilter,blockedKeywords:next.keywords,greeting:next.greeting,awayMessage:next.away});state.settings=next;persist();closePanels();await refreshRemote();toast('Inbox settings saved to your WorldServa account.');}catch(e){toast(e.message);}finally{button.disabled=false;}});
  $('wi-request-permission').addEventListener('click',async()=>{if(!('Notification'in window)){toast('Browser notifications are unavailable.');return;}const p=await Notification.requestPermission();toast('Notification permission: '+p);});
  
- // Keep the folder controls responsive on touch devices and when nested overlays are present.
- const folderBar=root.querySelector('.wi-tabs');
- if(folderBar)folderBar.addEventListener('click',event=>{
-  const tab=event.target.closest('.wi-tab[data-folder]');if(!tab)return;
-  event.preventDefault();event.stopPropagation();
-  folder=tab.dataset.folder;
-  folderBar.querySelectorAll('.wi-tab').forEach(x=>{const active=x===tab;x.classList.toggle('active',active);x.setAttribute('aria-selected',active?'true':'false');x.setAttribute('tabindex',active?'0':'-1');});
-  renderList();
-  refreshRemote();
- },true);
  // Inbox is opened only by the existing Inbox item; other navigation is untouched.
  const nav=document.querySelectorAll('.bottom-nav .nav-btn');if(nav[3]){nav[3].addEventListener('click',function(event){event.preventDefault();event.stopImmediatePropagation();openInbox();},true);nav[3].setAttribute('role','button');nav[3].setAttribute('tabindex','0');nav[3].setAttribute('aria-label','Open Inbox');nav[3].addEventListener('keydown',function(event){if(event.key==='Enter'||event.key===' '){event.preventDefault();openInbox();}});}
  setInterval(()=>{if(root.classList.contains('open')){refreshRemote();const active=current();if(active?.serverGroupId||(active?.serverRequestId&&active.serverStatus==='accepted'))loadRemoteMessages(active);}},5000);

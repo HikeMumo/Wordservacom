@@ -864,8 +864,16 @@ async function handle(req, res) {
         const id = String(input.requestId || '');
         if (!/^[0-9a-f-]{36}$/i.test(id)) return send(res, 400, { error: 'Choose a valid conversation.' });
         if (req.headers['x-http-method-override'] === 'GET') {
+          // Read the request state first. The browser's inbox list can be stale
+          // after the recipient's reply, so the database—not cached UI state—
+          // decides whether the full conversation is now available.
+          const requestState=await supa('/rest/v1/worldserva_dm_requests?id=eq.'+id+'&select=id,sender_id,recipient_id,status,initial_message','GET',undefined,token);
+          const request=requestState.data?.[0];
+          if(!request || (request.sender_id!==user.id && request.recipient_id!==user.id)) return send(res,404,{error:'Conversation not found.'});
+          if(request.status==='pending') return send(res,200,{status:'pending',messages:[{id:null,mine:request.sender_id===user.id,text:request.initial_message,createdAt:null,messageType:'text'}]});
+          if(request.status!=='accepted') return send(res,403,{error:'This conversation is not available.'});
           const rows = await supa('/rest/v1/worldserva_dm_messages?request_id=eq.' + id + '&select=id,sender_id,body,created_at,message_type,media_path,media_mime,media_name,edited_at&order=created_at.asc&limit=200', 'GET', undefined, token);
-          if (!rows.ok) return send(res, 403, { error: 'Messages are available only after the request is accepted.' });
+          if (!rows.ok) return send(res, 502, { error: 'The accepted conversation messages could not be loaded.' });
           const hides=await supa('/rest/v1/worldserva_dm_message_hides?user_id=eq.'+user.id+'&select=message_id','GET',undefined,token);
           const hidden=new Set((hides.data||[]).map(x=>x.message_id));
           const visible=(rows.data||[]).filter(m=>!hidden.has(m.id));
@@ -874,7 +882,7 @@ async function handle(req, res) {
           const ownIds=visible.filter(m=>m.sender_id===user.id).map(m=>m.id);
           const receipts=ownIds.length?await supa('/rest/v1/worldserva_dm_message_receipts?message_id=in.('+ownIds.join(',')+')&select=message_id','GET',undefined,token):{data:[]};
           const readSet=new Set((receipts.data||[]).map(x=>x.message_id));
-          return send(res, 200, { messages:visible.map(m=>({ id:m.id, mine:m.sender_id===user.id, text:m.body, createdAt:m.created_at, messageType:m.message_type, mediaPath:m.media_path, mediaMime:m.media_mime, mediaName:m.media_name, editedAt:m.edited_at, read:readSet.has(m.id) })) });
+          return send(res, 200, { status:'accepted', messages:visible.map(m=>({ id:m.id, mine:m.sender_id===user.id, text:m.body, createdAt:m.created_at, messageType:m.message_type, mediaPath:m.media_path, mediaMime:m.media_mime, mediaName:m.media_name, editedAt:m.edited_at, read:readSet.has(m.id) })) });
         }
         const body = String(input.message || (input.mediaPath ? '[Attachment]' : '')).trim();
         if (!body || body.length > 5000) return send(res, 400, { error: 'Write a message of up to 5,000 characters.' });

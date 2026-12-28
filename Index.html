@@ -675,7 +675,24 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
 #world-inbox.open:has(.wi-thread.open) .wi-thread-actions button:not(:disabled){cursor:pointer!important}
 
 body:has(#world-inbox.open .wi-thread.open) .bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
-</style></head>
+</style><style id="worldserva-voice-mic-state-fix">
+/* Keep the recording microphone colours above the general composer button rule. */
+#world-inbox .wi-compose button.wi-voice-button:not(.recording),
+#world-inbox .wi-compose button.wi-voice-button:not(.recording):focus,
+#world-inbox .wi-compose button.wi-voice-button:not(.recording):active {
+  color: #d8b45f !important;
+}
+#world-inbox .wi-compose button.wi-voice-button.recording,
+#world-inbox .wi-compose button.wi-voice-button.recording:focus,
+#world-inbox .wi-compose button.wi-voice-button.recording:active {
+  color: #ff2020 !important;
+}
+#world-inbox .wi-compose button.wi-voice-button svg {
+  color: inherit !important;
+  stroke: currentColor !important;
+}
+</style>
+</head>
 <body>
 <header><button class="menu-dots" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-menu"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></button><div class="logo-area"><img class="globe-icon" src="/worldserva-logo.svg?v=3" alt="WORLDSERVA logo"><span class="logo-text">WORLDSERVA</span></div><div class="profile-menu" id="profile-menu" role="menu" aria-label="Profile menu">
 <button class="profile-menu-item" id="menu-edit-profile" type="button" role="menuitem" aria-expanded="false" aria-controls="profile-edit-options">Edit profile</button>

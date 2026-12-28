@@ -1257,7 +1257,7 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
  function closeInbox(){root.classList.remove('open');root.setAttribute('aria-hidden','true');clearInterval(dmInboxPollTimer);dmInboxPollTimer=null;disconnectDmRealtime();closeThread();closePanels();}
  function closePanels(){root.querySelectorAll('.wi-panel').forEach(p=>p.classList.remove('open'));}
  function panel(id){closePanels();$(id).classList.add('open');}
- function current(){return state.conversations.find(c=>c.id===activeId)||remoteRows.find(c=>c.id===activeId);}
+ function current(){return remoteRows.find(c=>c.id===activeId)||state.conversations.find(c=>c.id===activeId);}
  function renderList(){
   const q=$('wi-search-input').value.trim().toLowerCase();
   let rows=state.conversations.concat(remoteRows).filter(c=>{

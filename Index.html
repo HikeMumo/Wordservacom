@@ -1751,7 +1751,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
   if(autoHide)hideTimer=setTimeout(()=>badge.classList.remove('visible'),3200);
  }
  function offline(){
-  show('offline','You are offline · Saved WorldServa interface is available',false);
+  show('offline','You are offline',false);
   window.dispatchEvent(new CustomEvent('worldserva:offline'));
  }
  async function online(){

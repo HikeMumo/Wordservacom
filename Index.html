@@ -659,6 +659,21 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
 #world-inbox.open:has(.wi-thread.open) .wi-compose{display:flex!important;position:relative!important;flex:0 0 auto!important;min-height:68px!important;align-items:center!important;gap:7px!important;padding:10px 12px max(12px,env(safe-area-inset-bottom))!important;background:#080808!important;border-top:1px solid #292929!important}
 #world-inbox.open:has(.wi-thread.open) .wi-compose textarea{display:block!important;flex:1 1 auto!important;min-width:0!important;min-height:44px!important;max-height:112px!important;box-sizing:border-box!important}
 #world-inbox.open:has(.wi-thread.open) .wi-send{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important}
+/* Restore reliable tap targets for conversation controls on mobile browsers. */
+#world-inbox.open:has(.wi-thread.open) .wi-thread-head,
+#world-inbox.open:has(.wi-thread.open) .wi-compose{position:relative!important;z-index:20!important;pointer-events:auto!important;isolation:isolate!important}
+#world-inbox.open:has(.wi-thread.open) .wi-thread-head button,
+#world-inbox.open:has(.wi-thread.open) .wi-thread-actions,
+#world-inbox.open:has(.wi-thread.open) .wi-thread-actions button,
+#world-inbox.open:has(.wi-thread.open) .wi-compose button,
+#world-inbox.open:has(.wi-thread.open) .wi-compose button svg,
+#world-inbox.open:has(.wi-thread.open) .wi-compose button svg *{position:relative!important;z-index:21!important;pointer-events:auto!important;touch-action:manipulation!important}
+#world-inbox.open:has(.wi-thread.open) .wi-messages{position:relative!important;z-index:1!important}
+#world-inbox.open:has(.wi-thread.open) .wi-compose button:disabled,
+#world-inbox.open:has(.wi-thread.open) .wi-thread-actions button:disabled{opacity:.42!important;cursor:not-allowed!important}
+#world-inbox.open:has(.wi-thread.open) .wi-compose button:not(:disabled),
+#world-inbox.open:has(.wi-thread.open) .wi-thread-actions button:not(:disabled){cursor:pointer!important}
+
 body:has(#world-inbox.open .wi-thread.open) .bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style></head>
 <body>

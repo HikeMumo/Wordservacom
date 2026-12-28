@@ -1185,9 +1185,15 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
    const session=await sessionResponse.json().catch(()=>({}));
    if(!sessionResponse.ok)throw new Error((session.error||'Could not verify this browser session.')+' (HTTP '+sessionResponse.status+')');
    if(!session.authenticated)throw new Error('This browser is not signed in. Sign in again to load its Inbox.');
-   const [result,groupResult,prefResult,channelResult,settingsResult,blockedResult]=await Promise.all([
+   // A failing optional Inbox section must never hide successfully loaded private DMs.
+   const sectionNames=['private messages','groups','preferences','channels','settings','blocked contacts'];
+   const settled=await Promise.allSettled([
     dmApi('/api/dm/list'),dmApi('/api/dm/groups',{},'GET'),dmApi('/api/dm/preferences',{},'GET'),dmApi('/api/dm/channels',{},'GET'),dmApi('/api/dm/settings',{},'GET'),dmApi('/api/dm/blocks',{},'GET')
    ]);
+   if(settled[0].status==='rejected')throw settled[0].reason;
+   const sectionErrors=settled.map((item,index)=>item.status==='rejected'?sectionNames[index]:null).filter(Boolean);
+   const [result,groupResult,prefResult,channelResult,settingsResult,blockedResult]=settled.map(item=>item.status==='fulfilled'?item.value:{});
+
    if(settingsResult.settings){const x=settingsResult.settings;state.settings={who:x.who_can_message||'Followers only',readReceipts:x.read_receipts!==false,push:!!x.push_enabled,keywordFilter:x.keyword_filter!==false,keywords:x.blocked_keywords||'',greeting:x.greeting||'',away:x.away_message||''};}
    const prefs=new Map((prefResult.preferences||[]).map(p=>[p.conversation_type+':'+p.conversation_id,p]));
    const applyPref=(c,type,id)=>{const p=prefs.get(type+':'+id)||{};return {...c,name:p.contact_name||c.name,conversationType:type,pinned:!!p.pinned,starred:!!p.starred,muted:!!p.muted,archived:!!p.archived,hidden:!!p.hidden,restricted:!!p.restricted,label:p.label||'',contactName:p.contact_name||''};};
@@ -1196,7 +1202,8 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
    const channels=(channelResult.channels||[]).map(ch=>applyPref({id:'channel:'+ch.id,serverChannelId:ch.id,name:ch.name,type:'channel',folder:'Channels',description:ch.description||'',role:ch.role||'subscriber',canPublish:['owner','admin'].includes(ch.role),messages:[],updated:Date.parse(ch.updated_at||ch.created_at)||Date.now(),time:'',unread:false},'channel',ch.id));
    remoteRows=people.concat(groups,channels);
    renderList();
-   setInboxSyncStatus('Synced as WorldServa ID '+(session.userNumber||'unavailable')+' · '+people.length+' private conversation(s), '+groups.length+' group(s), '+channels.length+' channel(s).');
+   const syncSummary='Synced as WorldServa ID '+(session.userNumber||'unavailable')+' · '+people.length+' private conversation(s), '+groups.length+' group(s), '+channels.length+' channel(s).';
+   setInboxSyncStatus(sectionErrors.length?syncSummary+' Unavailable: '+sectionErrors.join(', ')+'.':syncSummary,sectionErrors.length>0);
   }catch(e){console.warn('Could not refresh WorldServa Inbox',e.message);setInboxSyncStatus('Inbox sync failed: '+e.message,true);}
  }
  async function loadRemoteMessages(c){

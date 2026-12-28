@@ -641,74 +641,9 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
 <link rel="icon" type="image/svg+xml" href="/worldserva-app-icon.svg?v=1">
 <link rel="apple-touch-icon" href="/worldserva-app-icon.svg">
 <style id="worldserva-inbox-thread-layer-fix">
-/* The active conversation must cover the Inbox list, tabs and site navigation. */
-#world-inbox.open{z-index:2000!important;bottom:0!important}
-#world-inbox.open .wi-thread{position:absolute!important;inset:0!important;z-index:100!important;background:#080808!important}
-#world-inbox.open .wi-tabs{z-index:1!important}
-#world-inbox.open .wi-tabs:after{z-index:1!important}
-body:has(#world-inbox.open) .bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
-#world-inbox.open [hidden],
-#world-inbox.open .wi-compose [hidden]{display:none!important}
-#world-inbox.open .wi-compose .wi-voice-button[hidden],
-#world-inbox.open .wi-compose .wi-compose-tools-toggle[hidden]{display:none!important}
-#world-inbox.open .wi-compose .wi-send{display:inline-flex!important;align-items:center!important;justify-content:center!important}
-#world-inbox.open .wi-compose textarea{display:block!important}
 </style>
 
 <style id="worldserva-restore-full-chat-thread">
-/* Restore the full conversation surface above the Inbox list and site navigation. */
-#world-inbox.open .wi-thread.open{
-  position:fixed!important;inset:0!important;z-index:3000!important;
-  display:flex!important;flex-direction:column!important;
-  width:100vw!important;height:100dvh!important;min-height:0!important;
-  background:#080808!important;overflow:hidden!important;
-}
-#world-inbox.open .wi-thread.open .wi-thread-head{
-  display:flex!important;flex:0 0 58px!important;min-height:58px!important;
-  position:relative!important;z-index:10!important;background:#080808!important;
-}
-#world-inbox.open .wi-thread.open .wi-thread-menu{flex:0 0 auto!important}
-#world-inbox.open .wi-thread.open #wi-request-actions{
-  flex:0 0 auto!important;display:flex;flex-wrap:wrap;align-items:center;
-  gap:8px!important;padding:10px 12px!important;
-  border-bottom:1px solid rgba(212,175,110,.16)!important;
-  background:#0b0b0b!important;
-}
-#world-inbox.open .wi-thread.open #wi-request-note{flex:1 0 100%;line-height:1.45}
-#world-inbox.open .wi-thread.open #wi-request-actions button{
-  min-height:40px!important;padding:8px 16px!important;border-radius:10px!important;
-  border:1px solid #D4AF6E!important;background:#17130d!important;color:#E8D7B5!important;
-}
-#world-inbox.open .wi-thread.open .wi-messages{
-  display:flex!important;flex:1 1 0!important;min-height:0!important;
-  overflow-y:auto!important;overscroll-behavior:contain!important;
-}
-#world-inbox.open .wi-thread.open .wi-compose{
-  display:flex!important;flex:0 0 auto!important;align-items:center!important;
-  gap:7px!important;padding:10px 12px max(12px,env(safe-area-inset-bottom))!important;
-  background:#080808!important;border-top:1px solid #292929!important;
-}
-#world-inbox.open .wi-thread.open .wi-compose-tools-toggle,
-#world-inbox.open .wi-thread.open .wi-voice-button{
-  display:flex!important;visibility:visible!important;opacity:1!important;
-  flex:0 0 38px!important;width:38px!important;height:42px!important;
-  align-items:center!important;justify-content:center!important;
-  padding:0!important;border:1px solid rgba(212,175,110,.28)!important;
-  border-radius:50%!important;color:#D4AF6E!important;background:#15120d!important;
-}
-#world-inbox.open .wi-thread.open .wi-compose-tools-toggle svg,
-#world-inbox.open .wi-thread.open .wi-voice-button svg{width:21px!important;height:21px!important}
-#world-inbox.open .wi-thread.open .wi-compose textarea{
-  display:block!important;flex:1 1 auto!important;min-width:0!important;
-  min-height:44px!important;max-height:112px!important;box-sizing:border-box!important;
-}
-#world-inbox.open .wi-thread.open .wi-compose .wi-send{
-  display:inline-flex!important;flex:0 0 auto!important;min-width:58px!important;
-  min-height:42px!important;align-items:center!important;justify-content:center!important;
-}
-body:has(#world-inbox.open .wi-thread.open) .bottom-nav{
-  display:none!important;visibility:hidden!important;pointer-events:none!important;
-}
 </style>
 </head>
 <body>
@@ -756,22 +691,22 @@ body:has(#world-inbox.open .wi-thread.open) .bottom-nav{
 <div class="bottom-nav"><div class="nav-btn"><svg class="icon icon-home" viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"></path></svg><span>Home</span></div><div class="nav-btn"><svg class="ai-icon" viewBox="0 0 1536 1065" role="img" aria-label="WORLDSERVA AI" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" fill-rule="evenodd" d="M 403,362 L 405,385 L 450,579 L 489,731 L 495,744 L 566,743 L 630,494 L 636,495 L 702,743 L 709,744 L 781,703 L 799,643 L 867,374 L 866,360 L 798,360 L 793,366 L 737,610 L 729,602 L 670,362 L 601,361 L 590,392 L 535,612 L 530,607 L 519,551 L 475,362 Z M 1073,360 L 1042,353 L 988,354 L 948,366 L 921,383 L 903,404 L 897,416 L 889,450 L 893,490 L 908,515 L 934,537 L 986,560 L 994,558 L 1043,517 L 1043,511 L 996,492 L 970,473 L 964,461 L 964,441 L 976,424 L 992,415 L 1010,412 L 1039,413 L 1068,427 L 1091,459 L 1132,423 L 1136,412 L 1108,382 Z M 1197,283 L 1194,289 L 1198,299 L 1196,301 L 1194,297 L 1190,297 L 1179,318 L 1179,334 L 1185,348 L 1193,345 L 1217,311 L 1216,303 Z M 1394,118 L 1365,91 L 1325,78 L 1280,76 L 1246,79 L 1187,91 L 1179,97 L 1190,116 L 1255,117 L 1283,128 L 1293,136 L 1305,153 L 1312,182 L 1323,189 L 1324,205 L 1320,211 L 1311,213 L 1272,286 L 1232,347 L 1149,447 L 1043,549 L 935,634 L 864,684 L 775,739 L 694,784 L 556,852 L 471,885 L 400,908 L 344,919 L 282,919 L 251,907 L 231,889 L 218,863 L 217,834 L 224,802 L 241,763 L 273,712 L 293,689 L 349,794 L 411,867 L 422,874 L 435,873 L 478,855 L 414,785 L 374,724 L 358,690 L 342,644 L 330,574 L 331,508 L 342,451 L 353,417 L 392,341 L 442,276 L 494,229 L 551,191 L 610,162 L 683,139 L 752,128 L 826,128 L 901,140 L 971,165 L 1018,155 L 1049,142 L 983,108 L 917,86 L 854,74 L 773,71 L 694,79 L 628,96 L 567,119 L 496,158 L 444,197 L 382,258 L 337,320 L 303,386 L 281,452 L 270,531 L 271,580 L 286,660 L 215,742 L 186,786 L 164,828 L 147,881 L 145,905 L 147,931 L 158,956 L 181,978 L 210,991 L 239,997 L 290,998 L 326,995 L 376,985 L 436,968 L 490,947 L 504,945 L 552,973 L 642,1007 L 726,1023 L 795,1025 L 864,1018 L 933,1001 L 1005,973 L 1063,940 L 1126,891 L 1176,840 L 1219,781 L 1249,725 L 1276,647 L 1287,583 L 1288,517 L 1280,461 L 1274,462 L 1228,514 L 1228,580 L 1221,626 L 1205,679 L 1177,739 L 1149,782 L 1116,822 L 1067,868 L 1019,901 L 966,930 L 904,953 L 862,963 L 805,970 L 734,969 L 672,958 L 593,930 L 579,923 L 573,915 L 753,827 L 848,772 L 916,729 L 943,744 L 976,754 L 1026,757 L 1053,755 L 1076,749 L 1101,738 L 1124,721 L 1148,689 L 1159,650 L 1158,615 L 1153,596 L 1143,578 L 1130,564 L 1131,557 L 1227,463 L 1270,415 L 1326,345 L 1360,294 L 1388,241 L 1405,190 L 1405,144 Z M 1077,618 L 1083,631 L 1083,656 L 1077,670 L 1063,684 L 1029,695 L 1001,694 L 982,687 L 986,678 L 1040,637 L 1062,616 L 1072,614 Z M 1129,37 L 1126,63 L 1115,106 L 1104,135 L 1092,153 L 1083,162 L 1053,179 L 985,197 L 972,204 L 1015,212 L 1055,224 L 1075,235 L 1094,253 L 1109,279 L 1115,298 L 1129,366 L 1148,289 L 1160,263 L 1171,248 L 1184,236 L 1208,223 L 1239,213 L 1288,204 L 1277,197 L 1241,190 L 1205,178 L 1186,168 L 1171,155 L 1156,133 L 1137,71 L 1134,47 Z"></path></svg><span>AI</span></div><div class="nav-btn center-btn"><div class="add-btn-circle"><svg class="plus-icon" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg></div></div><div class="nav-btn"><svg class="icon icon-inbox" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1"></rect><polyline points="2 7 12 14 22 7"></polyline><line x1="2" y1="19" x2="9" y2="12"></line><line x1="22" y1="19" x2="15" y2="12"></line></svg><span>Inbox</span></div><div class="nav-btn"><svg class="icon icon-profile" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Profile</span></div></div>
 
  <div id="world-inbox" aria-hidden="true">
- <div class="wi-head"><strong>Inbox</strong><div class="wi-head-actions"><button id="wi-settings-open" aria-label="Inbox menu"><span class="ws-vertical-dots" aria-hidden="true"><i></i><i></i><i></i></span></button></div></div>
- <div class="wi-dots-menu" id="wi-dots-menu"><button id="wi-menu-new">New message</button><button id="wi-open-settings-index">Settings</button></div>
+ <div class="wi-head"><strong>Inbox</strong><div class="wi-head-actions"><button id="wi-new" aria-label="New message">＋</button><button id="wi-settings-open" aria-label="Inbox settings"><span class="ws-vertical-dots" aria-hidden="true"><i></i><i></i><i></i></span></button></div></div>
+ <div class="wi-dots-menu" id="wi-dots-menu"><button id="wi-open-settings-index">Settings</button></div>
  <div class="wi-search"><input id="wi-search-input" type="search" placeholder="Search people or messages"></div>
  <div class="wi-tabs" role="tablist"><button class="wi-tab active" data-folder="All">All</button><button class="wi-tab" data-folder="Primary">Primary</button><button class="wi-tab" data-folder="Requests">Requests</button><button class="wi-tab" data-folder="Filtered">Filtered</button><button class="wi-tab" data-folder="Groups">Groups</button><button class="wi-tab" data-folder="Channels">Channels</button><button class="wi-tab" data-folder="Archived">Archived</button></div>
  <div class="wi-list" id="wi-list"><div class="wi-empty"><strong>Your messages belong here</strong>Start a conversation, create a group, or set up a broadcast channel.</div></div>
   <section class="wi-thread" id="wi-thread">
   <div class="wi-thread-head"><button id="wi-back-list" class="wi-icon-btn">←</button><div class="wi-avatar" id="wi-thread-avatar">?</div><div class="wi-thread-name"><span id="wi-thread-title">Conversation</span><small id="wi-thread-status">Active conversation</small></div><div class="wi-thread-actions"><button id="wi-call" title="Voice call">☎</button><button id="wi-video-call" title="Video call">▣</button><button id="wi-thread-more" title="More" aria-label="More conversation options"><span class="ws-vertical-dots" aria-hidden="true"><i></i><i></i><i></i></span></button></div></div>
-  <div class="wi-thread-menu" id="wi-thread-menu"><button id="wi-menu-voice-call">Voice call</button><button id="wi-menu-video-call">Video call</button><button id="wi-menu-record-voice">Record voice note</button><button id="wi-menu-media">Attach media</button><button id="wi-menu-quick-reply">Quick replies</button><button id="wi-menu-greeting">Greeting / away</button><button id="wi-menu-share-post">Share post</button><button data-thread-action="pin">Pin / unpin</button><button data-thread-action="star">Star / unstar</button><button data-thread-action="mute">Mute / unmute</button><button data-thread-action="archive">Archive</button><button data-thread-action="label">Label</button><button data-thread-action="info">Customer info</button><button data-thread-action="block">Block</button><button data-thread-action="restrict">Restrict</button><button data-thread-action="report">Report</button><button data-thread-action="delete">Delete conversation</button></div>
+  <div class="wi-thread-menu" id="wi-thread-menu"><button data-thread-action="pin">Pin / unpin</button><button data-thread-action="star">Star / unstar</button><button data-thread-action="mute">Mute / unmute</button><button data-thread-action="archive">Archive</button><button data-thread-action="label">Label</button><button data-thread-action="info">Customer info</button><button data-thread-action="block">Block</button><button data-thread-action="restrict">Restrict</button><button data-thread-action="report">Report</button><button data-thread-action="delete">Delete conversation</button></div>
   <div id="wi-message-selection" style="display:none;font:12px Arial,sans-serif"><span id="wi-selection-label" style="flex:1">Message selected</span><button data-message-action="edit">Edit</button><button data-message-action="forward">Forward</button><button data-message-action="delete-me">Delete for me</button><button data-message-action="delete-everyone">Delete for everyone</button></div>
   <div id="wi-request-actions" style="display:none;padding:10px;gap:8px"><span id="wi-request-note" style="display:block;font-size:12px"></span><button id="wi-request-accept" type="button">Accept request</button><button id="wi-request-decline" type="button">Decline</button></div><div class="wi-messages" id="wi-messages"></div>
-  <div class="wi-compose"><button id="wi-compose-tools-toggle" class="wi-compose-tools-toggle" type="button" title="More message tools" aria-label="More message tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button id="wi-voice" class="wi-voice-button" type="button" title="Record voice note" aria-label="Record voice note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><textarea id="wi-message-input" rows="1" placeholder="Message…"></textarea><button id="wi-send" class="wi-send" title="Send message" aria-label="Send message">Send</button><div class="wi-tools" id="wi-tools-menu"><button id="wi-quick-reply">Quick replies</button><button id="wi-greeting">Greeting / away</button><button id="wi-attach">＋ Media</button><button id="wi-share-post">Share post</button><input id="wi-media-input" type="file" accept="image/*,video/*" hidden></div></div>
+  <div class="wi-compose"><button id="wi-compose-tools-toggle" class="wi-compose-tools-toggle" type="button" title="More message tools" aria-label="More message tools">⋮</button><button id="wi-voice" class="wi-voice-button" type="button" title="Record voice note" aria-label="Record voice note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><textarea id="wi-message-input" rows="1" placeholder="Message…"></textarea><button id="wi-send" class="wi-send" title="Send message" aria-label="Send message">➤</button><div class="wi-tools" id="wi-tools-menu"><button id="wi-quick-reply">Quick replies</button><button id="wi-greeting">Greeting / away</button><button id="wi-attach">＋ Media</button><button id="wi-share-post">Share post</button><input id="wi-media-input" type="file" accept="image/*,video/*" hidden></div></div>
  </section>
  <section class="wi-panel" id="wi-new-panel"><button data-panel-close>← Back</button><button id="wi-choice-conversation">Start a conversation</button><button id="wi-choice-group">Group chat</button><button id="wi-choice-channel">Broadcast channel</button></section>
  <section class="wi-panel" id="wi-conversation-panel"><button data-panel-close>← Back</button><h3>Start a conversation</h3><label>WorldServa ID<input id="wi-recipient" inputmode="numeric" placeholder="Enter numeric WorldServa ID"></label><label>Message request<input id="wi-first-message" placeholder="Introduce yourself"></label><button id="wi-start-chat">Send message request</button></section>
  <section class="wi-panel" id="wi-group-panel"><button data-panel-close>← Back</button><h3>Create group chat</h3><label>Group name<input id="wi-group-name" placeholder="Group name"></label><label>Members (numeric WorldServa IDs, separated by commas)<input id="wi-group-members" inputmode="numeric" placeholder="123456, 234567"></label><button id="wi-create-group">Create group</button></section>
- <section class="wi-panel" id="wi-channel-panel"><button data-panel-close>← Back</button><h3>Create broadcast channel</h3><label>Channel name<input id="wi-channel-name" placeholder="Channel name"></label><label>Description<textarea id="wi-channel-description" placeholder="What is this channel about?"></textarea></label><label>Members (numeric WorldServa IDs, separated by commas)<input id="wi-channel-members" inputmode="numeric" placeholder="123456, 234567"></label><button id="wi-create-channel">Create channel</button></section>
+ <section class="wi-panel" id="wi-channel-panel"><button data-panel-close>← Back</button><h3>Create broadcast channel</h3><label>Channel name<input id="wi-channel-name" placeholder="Channel name"></label><label>Description<textarea id="wi-channel-description" placeholder="What is this channel about?"></textarea></label><button id="wi-create-channel">Create channel</button></section>
  <section class="wi-panel" id="wi-settings-index-panel"><button data-panel-close>← Back</button><h3>Settings</h3><button id="wi-open-inbox-settings">Message controls</button></section>
  <section class="wi-panel" id="wi-settings-panel"><button data-panel-close>← Back</button><h3>Inbox settings & safety</h3>
   <div class="wi-setting-row"><span>Who can message you</span><select id="wi-who"><option>Everyone</option><option selected>Followers only</option><option>No one</option></select></div>
@@ -2242,30 +2177,12 @@ body { min-height:100dvh; }
   .bottom-nav .add-btn-circle { width:50px!important; height:50px!important; }
   .bottom-nav .plus-icon { width:25px!important; height:25px!important; }
   main { min-width:0!important; width:100%!important; }
-  #world-inbox { width:100vw!important; max-width:100vw!important; min-width:0!important; }
 }
 </style>
 
 
 <style id="worldserva-inbox-layout-refinement">
 :root{--ws-inbox-gold:#D4AF6E;--ws-inbox-muted:#B8A37A}
-#world-inbox .wi-head{height:50px!important;min-height:50px!important;padding:0 16px!important;border-bottom:0!important}
-#world-inbox .wi-head strong{font-family:'Libre Baskerville',Georgia,serif;font-size:19px!important;font-weight:600}
-#world-inbox .wi-head-actions{gap:16px!important}
-#world-inbox .wi-head-actions button{min-width:38px;min-height:38px}
-#world-inbox .wi-search{padding:7px 14px 8px!important}
-#world-inbox .wi-search input{border:1px solid rgba(212,175,110,.25)!important;border-radius:24px!important;padding:11px 15px!important;background:#111!important}
-#world-inbox .wi-tabs{position:relative;padding:7px 16px 9px!important;gap:21px!important;border-bottom:1px solid rgba(212,175,110,.12)!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch}
-#world-inbox .wi-tabs::-webkit-scrollbar{display:none}
-#world-inbox .wi-tabs:after{content:"";position:sticky;right:0;top:0;flex:0 0 22px;margin-left:-22px;pointer-events:none;background:linear-gradient(90deg,transparent,#080808);z-index:55}
-#world-inbox .wi-tab{font-family:Arial,sans-serif!important;font-size:13px!important;color:var(--ws-inbox-muted)!important;padding:7px 0 9px!important}
-#world-inbox .wi-tab.active{color:var(--ws-inbox-gold)!important;border-bottom:2px solid var(--ws-inbox-gold)!important}
-#world-inbox .wi-list{display:flex;flex-direction:column}
-#world-inbox .wi-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:240px;padding:30px 24px 12vh!important;text-align:center;color:var(--ws-inbox-muted)!important;font:14px/1.55 Arial,sans-serif!important}
-#world-inbox .wi-empty-icon{width:60px;height:60px;display:grid;place-items:center;margin:0 auto 18px;border:1px solid rgba(212,175,110,.23);border-radius:18px;background:rgba(212,175,110,.045)}
-#world-inbox .wi-empty-icon svg{width:38px;height:38px;fill:none;stroke:var(--ws-inbox-gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.78}
-#world-inbox .wi-empty strong{margin:0 0 8px!important;color:#F0E4CE!important;font:600 19px/1.35 'Libre Baskerville',Georgia,serif!important}
-#world-inbox .wi-empty span{max-width:290px;color:var(--ws-inbox-muted)!important;font:14px/1.55 Arial,sans-serif!important}
 .bottom-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;justify-items:center!important;align-items:center!important;gap:0!important;padding:8px max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-right))!important}
 .bottom-nav .nav-btn{width:100%!important;min-width:0!important;min-height:48px!important;flex:none!important;justify-content:center!important;gap:5px!important}
 .bottom-nav .nav-btn span{font:12px/1.15 Arial,sans-serif!important;letter-spacing:0!important}
@@ -2273,55 +2190,17 @@ body { min-height:100dvh; }
 .bottom-nav .add-btn-circle{width:58px!important;height:58px!important;border:1px solid var(--ws-inbox-gold)!important;background:#0a0a0a!important}
 .bottom-nav .plus-icon{width:27px!important;height:27px!important;stroke:var(--ws-inbox-gold)!important}
 .bottom-nav .icon-home,.bottom-nav .icon-inbox,.bottom-nav .icon-profile{width:23px!important;height:23px!important}
-body:has(#world-inbox.open) .bottom-nav .nav-btn{color:rgba(212,175,110,.55)!important}
-body:has(#world-inbox.open) .bottom-nav .nav-btn .icon{stroke:rgba(212,175,110,.55)!important}
-body:has(#world-inbox.open) .bottom-nav .nav-btn:nth-child(4){color:var(--ws-inbox-gold)!important}
-body:has(#world-inbox.open) .bottom-nav .nav-btn:nth-child(4) .icon{stroke:var(--ws-inbox-gold)!important}
 @media(max-width:390px){
  .bottom-nav{padding-left:6px!important;padding-right:6px!important}
  .bottom-nav .nav-btn span{font-size:11px!important}
  .bottom-nav .add-btn-circle{width:54px!important;height:54px!important}
- #world-inbox .wi-tabs{gap:18px!important}
 }
 </style>
 
 <style id="worldserva-inbox-icon-consolidation">
-#world-inbox .wi-head-actions{margin-left:auto}
-#world-inbox .wi-head-actions button{min-width:42px;min-height:42px}
-/* Original conversation controls use the base Inbox styles. */
-#world-inbox .wi-thread-menu{max-height:min(58vh,440px);overflow-y:auto;overscroll-behavior:contain;display:none;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;padding:7px 12px}
-#world-inbox .wi-thread-menu.open{display:flex}
-#world-inbox .wi-thread-menu button{width:100%;text-align:left;border:0;border-bottom:1px solid rgba(212,175,110,.12);border-radius:0;background:transparent;color:#e8d7b5;padding:12px 10px;font:14px Arial,sans-serif}
-#world-inbox .wi-thread-menu button:last-child{border-bottom:0}
-#world-inbox .wi-dots-menu{max-height:55vh;overflow-y:auto}
-#world-inbox .wi-send{min-width:58px;padding:0 14px;font:13px Arial,sans-serif;letter-spacing:.2px}
-#world-inbox #wi-back-list{font:12px Arial,sans-serif;padding:8px 10px;border:1px solid rgba(212,175,110,.2);border-radius:18px;color:#D4AF6E}
 </style>
 
 <style id="worldserva-inbox-menu-click-fix">
-#world-inbox .wi-head{position:relative;z-index:80}
-#world-inbox .wi-head-actions{position:relative;z-index:90}
-#world-inbox #wi-settings-open{position:relative;z-index:91;display:grid!important;place-items:center;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
-#world-inbox #wi-dots-menu{position:absolute;top:48px;right:12px;z-index:9999;pointer-events:auto;min-width:170px}
-#world-inbox #wi-dots-menu.open{display:block!important}
-#world-inbox #wi-dots-menu button{position:relative;z-index:10000;min-height:42px;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
-#world-inbox .wi-thread-head{position:relative;z-index:80}
-#world-inbox #wi-thread-more{position:relative;z-index:91;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
-#world-inbox #wi-thread-menu{position:relative;z-index:90;pointer-events:auto}
-#world-inbox #wi-thread-menu button{min-height:42px;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
-
-/* Inbox new-message panel: keep the action choices flat and above the folder tabs. */
-#world-inbox .wi-panel{z-index:90!important;background:#080808!important;isolation:isolate}
-#world-inbox #wi-new-panel{display:none;flex-direction:column;align-items:stretch;gap:0;padding:18px 20px;overflow-y:auto}
-#world-inbox #wi-new-panel.open{display:flex}
-#world-inbox #wi-new-panel>button:not([data-panel-close]){
- display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:58px;
- margin:0;padding:16px 4px;border:0;border-bottom:1px solid rgba(214,194,154,.22);
- border-radius:0;background:transparent;box-shadow:none;color:#d6c29a;
- text-align:left;font:16px 'Libre Baskerville',serif
-}
-#world-inbox #wi-new-panel>button:not([data-panel-close]):active{background:rgba(214,194,154,.07)}
-#world-inbox #wi-new-panel>[data-panel-close]{align-self:flex-start;margin:0 0 18px 0;border:0;border-radius:0;background:transparent;padding:8px 0;color:#d6c29a}
 
 </style>
 <script id="worldserva-inbox-menu-failsafe">

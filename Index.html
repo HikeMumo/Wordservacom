@@ -1242,20 +1242,20 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
   }catch(e){console.warn('Could not refresh WorldServa Inbox',e.message);document.querySelectorAll('#wi-sync-status').forEach(el=>el.remove());}
  }
  async function loadRemoteMessages(c){
-  // Pending requests are deliberately not readable through /api/dm/messages.
-  // Their first message is already returned by the participant-scoped request
-  // list RPC, so render that preview directly instead of calling the accepted-
-  // conversation endpoint (which returns 403 and previously left the thread blank).
-  if(c.serverRequestId&&c.serverStatus==='pending'){
-   c.messages=c.initialMessage?[{text:c.initialMessage,mine:!!c.initialMine,messageType:'text'}]:[];
-   renderMessages();
-   return;
-  }
   try{
    const result=c.serverGroupId?await dmApi('/api/dm/group-messages',{groupId:c.serverGroupId},'GET')
     :c.serverChannelId?await dmApi('/api/dm/channel-messages',{channelId:c.serverChannelId},'GET')
     :await dmApi('/api/dm/messages',{requestId:c.serverRequestId},'GET');
-   c.messages=(result.messages||[]).map(m=>({id:m.id,text:m.text,mine:m.mine,time:new Date(m.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),messageType:m.messageType||'text',mediaPath:m.mediaPath||'',mediaMime:m.mediaMime||'',mediaName:m.mediaName||'',editedAt:m.editedAt||null,read:!!m.read}));
+   // The server response is authoritative; do not let a stale Requests-list
+   // snapshot hide the accepted conversation history.
+   if(c.serverRequestId&&result.status)c.serverStatus=result.status;
+   c.messages=(result.messages||[]).map(m=>({id:m.id,text:m.text,mine:m.mine,time:m.createdAt?new Date(m.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'',messageType:m.messageType||'text',mediaPath:m.mediaPath||'',mediaMime:m.mediaMime||'',mediaName:m.mediaName||'',editedAt:m.editedAt||null,read:!!m.read}));
+   if(c.serverRequestId){
+    const locked=c.serverStatus!=='accepted'||!!c.blocked;
+    $('wi-message-input').disabled=locked;
+    $('wi-send').disabled=locked;
+    $('wi-voice').disabled=locked;
+   }
    renderMessages();
   }catch(e){toast(e.message);}
  }

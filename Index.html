@@ -654,6 +654,62 @@ body:has(#world-inbox.open) .bottom-nav{display:none!important;visibility:hidden
 #world-inbox.open .wi-compose .wi-send{display:inline-flex!important;align-items:center!important;justify-content:center!important}
 #world-inbox.open .wi-compose textarea{display:block!important}
 </style>
+
+<style id="worldserva-restore-full-chat-thread">
+/* Restore the full conversation surface above the Inbox list and site navigation. */
+#world-inbox.open .wi-thread.open{
+  position:fixed!important;inset:0!important;z-index:3000!important;
+  display:flex!important;flex-direction:column!important;
+  width:100vw!important;height:100dvh!important;min-height:0!important;
+  background:#080808!important;overflow:hidden!important;
+}
+#world-inbox.open .wi-thread.open .wi-thread-head{
+  display:flex!important;flex:0 0 58px!important;min-height:58px!important;
+  position:relative!important;z-index:10!important;background:#080808!important;
+}
+#world-inbox.open .wi-thread.open .wi-thread-menu{flex:0 0 auto!important}
+#world-inbox.open .wi-thread.open #wi-request-actions{
+  flex:0 0 auto!important;display:flex;flex-wrap:wrap;align-items:center;
+  gap:8px!important;padding:10px 12px!important;
+  border-bottom:1px solid rgba(212,175,110,.16)!important;
+  background:#0b0b0b!important;
+}
+#world-inbox.open .wi-thread.open #wi-request-note{flex:1 0 100%;line-height:1.45}
+#world-inbox.open .wi-thread.open #wi-request-actions button{
+  min-height:40px!important;padding:8px 16px!important;border-radius:10px!important;
+  border:1px solid #D4AF6E!important;background:#17130d!important;color:#E8D7B5!important;
+}
+#world-inbox.open .wi-thread.open .wi-messages{
+  display:flex!important;flex:1 1 0!important;min-height:0!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+}
+#world-inbox.open .wi-thread.open .wi-compose{
+  display:flex!important;flex:0 0 auto!important;align-items:center!important;
+  gap:7px!important;padding:10px 12px max(12px,env(safe-area-inset-bottom))!important;
+  background:#080808!important;border-top:1px solid #292929!important;
+}
+#world-inbox.open .wi-thread.open .wi-compose-tools-toggle,
+#world-inbox.open .wi-thread.open .wi-voice-button{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  flex:0 0 38px!important;width:38px!important;height:42px!important;
+  align-items:center!important;justify-content:center!important;
+  padding:0!important;border:1px solid rgba(212,175,110,.28)!important;
+  border-radius:50%!important;color:#D4AF6E!important;background:#15120d!important;
+}
+#world-inbox.open .wi-thread.open .wi-compose-tools-toggle svg,
+#world-inbox.open .wi-thread.open .wi-voice-button svg{width:21px!important;height:21px!important}
+#world-inbox.open .wi-thread.open .wi-compose textarea{
+  display:block!important;flex:1 1 auto!important;min-width:0!important;
+  min-height:44px!important;max-height:112px!important;box-sizing:border-box!important;
+}
+#world-inbox.open .wi-thread.open .wi-compose .wi-send{
+  display:inline-flex!important;flex:0 0 auto!important;min-width:58px!important;
+  min-height:42px!important;align-items:center!important;justify-content:center!important;
+}
+body:has(#world-inbox.open .wi-thread.open) .bottom-nav{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+</style>
 </head>
 <body>
 <header><button class="menu-dots" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-menu"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></button><div class="logo-area"><img class="globe-icon" src="/worldserva-logo.svg?v=3" alt="WORLDSERVA logo"><span class="logo-text">WORLDSERVA</span></div><div class="profile-menu" id="profile-menu" role="menu" aria-label="Profile menu">
@@ -710,7 +766,7 @@ body:has(#world-inbox.open) .bottom-nav{display:none!important;visibility:hidden
   <div class="wi-thread-menu" id="wi-thread-menu"><button id="wi-menu-voice-call">Voice call</button><button id="wi-menu-video-call">Video call</button><button id="wi-menu-record-voice">Record voice note</button><button id="wi-menu-media">Attach media</button><button id="wi-menu-quick-reply">Quick replies</button><button id="wi-menu-greeting">Greeting / away</button><button id="wi-menu-share-post">Share post</button><button data-thread-action="pin">Pin / unpin</button><button data-thread-action="star">Star / unstar</button><button data-thread-action="mute">Mute / unmute</button><button data-thread-action="archive">Archive</button><button data-thread-action="label">Label</button><button data-thread-action="info">Customer info</button><button data-thread-action="block">Block</button><button data-thread-action="restrict">Restrict</button><button data-thread-action="report">Report</button><button data-thread-action="delete">Delete conversation</button></div>
   <div id="wi-message-selection" style="display:none;font:12px Arial,sans-serif"><span id="wi-selection-label" style="flex:1">Message selected</span><button data-message-action="edit">Edit</button><button data-message-action="forward">Forward</button><button data-message-action="delete-me">Delete for me</button><button data-message-action="delete-everyone">Delete for everyone</button></div>
   <div id="wi-request-actions" style="display:none;padding:10px;gap:8px"><span id="wi-request-note" style="display:block;font-size:12px"></span><button id="wi-request-accept" type="button">Accept request</button><button id="wi-request-decline" type="button">Decline</button></div><div class="wi-messages" id="wi-messages"></div>
-  <div class="wi-compose"><button id="wi-compose-tools-toggle" class="wi-compose-tools-toggle" type="button" title="More message tools" aria-label="More message tools" hidden>More</button><button id="wi-voice" class="wi-voice-button" type="button" title="Record voice note" aria-label="Record voice note" hidden>Record voice note</button><textarea id="wi-message-input" rows="1" placeholder="Message…"></textarea><button id="wi-send" class="wi-send" title="Send message" aria-label="Send message">Send</button><div class="wi-tools" id="wi-tools-menu"><button id="wi-quick-reply">Quick replies</button><button id="wi-greeting">Greeting / away</button><button id="wi-attach">＋ Media</button><button id="wi-share-post">Share post</button><input id="wi-media-input" type="file" accept="image/*,video/*" hidden></div></div>
+  <div class="wi-compose"><button id="wi-compose-tools-toggle" class="wi-compose-tools-toggle" type="button" title="More message tools" aria-label="More message tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button id="wi-voice" class="wi-voice-button" type="button" title="Record voice note" aria-label="Record voice note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><textarea id="wi-message-input" rows="1" placeholder="Message…"></textarea><button id="wi-send" class="wi-send" title="Send message" aria-label="Send message">Send</button><div class="wi-tools" id="wi-tools-menu"><button id="wi-quick-reply">Quick replies</button><button id="wi-greeting">Greeting / away</button><button id="wi-attach">＋ Media</button><button id="wi-share-post">Share post</button><input id="wi-media-input" type="file" accept="image/*,video/*" hidden></div></div>
  </section>
  <section class="wi-panel" id="wi-new-panel"><button data-panel-close>← Back</button><button id="wi-choice-conversation">Start a conversation</button><button id="wi-choice-group">Group chat</button><button id="wi-choice-channel">Broadcast channel</button></section>
  <section class="wi-panel" id="wi-conversation-panel"><button data-panel-close>← Back</button><h3>Start a conversation</h3><label>WorldServa ID<input id="wi-recipient" inputmode="numeric" placeholder="Enter numeric WorldServa ID"></label><label>Message request<input id="wi-first-message" placeholder="Introduce yourself"></label><button id="wi-start-chat">Send message request</button></section>
@@ -1264,7 +1320,7 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
   list.innerHTML=rows.map(c=>'<button class="wi-convo" data-open="'+esc(c.id)+'"><span class="wi-avatar">'+esc((c.name||'?').slice(0,1).toUpperCase())+'</span><span class="wi-convo-main"><span class="wi-convo-top"><span>'+esc(c.name)+(c.verified?' ✓':'')+(c.unread?'<i class="wi-unread"></i>':'')+'</span><small>'+esc(c.time||'')+'</small></span><span class="wi-convo-preview">'+(c.pinned?'📌 ':'')+(c.label?('['+esc(c.label)+'] '):'')+esc(c.messages?.at(-1)?.text||(c.messages?.at(-1)?.audio?'Voice note':c.type||'Conversation'))+'</span></span></button>').join('');
   list.querySelectorAll('[data-open]').forEach(b=>{b.onclick=event=>{event.preventDefault();event.stopPropagation();try{openThread(b.dataset.open);}catch(error){console.error('WorldServa conversation open failed:',error);toast(error.message||'This conversation could not be opened. Please try again.');}};});
  }
- function openThread(id){const c=remoteRows.find(x=>x.id===id)||state.conversations.find(x=>x.id===id);if(!c){console.warn('WorldServa conversation not found:',id);toast('This conversation is no longer available. Refresh your Inbox and try again.');return;}activeId=id;c.unread=false;if(!c.serverRequestId)persist();$('wi-thread-title').textContent=c.name;const contactLabel=$('wi-thread-menu').querySelector('[data-thread-action="label"]');if(contactLabel)contactLabel.textContent=c.serverRequestId?'Edit contact name':'Label';const blockLabel=$('wi-thread-menu').querySelector('[data-thread-action="block"]');if(blockLabel)blockLabel.textContent=c.blocked?'Unblock':'Block';$('wi-thread-avatar').textContent=(c.name||'?').slice(0,1).toUpperCase();$('wi-thread-status').textContent=c.serverRequestId?(c.serverStatus==='accepted'?'Accepted private conversation':c.incoming?'Message request':'Request sent · Awaiting approval'):(c.verified?'Verified · ':'')+(c.type==='group'?'Group chat':c.type==='channel'?'Broadcast channel':'Conversation');const callsDisabled=!c.serverRequestId||c.serverStatus!=='accepted'||c.blocked;const voiceCallButton=$('wi-menu-voice-call'),videoCallButton=$('wi-menu-video-call');if(voiceCallButton){voiceCallButton.disabled=callsDisabled;voiceCallButton.title=callsDisabled?'Calls require an accepted private chat':'Voice call';}if(videoCallButton){videoCallButton.disabled=callsDisabled;videoCallButton.title=callsDisabled?'Calls require an accepted private chat':'Video call';}const channelReadOnly=!!c.serverChannelId&&!c.canPublish;$('wi-message-input').disabled=channelReadOnly;$('wi-send').disabled=channelReadOnly;$('wi-voice').disabled=channelReadOnly;$('wi-compose-tools-toggle').disabled=channelReadOnly;$('wi-thread').classList.add('open');$('wi-thread-menu').classList.remove('open');const actions=$('wi-request-actions');actions.style.display=c.serverRequestId&&c.serverStatus==='pending'?'block':'none';$('wi-request-note').textContent=c.incoming?'This person wants to message you. Accept to allow the conversation, or decline the request.':'Your request is waiting for approval. You cannot send more messages until it is accepted.';$('wi-request-accept').style.display=c.incoming?'inline-block':'none';$('wi-request-decline').style.display=c.incoming?'inline-block':'none';$('wi-message-input').disabled=!!(c.serverRequestId&&(c.serverStatus!=='accepted'||c.blocked));$('wi-send').disabled=!!(c.serverRequestId&&(c.serverStatus!=='accepted'||c.blocked));$('wi-voice').disabled=!!(c.serverRequestId&&(c.serverStatus!=='accepted'||c.blocked));if(c.serverGroupId||c.serverChannelId||c.serverRequestId)loadRemoteMessages(c);else renderMessages();renderList();}
+ function openThread(id){const c=remoteRows.find(x=>x.id===id)||state.conversations.find(x=>x.id===id);if(!c){console.warn('WorldServa conversation not found:',id);toast('This conversation is no longer available. Refresh your Inbox and try again.');return;}activeId=id;c.unread=false;if(!c.serverRequestId)persist();$('wi-thread-title').textContent=c.name;const contactLabel=$('wi-thread-menu').querySelector('[data-thread-action="label"]');if(contactLabel)contactLabel.textContent=c.serverRequestId?'Edit contact name':'Label';const blockLabel=$('wi-thread-menu').querySelector('[data-thread-action="block"]');if(blockLabel)blockLabel.textContent=c.blocked?'Unblock':'Block';$('wi-thread-avatar').textContent=(c.name||'?').slice(0,1).toUpperCase();$('wi-thread-status').textContent=c.serverRequestId?(c.serverStatus==='accepted'?'Accepted private conversation':c.incoming?'Message request':'Request sent · Awaiting approval'):(c.verified?'Verified · ':'')+(c.type==='group'?'Group chat':c.type==='channel'?'Broadcast channel':'Conversation');const callsDisabled=!c.serverRequestId||c.serverStatus!=='accepted'||c.blocked;const voiceCallButton=$('wi-menu-voice-call'),videoCallButton=$('wi-menu-video-call');if(voiceCallButton){voiceCallButton.disabled=callsDisabled;voiceCallButton.title=callsDisabled?'Calls require an accepted private chat':'Voice call';}if(videoCallButton){videoCallButton.disabled=callsDisabled;videoCallButton.title=callsDisabled?'Calls require an accepted private chat':'Video call';}const channelReadOnly=!!c.serverChannelId&&!c.canPublish;$('wi-message-input').disabled=channelReadOnly;$('wi-send').disabled=channelReadOnly;$('wi-voice').disabled=channelReadOnly;$('wi-compose-tools-toggle').disabled=channelReadOnly;$('wi-thread').classList.add('open');$('wi-thread-menu').classList.remove('open');const actions=$('wi-request-actions');actions.style.display=c.serverRequestId&&c.serverStatus==='pending'?'flex':'none';$('wi-request-note').textContent=c.incoming?'This person wants to message you. Accept to allow the conversation, or decline the request.':'Your request is waiting for approval. You cannot send more messages until it is accepted.';$('wi-request-accept').style.display=c.incoming?'inline-block':'none';$('wi-request-decline').style.display=c.incoming?'inline-block':'none';$('wi-message-input').disabled=!!(c.serverRequestId&&(c.serverStatus!=='accepted'||c.blocked));$('wi-send').disabled=!!(c.serverRequestId&&(c.serverStatus!=='accepted'||c.blocked));$('wi-voice').disabled=!!(c.serverRequestId&&(c.serverStatus!=='accepted'||c.blocked));if(c.serverGroupId||c.serverChannelId||c.serverRequestId)loadRemoteMessages(c);else renderMessages();renderList();}
  function closeThread(){$('wi-thread').classList.remove('open');$('wi-request-actions').style.display='none';$('wi-message-input').disabled=false;$('wi-send').disabled=false;$('wi-voice').disabled=false;$('wi-compose-tools-toggle').disabled=false;activeId=null;}
  let selectedMessageIndex=null,longPressTimer=null,suppressMessageClick=false;
  function clearMessageSelection(){selectedMessageIndex=null;$('wi-message-selection').style.display='none';$('wi-messages').querySelectorAll('.wi-bubble.selected').forEach(el=>el.classList.remove('selected'));}

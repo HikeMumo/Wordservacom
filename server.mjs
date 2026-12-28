@@ -69,7 +69,7 @@ function send(res, status, data, headers = {}) {
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=()',
     'Cross-Origin-Resource-Policy': 'same-origin',
-    'Content-Security-Policy': `default-src 'self'; object-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'${SUPABASE_URL ? ' ' + new URL(SUPABASE_URL).origin + ' wss://' + new URL(SUPABASE_URL).host : ''}; font-src 'self' data:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests`,
+    'Content-Security-Policy': `default-src 'self'; object-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:${SUPABASE_URL ? ' ' + new URL(SUPABASE_URL).origin : ''}; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'${SUPABASE_URL ? ' ' + new URL(SUPABASE_URL).origin + ' wss://' + new URL(SUPABASE_URL).host : ''}; font-src 'self' data:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests`,
     ...headers
   });
   res.end(body);

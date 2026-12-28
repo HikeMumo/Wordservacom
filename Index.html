@@ -640,6 +640,20 @@ input:focus,textarea:focus,select:focus{border-color:#D6C29A!important;outline-c
 <meta name="apple-mobile-web-app-title" content="WorldServa">
 <link rel="icon" type="image/svg+xml" href="/worldserva-app-icon.svg?v=1">
 <link rel="apple-touch-icon" href="/worldserva-app-icon.svg">
+<style id="worldserva-inbox-thread-layer-fix">
+/* The active conversation must cover the Inbox list, tabs and site navigation. */
+#world-inbox.open{z-index:2000!important;bottom:0!important}
+#world-inbox.open .wi-thread{position:absolute!important;inset:0!important;z-index:100!important;background:#080808!important}
+#world-inbox.open .wi-tabs{z-index:1!important}
+#world-inbox.open .wi-tabs:after{z-index:1!important}
+body:has(#world-inbox.open) .bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#world-inbox.open [hidden],
+#world-inbox.open .wi-compose [hidden]{display:none!important}
+#world-inbox.open .wi-compose .wi-voice-button[hidden],
+#world-inbox.open .wi-compose .wi-compose-tools-toggle[hidden]{display:none!important}
+#world-inbox.open .wi-compose .wi-send{display:inline-flex!important;align-items:center!important;justify-content:center!important}
+#world-inbox.open .wi-compose textarea{display:block!important}
+</style>
 </head>
 <body>
 <header><button class="menu-dots" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-menu"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></button><div class="logo-area"><img class="globe-icon" src="/worldserva-logo.svg?v=3" alt="WORLDSERVA logo"><span class="logo-text">WORLDSERVA</span></div><div class="profile-menu" id="profile-menu" role="menu" aria-label="Profile menu">

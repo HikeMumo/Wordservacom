@@ -1420,6 +1420,13 @@ let editingMessageIndex=null,editMessageScrollTop=0;
    }
    if(!value&&!media&&!audio)return;
    const button=$('wi-send');button.disabled=true;
+   // Optimistically render remote messages immediately; reconcile with the
+   // database response below so the sender never waits for a second fetch to
+   // see their own message.
+   const optimisticId='optimistic:'+Date.now()+':'+Math.random().toString(16).slice(2);
+   c.messages=c.messages||[];
+   const optimistic={id:optimisticId,text:value||(audio?'Voice note':'Attachment'),mine:true,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),messageType:audio?'audio':media instanceof File?((media.type||'').startsWith('image/')?'image':(media.type||'').startsWith('video/')?'video':'file'):'text',pending:true,delivered:false,read:false};
+   c.messages.push(optimistic);renderMessages();$('wi-messages').scrollTop=$('wi-messages').scrollHeight;
    try{
     let attachment=null;
     if(media instanceof File)attachment=await uploadInboxAttachment(media,c);
@@ -1431,9 +1438,17 @@ let editingMessageIndex=null,editMessageScrollTop=0;
     }
     const path=c.serverGroupId?'/api/dm/group-messages':'/api/dm/messages';
     const payload=c.serverGroupId?{groupId:c.serverGroupId,message:value|| (attachment?'['+attachment.messageType+' attachment]':''),...attachment}:{requestId:c.serverRequestId,message:value|| (attachment?'['+attachment.messageType+' attachment]':''),...attachment};
-    await dmApi(path,payload);
-    $('wi-message-input').value='';await loadRemoteMessages(c);await refreshRemote();$('wi-messages').scrollTop=$('wi-messages').scrollHeight;return true;
-   }catch(e){toast(e.message||'Message could not be sent.');return false;}
+    const sent=await dmApi(path,payload);
+    optimistic.id=sent.messageId||optimisticId;optimistic.pending=false;optimistic.delivered=true;
+    $('wi-message-input').value='';
+    // Keep the optimistic bubble visible while the canonical server history
+    // is fetched; replace it only when that fetch succeeds.
+    try{await loadRemoteMessages(c);}catch(_){}
+    await refreshRemote();$('wi-messages').scrollTop=$('wi-messages').scrollHeight;return true;
+   }catch(e){
+    c.messages=c.messages.filter(m=>m.id!==optimisticId);
+    renderMessages();toast(e.message||'Message could not be sent.');return false;
+   }
    finally{button.disabled=false;}
    
   }

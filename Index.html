@@ -1441,13 +1441,6 @@ $('wi-create-group').addEventListener('click',async()=>{const name=$('wi-group-n
  $('wi-compose-tools-toggle').addEventListener('click',()=>$('wi-tools-menu').classList.toggle('open'));function handleComposerSend(e){if(e){e.preventDefault();e.stopPropagation();}const button=$('wi-send');if(button.dataset.sending==='true')return;if(pendingVoiceBlob){const blob=pendingVoiceBlob;button.dataset.sending='true';const reader=new FileReader();reader.onload=async()=>{const audioData=String(reader.result||'');if(!audioData){button.dataset.sending='false';toast('Unable to prepare voice note for sending.');return;}try{const sent=await send('', '', audioData);if(sent)clearVoiceReview();else toast('Voice note was not sent. Please try again.');$('wi-messages').scrollTop=$('wi-messages').scrollHeight;}catch(error){toast(error.message||'Voice note could not be sent.');}finally{button.dataset.sending='false';}};reader.onerror=()=>{button.dataset.sending='false';toast('Unable to prepare voice note for sending.');};reader.readAsDataURL(blob);return;}send($('wi-message-input').value);} $('wi-send').onclick=handleComposerSend;$('wi-send').style.cssText+=';position:relative;z-index:30;pointer-events:auto;touch-action:manipulation;flex:0 0 auto;';$('wi-message-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();handleComposerSend(e);}});
  $('wi-thread-more').addEventListener('click',()=>$('wi-thread-menu').classList.toggle('open'));
 
- $('wi-menu-voice-call').addEventListener('click',()=>{$('wi-thread-menu').classList.remove('open');$('wi-call').click();});
- $('wi-menu-video-call').addEventListener('click',()=>{$('wi-thread-menu').classList.remove('open');$('wi-video-call').click();});
- $('wi-menu-record-voice').addEventListener('click',()=>{$('wi-thread-menu').classList.remove('open');$('wi-voice').click();});
- $('wi-menu-media').addEventListener('click',()=>{$('wi-thread-menu').classList.remove('open');$('wi-attach').click();});
- $('wi-menu-quick-reply').addEventListener('click',()=>{$('wi-thread-menu').classList.remove('open');$('wi-quick-reply').click();});
- $('wi-menu-greeting').addEventListener('click',()=>{$('wi-thread-menu').classList.remove('open');$('wi-greeting').click();});
- $('wi-menu-share-post').addEventListener('click',()=>{$('wi-thread-menu').classList.remove('open');$('wi-share-post').click();});
 
  $('wi-thread-menu').querySelectorAll('[data-thread-action]').forEach(b=>b.addEventListener('click',async()=>{
   const c=current();if(!c)return;const action=b.dataset.threadAction;const type=c.serverRequestId?'dm':c.serverGroupId?'group':c.serverChannelId?'channel':'';

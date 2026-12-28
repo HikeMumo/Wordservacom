@@ -879,11 +879,23 @@ async function handle(req, res) {
         const body = String(input.message || (input.mediaPath ? '[Attachment]' : '')).trim();
         if (!body || body.length > 5000) return send(res, 400, { error: 'Write a message of up to 5,000 characters.' });
         const requestRow=await supa('/rest/v1/worldserva_dm_requests?id=eq.'+id+'&select=sender_id,recipient_id,status','GET',undefined,token);
-        const peer=requestRow.data?.[0]?(requestRow.data[0].sender_id===user.id?requestRow.data[0].recipient_id:requestRow.data[0].sender_id):null;
-        if(!peer||requestRow.data[0].status!=='accepted')return send(res,403,{error:'This conversation is not accepted.'});
+        const request=requestRow.data?.[0];
+        const peer=request?(request.sender_id===user.id?request.recipient_id:request.recipient_id===user.id?request.sender_id:null):null;
+        if(!request||!peer)return send(res,403,{error:'You are not a participant in this conversation.'});
         const blocked=await supa('/rest/v1/rpc/worldserva_dm_is_blocked','POST',{p_peer:peer},token);
         if(blocked.data===true)return send(res,403,{error:'Messaging is unavailable because one account has blocked the other.'});
-        const created = await supa('/rest/v1/worldserva_dm_messages', 'POST', { request_id:id, sender_id:user.id, body, message_type:['image','video','file','audio'].includes(input.messageType)?input.messageType:'text', media_path:input.mediaPath||null, media_mime:input.mediaMime||null, media_name:input.mediaName||null }, token);
+        const messageType=['image','video','file','audio'].includes(input.messageType)?input.messageType:'text';
+        if(request.status==='pending'){
+          if(request.recipient_id!==user.id)return send(res,403,{error:'Your message request is waiting for the recipient to reply.'});
+          const approved=await supa('/rest/v1/rpc/worldserva_reply_to_dm_request','POST',{
+            p_request_id:id,p_body:body,p_message_type:messageType,
+            p_media_path:input.mediaPath||null,p_media_mime:input.mediaMime||null,p_media_name:input.mediaName||null
+          },token);
+          if(!approved.ok)return send(res,400,{error:approved.data?.message||'Your reply could not approve this message request.'});
+          return send(res,200,{ok:true,messageId:approved.data||null,accepted:true});
+        }
+        if(request.status!=='accepted')return send(res,403,{error:'This conversation is not accepted.'});
+        const created = await supa('/rest/v1/worldserva_dm_messages', 'POST', { request_id:id, sender_id:user.id, body, message_type:messageType, media_path:input.mediaPath||null, media_mime:input.mediaMime||null, media_name:input.mediaName||null }, token);
         if (!created.ok) return send(res, 403, { error: 'You can send messages only in an accepted conversation.' });
         return send(res, 200, { ok:true, messageId:created.data?.[0]?.id || null });
       }

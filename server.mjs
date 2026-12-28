@@ -788,7 +788,7 @@ async function handle(req, res) {
           if (!rows.ok) return send(res, 403, { error: 'You are not a member of this group.' });
           const hides=await supa('/rest/v1/worldserva_group_message_hides?user_id=eq.'+user.id+'&select=message_id','GET',undefined,token);
           const hidden=new Set((hides.data||[]).map(x=>x.message_id));
-          const visible=(rows.data||[]).filter(m=>!hidden.has(m.id));
+          const visible=(rows.data||[]).filter(m=>!hidden.has(m.id)&&(m.message_type!=='system'||request.sender_id===user.id));
           const setting=await supa('/rest/v1/worldserva_inbox_settings?user_id=eq.'+user.id+'&select=read_receipts','GET',undefined,token);
           if(setting.data?.[0]?.read_receipts!==false){const incoming=visible.filter(m=>m.sender_id!==user.id);if(incoming.length)await supa('/rest/v1/worldserva_dm_message_receipts','POST',incoming.map(m=>({message_id:m.id,reader_id:user.id})),token,'resolution=ignore-duplicates,return=minimal');}
           const ownIds=visible.filter(m=>m.sender_id===user.id).map(m=>m.id);

@@ -1405,8 +1405,11 @@ let editingMessageIndex=null,editMessageScrollTop=0;
  function createConversation(name,type,folderName,firstText,members){const c={id:'c'+Date.now()+Math.random().toString(16).slice(2,6),name,type:type||'person',folder:folderName||'Primary',messages:[],updated:Date.now(),time:'Now',members:members||[],unread:false,pinned:false,starred:false,muted:false,archived:false,priority:false,label:'',verified:false};if(firstText)c.messages.push({text:firstText,mine:true,time:'Now'});state.conversations.unshift(c);persist();return c;}
  root.querySelectorAll('.wi-chip').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('.wi-chip').forEach(x=>x.classList.toggle('active',x===b));priority=b.dataset.priority;renderList();}));
  $('wi-search-input').addEventListener('input',renderList);$('wi-back-list').addEventListener('click',closeThread);
- // New message is now opened from the Inbox three-dots menu only.
- $('wi-menu-new').addEventListener('click',()=>{$('wi-dots-menu').classList.remove('open');panel('wi-new-panel');});$('wi-settings-open').addEventListener('click',()=>{$('wi-dots-menu').classList.toggle('open')});$('wi-open-settings-index').addEventListener('click',()=>{$('wi-dots-menu').classList.remove('open');panel('wi-settings-index-panel')});$('wi-open-inbox-settings').addEventListener('click',()=>{loadSettings();panel('wi-settings-panel')});
+ // Preserve the original Inbox plus button and support the menu shortcut when present.
+ const openNewMessage=()=>{$('wi-dots-menu')?.classList.remove('open');panel('wi-new-panel');};
+ $('wi-new')?.addEventListener('click',openNewMessage);
+ $('wi-menu-new')?.addEventListener('click',openNewMessage);
+ $('wi-settings-open').addEventListener('click',()=>{$('wi-dots-menu').classList.toggle('open')});$('wi-open-settings-index').addEventListener('click',()=>{$('wi-dots-menu').classList.remove('open');panel('wi-settings-index-panel')});$('wi-open-inbox-settings').addEventListener('click',()=>{loadSettings();panel('wi-settings-panel')});
  const controls=$('wi-controls');if(controls)controls.addEventListener('click',()=>{loadSettings();panel('wi-settings-panel')});
  $('wi-choice-conversation').addEventListener('click',()=>panel('wi-conversation-panel'));$('wi-choice-group').addEventListener('click',()=>panel('wi-group-panel'));$('wi-choice-channel').addEventListener('click',()=>panel('wi-channel-panel'));
  root.querySelectorAll('[data-panel-close]').forEach(b=>b.addEventListener('click',()=>{const currentPanel=b.closest('.wi-panel');if(currentPanel&&['wi-conversation-panel','wi-group-panel','wi-channel-panel'].includes(currentPanel.id)){panel('wi-new-panel');return;}if(currentPanel&&currentPanel.id==='wi-settings-panel'){panel('wi-settings-index-panel');return;}closePanels();}));

@@ -774,7 +774,6 @@ body:has(#world-inbox.open .wi-thread.open) .bottom-nav{display:none!important;v
 <script>
 (function(){
  // Capture call-button taps before page overlays or bubbling handlers can swallow them.
- document.addEventListener('pointerup',function(event){const button=event.target&&event.target.closest&&event.target.closest('#wi-call,#wi-video-call');if(!button)return;event.preventDefault();event.stopImmediatePropagation();if(button.dataset.wsCallStarting==='true')return;button.dataset.wsCallStarting='true';Promise.resolve(startCall(button.id==='wi-video-call')).catch(error=>{console.error('WorldServa call button failed:',error);const toast=document.getElementById('wi-toast');if(toast){toast.textContent=error.message||'Unable to start call.';toast.style.display='block';}}).finally(()=>{button.dataset.wsCallStarting='false';});},true);
  const filters=Array.from(document.querySelectorAll("nav .nav-item"));
  const body=document.body;
  const navButtons=Array.from(document.querySelectorAll(".bottom-nav .nav-btn"));

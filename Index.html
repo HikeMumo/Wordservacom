@@ -1265,7 +1265,7 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
    const live=current();if(messageLoadVersions.get(key)!==version||!live||live.id!==c.id)return;
    // Update the currently displayed object, not the stale object captured
    // before an Inbox refresh replaced remoteRows.
-   if(live.serverRequestId&&result.status)live.serverStatus=result.status;
+   if(live.serverRequestId&&result.status){live.serverStatus=result.status;const canCall=live.serverStatus==='accepted'&&!live.blocked;for(const id of ['wi-call','wi-video-call']){const button=$(id);if(button){button.disabled=!canCall;button.setAttribute('aria-disabled',String(!canCall));button.title=canCall?(id==='wi-call'?'Start voice call':'Start video call'):'Calls require an accepted, unblocked private chat';}}}
    live.messages=(result.messages||[]).map(m=>({id:m.id,text:m.text,mine:m.mine,time:m.createdAt?new Date(m.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'',messageType:m.messageType||'text',mediaPath:m.mediaPath||'',mediaMime:m.mediaMime||'',mediaName:m.mediaName||'',editedAt:m.editedAt||null,read:!!m.read}));
    if(live.serverRequestId){
     const locked=live.serverStatus!=='accepted'||!!live.blocked;

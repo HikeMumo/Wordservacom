@@ -1213,12 +1213,16 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
    tab.setAttribute('tabindex',active?'0':'-1');
   });
   try{renderList();}catch(error){console.error('WorldServa Inbox folder render failed:',error);}
-  if(folder==='Requests'||folder==='All'||folder==='Primary'){
+  // Folder switching is a local view operation. Do not re-fetch every Inbox
+  // section on each tap; that caused needless rate-limit pressure and blank lists.
+  if(!remoteRows.length){
    Promise.resolve().then(()=>refreshRemote()).catch(error=>console.error('WorldServa Inbox folder refresh failed:',error));
   }
  }
- document.addEventListener('click',selectInboxFolder,true);
- document.addEventListener('keydown',selectInboxFolder,true);
+ // Capture at window level so earlier document-level handlers cannot swallow
+ // Inbox tab taps on mobile. The handler itself stops the event after selection.
+ window.addEventListener('click',selectInboxFolder,true);
+ window.addEventListener('keydown',selectInboxFolder,true);
 
  function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){toast('Storage is full. Remove large attachments or clear old conversations.');}}
  async function dmApi(path,data={},method='POST'){const response=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(method==='GET'?{'X-HTTP-Method-Override':'GET'}:{})},body:JSON.stringify(data)});const payload=await response.json().catch(()=>({}));if(!response.ok){const error=new Error((payload.error||'Messaging request failed.')+' (HTTP '+response.status+')');error.status=response.status;throw error;}return payload;}
@@ -1253,7 +1257,11 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
    renderList();
    document.querySelectorAll('#wi-sync-status').forEach(el=>el.remove());
    if(sectionErrors.length)console.warn('WorldServa Inbox sections unavailable:',sectionErrors.join(', '));
-  }catch(e){console.warn('Could not refresh WorldServa Inbox',e.message);document.querySelectorAll('#wi-sync-status').forEach(el=>el.remove());}
+  }catch(e){
+   console.warn('Could not refresh WorldServa Inbox',e.message);
+   document.querySelectorAll('#wi-sync-status').forEach(el=>el.remove());
+   if(!remoteRows.length)toast(e.message||'Inbox conversations could not be loaded. Please try again.');
+  }
  }
  function refreshRemote(){if(refreshRemotePromise)return refreshRemotePromise;refreshRemotePromise=refreshRemoteImpl().finally(()=>{refreshRemotePromise=null;});return refreshRemotePromise;}
  const messageLoadVersions=new Map();

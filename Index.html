@@ -1199,6 +1199,7 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
  let folder='All',priority='all',activeId=null,mediaRecorder=null,voiceChunks=[],voiceStream=null,remoteRows=[];
  // Use delegated pointer handling on the Inbox root so mobile taps are
  // received even if individual tab listeners are lost during UI re-rendering.
+ window.__worldServaSelectInboxFolder=selectInboxFolder;
  function selectInboxFolder(button){
   if(!button||!root.contains(button))return;
   const nextFolder=button.dataset.folder;
@@ -2020,6 +2021,27 @@ const original=picker.accept;picker.accept='image/jpeg,image/png,image/webp,vide
 })();
 </script>
 
+
+<script id="worldserva-inbox-filter-failsafe">
+(function(){
+ function handle(event){
+  const target=event.target;
+  if(!target||!target.closest)return;
+  const tab=target.closest('#world-inbox .wi-tabs .wi-tab[data-folder]');
+  if(tab){
+   event.preventDefault();event.stopPropagation();
+   const inbox=document.getElementById('world-inbox');if(!inbox)return;
+   inbox.querySelectorAll('.wi-tab[data-folder]').forEach(function(item){const active=item===tab;item.classList.toggle('active',active);item.setAttribute('aria-selected',active?'true':'false');});
+   if(typeof window.__worldServaSelectInboxFolder==='function')window.__worldServaSelectInboxFolder(tab);
+   return;
+  }
+  const chip=target.closest('#world-inbox .wi-priority .wi-chip[data-priority]');
+  if(chip){event.preventDefault();event.stopPropagation();const inbox=document.getElementById('world-inbox');inbox.querySelectorAll('.wi-chip[data-priority]').forEach(function(item){item.classList.toggle('active',item===chip);});if(typeof window.__worldServaApplyPriority==='function')window.__worldServaApplyPriority(chip.dataset.priority||'all');}
+ }
+ document.addEventListener('click',handle,true);
+ document.addEventListener('touchend',function(event){if(event.target&&event.target.closest&&event.target.closest('#world-inbox .wi-tabs .wi-tab[data-folder]'))handle(event);},{capture:true,passive:false});
+})();
+</script>
 </body>
 </html>
 

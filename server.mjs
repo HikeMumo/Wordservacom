@@ -905,6 +905,41 @@ async function handle(req, res) {
         if (!created.ok) return send(res, 400, { error: created.data?.message || 'The message request could not be sent.' });
         return send(res, 200, { ok: true, requestId: created.data?.[0]?.id || null, message: 'Message request sent. The recipient must approve it before you can chat.' });
       }
+      if (route === '/api/dm/call-history') {
+        const method=req.headers['x-http-method-override']==='GET'?'GET':'POST';
+        if(method==='GET'){
+          const rows=await supa('/rest/v1/worldserva_call_history?or=(caller_id.eq.'+user.id+',recipient_id.eq.'+user.id+')&select=id,request_id,caller_id,recipient_id,call_type,status,started_at,answered_at,ended_at,duration_seconds&order=started_at.desc&limit=200','GET',undefined,token);
+          if(!rows.ok)return send(res,502,{error:'Call history could not be loaded.'});
+          const peerIds=[...new Set((rows.data||[]).map(x=>x.caller_id===user.id?x.recipient_id:x.caller_id))];
+          const profiles=peerIds.length?await supa('/rest/v1/worldserva_profiles?user_id=in.('+peerIds.join(',')+')&select=user_id,user_number,full_name','GET',undefined,token):{data:[]};
+          const byId=new Map((profiles.data||[]).map(p=>[p.user_id,p]));
+          return send(res,200,{calls:(rows.data||[]).map(x=>{const peer=byId.get(x.caller_id===user.id?x.recipient_id:x.caller_id)||{};return {...x,otherUserNumber:peer.user_number||'',otherName:peer.full_name||('WorldServa ID '+(peer.user_number||'')),direction:x.caller_id===user.id?'outgoing':'incoming'};})});
+        }
+        const action=String(input.action||'');
+        if(action==='start'){
+          const requestId=String(input.requestId||''),callType=input.callType==='video'?'video':'voice';
+          if(!/^[0-9a-f-]{36}$/i.test(requestId))return send(res,400,{error:'Choose a valid conversation.'});
+          const found=await supa('/rest/v1/worldserva_dm_requests?id=eq.'+requestId+'&select=sender_id,recipient_id,status','GET',undefined,token);
+          const row=found.data?.[0];
+          if(!row||row.status!=='accepted'||row.sender_id!==user.id)return send(res,403,{error:'Only the caller in an accepted conversation can start this call.'});
+          const created=await supa('/rest/v1/worldserva_call_history','POST',{request_id:requestId,caller_id:row.sender_id,recipient_id:row.recipient_id,call_type:callType,status:'ringing'},token,'return=representation');
+          if(!created.ok||!created.data?.[0])return send(res,400,{error:'Call history could not be started.'});
+          return send(res,200,{call:created.data[0]});
+        }
+        if(action==='finish'){
+          const callId=String(input.callId||''),status=['completed','missed','declined','cancelled'].includes(input.status)?input.status:'cancelled';
+          if(!/^[0-9a-f-]{36}$/i.test(callId))return send(res,400,{error:'Invalid call history entry.'});
+          const found=await supa('/rest/v1/worldserva_call_history?id=eq.'+callId+'&select=id,caller_id,recipient_id,started_at','GET',undefined,token);
+          const row=found.data?.[0];if(!row||![row.caller_id,row.recipient_id].includes(user.id))return send(res,404,{error:'Call history entry not found.'});
+          const now=new Date().toISOString(),duration=status==='completed'&&input.answeredAt?Math.max(0,Math.floor((Date.parse(now)-Date.parse(input.answeredAt))/1000)):0;
+          const patch={status,ended_at:now,duration_seconds:duration};
+          if(input.answeredAt)patch.answered_at=input.answeredAt;
+          const updated=await supa('/rest/v1/worldserva_call_history?id=eq.'+callId,'PATCH',patch,token,'return=representation');
+          if(!updated.ok)return send(res,400,{error:'Call history could not be updated.'});
+          return send(res,200,{ok:true});
+        }
+        return send(res,400,{error:'Invalid call history action.'});
+      }
       if (route === '/api/dm/list') {
         const rows = await supa('/rest/v1/rpc/worldserva_list_dm_requests', 'POST', {}, token);
         if (!rows.ok || !Array.isArray(rows.data)) {

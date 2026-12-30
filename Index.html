@@ -1244,9 +1244,27 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
  function scheduleDmRealtimeReconnect(){if(!root.classList.contains('open'))return;clearTimeout(dmRealtimeRetry);const delay=Math.min(30000,1000*Math.pow(2,Math.min(dmRealtimeAttempts++,5)));dmRealtimeRetry=setTimeout(()=>connectDmRealtime(),delay);}
  async function connectDmRealtime(){if(!root.classList.contains('open')||(dmRealtimeSocket&&(dmRealtimeSocket.readyState===0||dmRealtimeSocket.readyState===1)))return;try{if(!dmRealtimeAuthConfig)dmRealtimeAuthConfig=await dmApi('/api/dm/realtime-auth');if(!root.classList.contains('open'))return;const endpoint=new URL('/realtime/v1/websocket',dmRealtimeAuthConfig.url);endpoint.protocol='wss:';endpoint.searchParams.set('apikey',dmRealtimeAuthConfig.anonKey);endpoint.searchParams.set('vsn','1.0.0');const socket=new WebSocket(endpoint.toString());dmRealtimeSocket=socket;socket.onopen=()=>{dmRealtimeAttempts=0;dmJoinedTopics=new Set(['realtime:worldserva-inbox','realtime:worldserva-user-'+dmRealtimeAuthConfig.userId]);socket.send(JSON.stringify({topic:'realtime:worldserva-inbox',event:'phx_join',payload:{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'worldserva_dm_requests'},{event:'*',schema:'public',table:'worldserva_dm_messages'},{event:'*',schema:'public',table:'worldserva_group_messages'},{event:'*',schema:'public',table:'worldserva_channel_messages'}],private:true},access_token:dmRealtimeAuthConfig.accessToken},ref:String(++dmRealtimeRef)}));socket.send(JSON.stringify({topic:'realtime:worldserva-user-'+dmRealtimeAuthConfig.userId,event:'phx_join',payload:{config:{broadcast:{ack:false,self:false},presence:{key:''},private:true},access_token:dmRealtimeAuthConfig.accessToken},ref:String(++dmRealtimeRef)}));clearInterval(dmRealtimeHeartbeat);dmRealtimeHeartbeat=setInterval(()=>{if(socket.readyState===1)socket.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++dmRealtimeRef)}));},25000);};socket.onmessage=event=>{let message;try{message=JSON.parse(event.data);}catch(_){return;}if(message.event==='phx_reply'&&message.payload?.status==='error'){dmRealtimeAuthConfig=null;socket.close();return;}if(message.event==='broadcast'&&message.topic==='realtime:worldserva-user-'+dmRealtimeAuthConfig?.userId&&message.payload?.event==='call_invite'){const invite=message.payload.payload||{};if(invite.to===dmRealtimeAuthConfig?.userId&&invite.room&&!callSocket&&!callIncoming){callVideo=!!invite.video;callIncoming={room:invite.room,video:callVideo};joinCallRoom(invite.room).then(()=>{callBroadcast('ready');showCallModal(callVideo?'Incoming video call':'Incoming voice call','Incoming call');$('wi-call-avatar').style.display='flex';$('wi-call-accept').style.display='flex';$('wi-call-decline').style.display='flex';$('wi-call-end').style.display='none';$('wi-call-mute').style.display='none';$('wi-call-camera').style.display='none';$('wi-call-speaker').style.display='none';$('wi-call-accept-audio').style.display=callVideo?'block':'none';}).catch(e=>toast(e.message));}return;}if(message.event==='postgres_changes'){clearTimeout(dmRealtimeRefreshTimer);dmRealtimeRefreshTimer=setTimeout(async()=>{if(!root.classList.contains('open'))return;await refreshRemote();const active=current();if(active?.serverGroupId||active?.serverChannelId||(active?.serverRequestId&&active.serverStatus==='accepted'))await loadRemoteMessages(active);else renderList();},120);}};socket.onerror=()=>socket.close();socket.onclose=()=>{clearInterval(dmRealtimeHeartbeat);dmJoinedTopics.clear();if(dmRealtimeSocket===socket)dmRealtimeSocket=null;scheduleDmRealtimeReconnect();};}catch(error){console.warn('WorldServa realtime connection unavailable',error.message);scheduleDmRealtimeReconnect();}}
  function disconnectDmRealtime(){clearTimeout(dmRealtimeRetry);clearTimeout(dmRealtimeRefreshTimer);clearInterval(dmRealtimeHeartbeat);dmRealtimeRetry=null;dmRealtimeRefreshTimer=null;dmRealtimeHeartbeat=null;if(dmRealtimeSocket){const socket=dmRealtimeSocket;dmRealtimeSocket=null;socket.onclose=null;socket.close();}}
- function setInboxSyncStatus(message,isError=false){document.querySelectorAll('#wi-sync-status').forEach(el=>el.remove());if(isError)console.warn('WorldServa Inbox sync issue:',message);}
+ function setInboxSyncStatus(message,isError=false){
+  root.querySelectorAll('#wi-sync-status').forEach(el=>el.remove());
+  if(!message)return;
+  const list=$('wi-list');if(!list)return;
+  const banner=document.createElement('div');
+  banner.id='wi-sync-status';
+  banner.setAttribute('role',isError?'alert':'status');
+  banner.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 12px;padding:12px 14px;border:1px solid '+(isError?'rgba(220,110,110,.55)':'rgba(214,194,154,.28)')+';border-radius:10px;background:#111;color:#e8ddca;font:12px/1.45 Arial,sans-serif;';
+  const label=document.createElement('span');label.textContent=message;banner.appendChild(label);
+  if(isError){
+   const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';
+   retry.style.cssText='flex:0 0 auto;border:1px solid #d6c29a;border-radius:18px;padding:7px 12px;background:transparent;color:#e8ddca;font:12px Arial,sans-serif;cursor:pointer;';
+   retry.addEventListener('click',()=>{retry.disabled=true;retry.textContent='Retrying…';refreshRemote().finally(()=>{retry.disabled=false;retry.textContent='Retry';});});
+   banner.appendChild(retry);
+   console.warn('WorldServa Inbox sync issue:',message);
+  }
+  list.parentNode.insertBefore(banner,list);
+ }
  let refreshRemotePromise=null;
  async function refreshRemoteImpl(){
+  setInboxSyncStatus('Syncing your existing conversations…');
   try{
    const sessionResponse=await fetch('/api/session',{method:'GET',credentials:'same-origin',cache:'no-store'});
    const session=await sessionResponse.json().catch(()=>({}));
@@ -1269,12 +1287,12 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
    const channels=(channelResult.channels||[]).map(ch=>applyPref({id:'channel:'+ch.id,serverChannelId:ch.id,name:ch.name,type:'channel',folder:'Channels',description:ch.description||'',role:ch.role||'subscriber',canPublish:['owner','admin'].includes(ch.role),messages:[],updated:Date.parse(ch.updated_at||ch.created_at)||Date.now(),time:'',unread:false},'channel',ch.id));
    remoteRows=people.concat(groups,channels);
    renderList();
-   document.querySelectorAll('#wi-sync-status').forEach(el=>el.remove());
-   if(sectionErrors.length)console.warn('WorldServa Inbox sections unavailable:',sectionErrors.join(', '));
+   if(sectionErrors.length)setInboxSyncStatus('Private conversations loaded. Some optional Inbox sections are unavailable: '+sectionErrors.join(', ')+'.');
+   else setInboxSyncStatus('');
   }catch(e){
    console.warn('Could not refresh WorldServa Inbox',e.message);
-   document.querySelectorAll('#wi-sync-status').forEach(el=>el.remove());
-   if(!remoteRows.length)toast(e.message||'Inbox conversations could not be loaded. Please try again.');
+   setInboxSyncStatus('Your existing conversations could not be synced: '+(e.message||'Unknown error')+'. Your saved Inbox history has not been deleted. Tap Retry to load it again.',true);
+   if(!remoteRows.length)renderList();
   }
  }
  function refreshRemote(){if(refreshRemotePromise)return refreshRemotePromise;refreshRemotePromise=refreshRemoteImpl().finally(()=>{refreshRemotePromise=null;});return refreshRemotePromise;}

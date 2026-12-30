@@ -1196,8 +1196,8 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
  let state={conversations:[],contactNames:{},settings:{who:'Followers only',readReceipts:true,push:false,keywordFilter:true,keywords:'',greeting:'',away:''}};
  try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&Array.isArray(saved.conversations))state={...state,...saved,settings:{...state.settings,...saved.settings}};}catch(e){} state.contactNames=state.contactNames||{};
  let folder='All',priority='all',activeId=null,mediaRecorder=null,voiceChunks=[],voiceStream=null,remoteRows=[];
- // Bind each Inbox folder button directly. This avoids global capture-phase
- // interception, which can make mobile taps appear unresponsive.
+ // Use delegated pointer handling on the Inbox root so mobile taps are
+ // received even if individual tab listeners are lost during UI re-rendering.
  function selectInboxFolder(button){
   if(!button||!root.contains(button))return;
   const nextFolder=button.dataset.folder;
@@ -1212,13 +1212,18 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
   try{renderList();}catch(error){console.error('WorldServa Inbox folder render failed:',error);}
   if(!remoteRows.length)refreshRemote().catch(error=>console.error('WorldServa Inbox folder refresh failed:',error));
  }
- root.querySelectorAll('.wi-tab[data-folder]').forEach(button=>{
-  button.type='button';
-  button.addEventListener('click',event=>{event.preventDefault();selectInboxFolder(button);});
-  button.addEventListener('keydown',event=>{
-   if(event.key==='Enter'||event.key===' '){event.preventDefault();selectInboxFolder(button);}
-  });
- });
+ root.querySelectorAll('.wi-tab[data-folder]').forEach(button=>{button.type='button';});
+ root.addEventListener('pointerup',event=>{
+  const target=event.target;
+  const button=target&&target.closest?target.closest('.wi-tab[data-folder]'):null;
+  if(button&&root.contains(button))selectInboxFolder(button);
+ },true);
+ root.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'&&event.key!==' ')return;
+  const target=event.target;
+  const button=target&&target.closest?target.closest('.wi-tab[data-folder]'):null;
+  if(button&&root.contains(button)){event.preventDefault();selectInboxFolder(button);}
+ },true);
 
  function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){toast('Storage is full. Remove large attachments or clear old conversations.');}}
  async function dmApi(path,data={},method='POST'){const response=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(method==='GET'?{'X-HTTP-Method-Override':'GET'}:{})},body:JSON.stringify(data)});const payload=await response.json().catch(()=>({}));if(!response.ok){const error=new Error((payload.error||'Messaging request failed.')+' (HTTP '+response.status+')');error.status=response.status;throw error;}return payload;}

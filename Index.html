@@ -2002,6 +2002,35 @@ const original=picker.accept;picker.accept='image/jpeg,image/png,image/webp,vide
  document.addEventListener('touchend',function(event){if(event.target&&event.target.closest&&event.target.closest('#world-inbox .wi-tabs .wi-tab[data-folder]'))handle(event);},{capture:true,passive:false});
 })();
 </script>
+
+<script id="worldserva-inbox-navigation-failsafe">
+(function(){
+  if(window.__worldServaInboxNavBound)return;
+  window.__worldServaInboxNavBound=true;
+  function activate(event){
+    var target=event.target;
+    var navItem=target&&target.closest?target.closest('.bottom-nav .nav-btn'):null;
+    if(!navItem||!navItem.querySelector('.icon-inbox'))return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(typeof window.__worldServaOpenInbox==='function'){
+      window.__worldServaOpenInbox();
+      return;
+    }
+    var inbox=document.getElementById('world-inbox');
+    if(inbox){inbox.classList.add('open');inbox.setAttribute('aria-hidden','false');}
+    console.error('WorldServa Inbox module did not initialize; opened its shell as a fallback.');
+  }
+  document.addEventListener('click',activate,true);
+  document.addEventListener('keydown',function(event){
+    if(event.key!=='Enter'&&event.key!==' ')return;
+    var target=event.target;
+    var navItem=target&&target.closest?target.closest('.bottom-nav .nav-btn'):null;
+    if(!navItem||!navItem.querySelector('.icon-inbox'))return;
+    activate(event);
+  },true);
+})();
+</script>
 </body>
 </html>
 

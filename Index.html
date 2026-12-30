@@ -1214,10 +1214,20 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
   if(!remoteRows.length)refreshRemote().catch(error=>console.error('WorldServa Inbox folder refresh failed:',error));
  }
  root.querySelectorAll('.wi-tab[data-folder]').forEach(button=>{button.type='button';});
- root.addEventListener('pointerup',event=>{
+ // Delegated click handling keeps all Inbox filters responsive on touch and desktop.
+ root.addEventListener('click',event=>{
   const target=event.target;
   const button=target&&target.closest?target.closest('.wi-tab[data-folder]'):null;
-  if(button&&root.contains(button))selectInboxFolder(button);
+  if(button&&root.contains(button)){
+   event.preventDefault();event.stopPropagation();selectInboxFolder(button);return;
+  }
+  const chip=target&&target.closest?target.closest('.wi-chip[data-priority]'):null;
+  if(chip&&root.contains(chip)){
+   event.preventDefault();event.stopPropagation();
+   priority=chip.dataset.priority||'all';
+   root.querySelectorAll('.wi-chip[data-priority]').forEach(item=>item.classList.toggle('active',item===chip));
+   renderList();
+  }
  },true);
  root.addEventListener('keydown',event=>{
   if(event.key!=='Enter'&&event.key!==' ')return;
@@ -1491,7 +1501,7 @@ let editingMessageIndex=null,editMessageScrollTop=0;
   c.updated=Date.now();c.time='Now';persist();$('wi-message-input').value='';renderMessages();renderList();return true;
  }
  function createConversation(name,type,folderName,firstText,members){const c={id:'c'+Date.now()+Math.random().toString(16).slice(2,6),name,type:type||'person',folder:folderName||'Primary',messages:[],updated:Date.now(),time:'Now',members:members||[],unread:false,pinned:false,starred:false,muted:false,archived:false,priority:false,label:'',verified:false};if(firstText)c.messages.push({text:firstText,mine:true,time:'Now'});state.conversations.unshift(c);persist();return c;}
- root.querySelectorAll('.wi-chip').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('.wi-chip').forEach(x=>x.classList.toggle('active',x===b));priority=b.dataset.priority;renderList();}));
+ // Priority chips use the delegated Inbox click handler above.
  $('wi-search-input').addEventListener('input',renderList);$('wi-back-list').addEventListener('click',closeThread);
  // Preserve the original Inbox plus button and support the menu shortcut when present.
  const openNewMessage=()=>{$('wi-dots-menu')?.classList.remove('open');panel('wi-new-panel');};

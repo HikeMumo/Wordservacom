@@ -921,8 +921,9 @@ async function handle(req, res) {
           if(!/^[0-9a-f-]{36}$/i.test(requestId))return send(res,400,{error:'Choose a valid conversation.'});
           const found=await supa('/rest/v1/worldserva_dm_requests?id=eq.'+requestId+'&select=sender_id,recipient_id,status','GET',undefined,token);
           const row=found.data?.[0];
-          if(!row||row.status!=='accepted'||row.sender_id!==user.id)return send(res,403,{error:'Only the caller in an accepted conversation can start this call.'});
-          const created=await supa('/rest/v1/worldserva_call_history','POST',{request_id:requestId,caller_id:row.sender_id,recipient_id:row.recipient_id,call_type:callType,status:'ringing'},token,'return=representation');
+          if(!row||row.status!=='accepted'||![row.sender_id,row.recipient_id].includes(user.id))return send(res,403,{error:'Calls require an accepted private conversation.'});
+          const peer=row.sender_id===user.id?row.recipient_id:row.sender_id;
+          const created=await supa('/rest/v1/worldserva_call_history','POST',{request_id:requestId,caller_id:user.id,recipient_id:peer,call_type:callType,status:'ringing'},token,'return=representation');
           if(!created.ok||!created.data?.[0])return send(res,400,{error:'Call history could not be started.'});
           return send(res,200,{call:created.data[0]});
         }

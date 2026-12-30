@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { brotliCompressSync, constants as zlibConstants, gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { handleDomainsApi } from './domains/routes.mjs';
 import { retrieveAiKnowledge, splitKnowledgeMarkdown } from './ai-knowledge/retrieval.mjs';
@@ -73,6 +74,37 @@ function send(res, status, data, headers = {}) {
     ...headers
   });
   res.end(body);
+}
+function sendStaticAsset(req, res, body, contentType, cacheControl, extraHeaders = {}) {
+  let output = Buffer.isBuffer(body) ? body : Buffer.from(body);
+  let contentEncoding = '';
+  const accepted = String(req.headers['accept-encoding'] || '')
+    .split(',')
+    .map(item => {
+      const [name, ...params] = item.trim().toLowerCase().split(';');
+      const quality = params.map(param => param.trim()).find(param => param.startsWith('q='));
+      return { name, quality: quality ? Number(quality.slice(2)) : 1 };
+    })
+    .filter(item => item.quality > 0);
+  if (output.length >= 1024) {
+    if (accepted.some(item => item.name === 'br')) {
+      output = brotliCompressSync(output, { params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 4 } });
+      contentEncoding = 'br';
+    } else if (accepted.some(item => item.name === 'gzip' || item.name === '*')) {
+      output = gzipSync(output, { level: 6 });
+      contentEncoding = 'gzip';
+    }
+  }
+  res.writeHead(200, {
+    'Content-Type': contentType,
+    'Cache-Control': cacheControl,
+    'Vary': 'Accept-Encoding',
+    'Content-Length': output.length,
+    ...(contentEncoding ? { 'Content-Encoding': contentEncoding } : {}),
+    'X-Content-Type-Options': 'nosniff',
+    ...extraHeaders
+  });
+  res.end(output);
 }
 function authReady() { return Boolean(SUPABASE_URL && SUPABASE_KEY); }
 async function supa(endpoint, method = 'GET', body, accessToken, prefer = 'return=representation') {
@@ -1233,17 +1265,18 @@ async function handle(req, res) {
       body = Buffer.from(body.toString('utf8').replace(/<script\b/gi, '<script nonce="' + nonce + '"'));
       csp = "default-src 'self' https: data: blob:; object-src 'none'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'nonce-" + nonce + "'; connect-src 'self' https: wss:; font-src 'self' data: https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests";
     }
-    res.writeHead(200, {
-      'Content-Type': type,
-      'Cache-Control': 'private, no-store, max-age=0',
-      'X-Content-Type-Options': 'nosniff',
+    const cacheControl = type.startsWith('text/html')
+      ? 'private, no-store, max-age=0'
+      : file.endsWith('.js')
+        ? 'public, max-age=300, stale-while-revalidate=86400'
+        : 'public, max-age=86400, stale-while-revalidate=604800';
+    sendStaticAsset(req, res, body, type, cacheControl, {
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Cross-Origin-Resource-Policy': 'same-origin',
       'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=()',
       ...(csp ? { 'Content-Security-Policy': csp } : {}),
     });
-    res.end(body);
   } catch { send(res, 500, '<!doctype html><title>WORLDSERVA</title><p>Website file unavailable.</p>'); }
 }
 const server = http.createServer((req, res) => {

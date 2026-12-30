@@ -1200,6 +1200,7 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
  // Use delegated pointer handling on the Inbox root so mobile taps are
  // received even if individual tab listeners are lost during UI re-rendering.
  window.__worldServaSelectInboxFolder=selectInboxFolder;
+ window.__worldServaHandleFilter=function(button){if(button&&root.contains(button))selectInboxFolder(button);};
  function selectInboxFolder(button){
   if(!button||!root.contains(button))return;
   const nextFolder=button.dataset.folder;
@@ -1301,7 +1302,8 @@ restorePostHistory();setInterval(()=>{if(!document.hidden)refreshSharedFeed();},
   }catch(e){toast(e.message);}
  }
  function toast(msg){const t=$('wi-toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',2600);}
- function openInbox(){root.classList.add('open');root.setAttribute('aria-hidden','false');document.body.classList.remove('profile-view');renderList();refreshRemote();connectDmRealtime();clearInterval(dmInboxPollTimer);dmInboxPollTimer=setInterval(async()=>{if(!root.classList.contains('open')||document.visibilityState==='hidden')return;try{await refreshRemote();const active=current();if(active?.serverRequestId&&active.serverStatus==='pending'&&$('wi-thread').classList.contains('open'))renderMessages();else if(active?.serverRequestId&&active.serverStatus==='accepted'&&$('wi-thread').classList.contains('open'))await loadRemoteMessages(active);}catch(error){console.warn('WorldServa Inbox polling failed:',error.message);}},30000);}
+ function openInbox(){root.classList.add('open');root.setAttribute('aria-hidden','false');document.body.classList.remove('profile-view','is-own-profile','other-member-profile');renderList();refreshRemote();connectDmRealtime();clearInterval(dmInboxPollTimer);dmInboxPollTimer=setInterval(async()=>{if(!root.classList.contains('open')||document.visibilityState==='hidden')return;try{await refreshRemote();const active=current();if(active?.serverRequestId&&active.serverStatus==='pending'&&$('wi-thread').classList.contains('open'))renderMessages();else if(active?.serverRequestId&&active.serverStatus==='accepted'&&$('wi-thread').classList.contains('open'))await loadRemoteMessages(active);}catch(error){console.warn('WorldServa Inbox polling failed:',error.message);}},30000);}
+ window.__worldServaOpenInbox=openInbox;
  function closeInbox(){root.classList.remove('open');root.setAttribute('aria-hidden','true');clearInterval(dmInboxPollTimer);dmInboxPollTimer=null;disconnectDmRealtime();closeThread();closePanels();}
  function closePanels(){root.querySelectorAll('.wi-panel').forEach(p=>p.classList.remove('open'));}
  function panel(id){closePanels();$(id).classList.add('open');}
@@ -1648,47 +1650,19 @@ $('wi-save-info').addEventListener('click',()=>{const c=current();if(!c)return;c
 
 
 <script>
-/* Inbox navigation failsafe: activate from document capture so intervening nav handlers cannot swallow it. */
+/* Inbox navigation: route taps through the real Inbox initializer. */
 (function(){
  const inbox=document.getElementById('world-inbox');
  const nav=document.querySelector('.bottom-nav');
  if(!inbox||!nav)return;
- function activateInbox(event){
+ function activate(event){
   const item=event.target&&event.target.closest('.bottom-nav .nav-btn');
   if(!item||!nav.contains(item))return;
-  const items=Array.from(nav.querySelectorAll('.nav-btn'));
-  if(items.indexOf(item)!==3)return;
-  event.preventDefault();
-  inbox.classList.add('open');
-  inbox.setAttribute('aria-hidden','false');
-  document.body.classList.remove('profile-view','is-own-profile','other-member-profile');
+  const index=Array.from(nav.querySelectorAll('.nav-btn')).indexOf(item);
+  if(index===3){event.preventDefault();event.stopImmediatePropagation();if(typeof window.__worldServaOpenInbox==='function')window.__worldServaOpenInbox();}
+  if(index===4){event.preventDefault();event.stopImmediatePropagation();inbox.classList.remove('open');inbox.setAttribute('aria-hidden','true');document.body.classList.add('profile-view','is-own-profile');}
  }
- function activateProfile(event){
-  const item=event.target&&event.target.closest('.bottom-nav .nav-btn');
-  if(!item||!nav.contains(item))return;
-  const items=Array.from(nav.querySelectorAll('.nav-btn'));
-  if(items.indexOf(item)!==4)return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  inbox.classList.remove('open');
-  inbox.setAttribute('aria-hidden','true');
-  document.body.classList.add('profile-view','is-own-profile');
-  const menu=document.getElementById('profile-menu');
-  const menuButton=document.querySelector('.menu-dots');
-  if(menu)menu.classList.remove('open');
-  if(menuButton)menuButton.setAttribute('aria-expanded','false');
-  document.querySelectorAll('.bottom-nav .nav-btn').forEach((button,index)=>{
-   button.classList.toggle('active',index===4);
-   button.setAttribute('aria-current',index===4?'page':'false');
-  });
- }
- document.addEventListener('click',function(event){activateProfile(event);if(!event.cancelBubble)activateInbox(event);},true);
- document.addEventListener('pointerup',function(event){
-  const item=event.target&&event.target.closest('.bottom-nav .nav-btn');
-  if(item&&nav.contains(item)&&Array.from(nav.querySelectorAll('.nav-btn')).indexOf(item)===3){
-   inbox.classList.add('open');inbox.setAttribute('aria-hidden','false');document.body.classList.remove('profile-view');
-  }
- },true);
+ document.addEventListener('click',activate,true);
 })();
 </script>
 

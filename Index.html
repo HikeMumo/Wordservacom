@@ -2547,3 +2547,44 @@ body.profile-view .profile-details{padding-top:66px!important}
 body.profile-view.is-own-profile .profile-actions{display:none!important}
 body.profile-view.other-member-profile .profile-actions{display:grid!important}
 </style>
+
+<script id="worldserva-inbox-navigation-recovery">
+(function(){
+  function bindInboxRecovery(){
+    const nav=document.querySelectorAll('.bottom-nav .nav-btn');
+    const root=document.getElementById('world-inbox');
+    if(!nav[3]||!root||nav[3].dataset.wsInboxRecovery==='1')return;
+    const button=nav[3];
+    button.dataset.wsInboxRecovery='1';
+    button.setAttribute('role','button');
+    button.setAttribute('tabindex','0');
+    button.setAttribute('aria-label','Open Inbox');
+    function open(event){
+      if(event){event.preventDefault();event.stopPropagation();}
+      try{
+        if(typeof window.__worldServaOpenInbox==='function'){
+          window.__worldServaOpenInbox();
+        }else{
+          root.classList.add('open');
+          root.setAttribute('aria-hidden','false');
+          root.style.display='flex';
+          root.style.flexDirection='column';
+          console.error('Inbox module did not finish initializing; opened the Inbox shell for recovery.');
+        }
+      }catch(error){
+        root.classList.add('open');
+        root.setAttribute('aria-hidden','false');
+        root.style.display='flex';
+        root.style.flexDirection='column';
+        console.error('Inbox navigation recovery:',error);
+      }
+    }
+    button.addEventListener('click',open);
+    button.addEventListener('keydown',function(event){
+      if(event.key==='Enter'||event.key===' '){open(event);}
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindInboxRecovery,{once:true});
+  else bindInboxRecovery();
+})();
+</script>

@@ -1649,22 +1649,7 @@ $('wi-save-info').addEventListener('click',()=>{const c=current();if(!c)return;c
 </script>
 
 
-<script>
-/* Inbox navigation: route taps through the real Inbox initializer. */
-(function(){
- const inbox=document.getElementById('world-inbox');
- const nav=document.querySelector('.bottom-nav');
- if(!inbox||!nav)return;
- function activate(event){
-  const item=event.target&&event.target.closest('.bottom-nav .nav-btn');
-  if(!item||!nav.contains(item))return;
-  const index=Array.from(nav.querySelectorAll('.nav-btn')).indexOf(item);
-  if(index===3){event.preventDefault();event.stopImmediatePropagation();if(typeof window.__worldServaOpenInbox==='function')window.__worldServaOpenInbox();}
-  if(index===4){event.preventDefault();event.stopImmediatePropagation();inbox.classList.remove('open');inbox.setAttribute('aria-hidden','true');document.body.classList.add('profile-view','is-own-profile');}
- }
- document.addEventListener('click',activate,true);
-})();
-</script>
+
 
 
 

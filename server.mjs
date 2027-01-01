@@ -360,7 +360,7 @@ async function handle(req, res) {
           supa('/rest/v1/worldserva_gamezone_tournaments?select=id,title,game,badge,player_limit,created_at&order=created_at.asc', 'GET', undefined, token),
           supa('/rest/v1/worldserva_gamezone_teams?select=id,name,points,color&order=points.desc', 'GET', undefined, token),
           supa('/rest/v1/worldserva_gamezone_matches?select=id,home_team,away_team,home_score,away_score,status,starts_at&order=starts_at.asc&limit=20', 'GET', undefined, token),
-          supa('/rest/v1/worldserva_gamezone_registrations?select=id,player_name,team_name,tournament_id,created_at,worldserva_gamezone_tournaments(title)&order=created_at.desc&limit=8', 'GET', undefined, token)
+          supa('/rest/v1/worldserva_gamezone_registrations?select=id,player_name,team_name,tournament_id,created_at,worldserva_gamezone_tournaments(title)&order=created_at.desc&limit=1000', 'GET', undefined, token)
         ]);
         if ([tournaments, teams, matches, registrations].some(result => !result.ok)) return send(res, 502, { error: 'GameZone data could not be loaded. The database setup may still be pending.' });
         const counts = new Map();

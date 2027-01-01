@@ -316,7 +316,7 @@ async function handle(req, res) {
   if (route === '/healthz') return send(res, 200, { ok: true, service: 'worldserva-auth-gateway' });
   if (['/about', '/privacy', '/terms', '/contact', '/status', '/roadmap'].includes(route) && req.method === 'GET') return send(res, 200, publicInfoPage(route));
   if (route.startsWith('/api/')) {
-    if (req.method !== 'POST' && !(req.method === 'GET' && (route === '/api/session' || route === '/api/ai/chats' || route === '/api/posts/groups'))) {
+    if (req.method !== 'POST' && !(req.method === 'GET' && (route === '/api/session' || route === '/api/ai/chats' || route === '/api/posts/groups' || route === '/api/gamezone'))) {
       res.setHeader('Allow', 'GET, POST'); return send(res, 405, { error: 'Method not allowed.' });
     }
     if (req.method === 'POST' && !sameOrigin(req)) return send(res, 403, { error: 'Request origin rejected.' });
@@ -351,6 +351,37 @@ async function handle(req, res) {
     }
     let input;
     try { input = await readJson(req, route === '/api/worldserva-ai' ? 10 * 1024 * 1024 : route === '/api/ai/extract' ? 12 * 1024 * 1024 : route.startsWith('/api/posts') ? 72 * 1024 * 1024 : 12000); } catch { return send(res, 400, { error: 'Invalid request or attachment is too large.' }); }
+    if (route === '/api/gamezone') {
+      const user = await getUser(req, res);
+      if (!user) return send(res, 401, { error: 'Sign in to use GameZone.' });
+      const token = user._worldservaAccessToken;
+      if (req.method === 'GET') {
+        const [tournaments, teams, matches, registrations] = await Promise.all([
+          supa('/rest/v1/worldserva_gamezone_tournaments?select=id,title,game,badge,player_limit,created_at&order=created_at.asc', 'GET', undefined, token),
+          supa('/rest/v1/worldserva_gamezone_teams?select=id,name,points,color&order=points.desc', 'GET', undefined, token),
+          supa('/rest/v1/worldserva_gamezone_matches?select=id,home_team,away_team,home_score,away_score,status,starts_at&order=starts_at.asc&limit=20', 'GET', undefined, token),
+          supa('/rest/v1/worldserva_gamezone_registrations?select=id,player_name,team_name,tournament_id,created_at,worldserva_gamezone_tournaments(title)&order=created_at.desc&limit=8', 'GET', undefined, token)
+        ]);
+        if ([tournaments, teams, matches, registrations].some(result => !result.ok)) return send(res, 502, { error: 'GameZone data could not be loaded. The database setup may still be pending.' });
+        const counts = new Map();
+        for (const row of registrations.data || []) counts.set(row.tournament_id, (counts.get(row.tournament_id) || 0) + 1);
+        return send(res, 200, {
+          tournaments: (tournaments.data || []).map(row => ({ ...row, registered_count: counts.get(row.id) || 0 })),
+          teams: teams.data || [], matches: matches.data || [], registrations: registrations.data || []
+        });
+      }
+      const player = String(input.player_name || '').trim().slice(0, 60);
+      const team = String(input.team_name || '').trim().slice(0, 60);
+      const tournamentId = String(input.tournament_id || '');
+      if (player.length < 2 || team.length < 2 || !/^[0-9a-f-]{36}$/i.test(tournamentId)) return send(res, 400, { error: 'Enter a player name, team name and choose a tournament.' });
+      const tournament = await supa('/rest/v1/worldserva_gamezone_tournaments?id=eq.' + encodeURIComponent(tournamentId) + '&select=id&limit=1', 'GET', undefined, token);
+      if (!tournament.ok || !Array.isArray(tournament.data) || !tournament.data.length) return send(res, 404, { error: 'That tournament is no longer available.' });
+      const saved = await supa('/rest/v1/worldserva_gamezone_registrations', 'POST', {
+        user_id: user.id, player_name: player, team_name: team, tournament_id: tournamentId
+      }, token);
+      if (!saved.ok) return send(res, 502, { error: 'Registration could not be saved. Please try again.' });
+      return send(res, 201, { ok: true, message: 'Registration saved successfully.' });
+    }
     if (route === '/api/ai/chats') {
       const user = await getUser(req, res);
       if (!user) return send(res, 401, { error: 'Sign in to sync your WorldServa AI history.' });
@@ -1288,8 +1319,8 @@ async function handle(req, res) {
   if (!user) return authPage(res);
   if (route === '/login' || route === '/signup') { res.writeHead(302, { Location: '/' }); return res.end(); }
 
-  const file = route === '/' || route === '/index.html' ? 'Index.html' : path.basename(route);
-  const allowed = new Set(['Index.html', 'worldserva-ai.js', 'worldserva-ai-icon.svg', 'worldserva-globe.svg', 'worldserva-logo.svg', 'worldserva-welcome-logo.svg', 'worldserva-welcome-globe.svg']);
+  const file = route === '/' || route === '/index.html' ? 'Index.html' : route === '/gamezone' ? 'GameZone.html' : path.basename(route);
+  const allowed = new Set(['GameZone.html', 'Index.html', 'worldserva-ai.js', 'worldserva-ai-icon.svg', 'worldserva-globe.svg', 'worldserva-logo.svg', 'worldserva-welcome-logo.svg', 'worldserva-welcome-globe.svg']);
   if (!allowed.has(file)) return send(res, 404, '<!doctype html><title>Not found</title>');
   const full = path.join(ROOT, file);
   try {

@@ -41,11 +41,13 @@ create policy "GameZone signed-in read tournaments" on public.worldserva_gamezon
 drop policy if exists "GameZone signed-in read teams" on public.worldserva_gamezone_teams;
 create policy "GameZone signed-in read teams" on public.worldserva_gamezone_teams for select to authenticated using (true);
 drop policy if exists "GameZone read own registrations" on public.worldserva_gamezone_registrations;
-create policy "GameZone read own registrations" on public.worldserva_gamezone_registrations for select to authenticated using (user_id = auth.uid());
+create policy "GameZone read own registrations" on public.worldserva_gamezone_registrations for select to authenticated using (true);
 drop policy if exists "GameZone create own registration" on public.worldserva_gamezone_registrations;
 create policy "GameZone create own registration" on public.worldserva_gamezone_registrations for insert to authenticated with check (user_id = auth.uid());
 drop policy if exists "GameZone signed-in read matches" on public.worldserva_gamezone_matches;
 create policy "GameZone signed-in read matches" on public.worldserva_gamezone_matches for select to authenticated using (true);
+grant select on public.worldserva_gamezone_tournaments, public.worldserva_gamezone_teams, public.worldserva_gamezone_matches to authenticated;
+grant select, insert on public.worldserva_gamezone_registrations to authenticated;
 insert into public.worldserva_gamezone_tournaments (title,game,badge,player_limit)
 select 'Battle Arena','FPS Shooter','🔥',128 where not exists(select 1 from public.worldserva_gamezone_tournaments);
 insert into public.worldserva_gamezone_tournaments (title,game,badge,player_limit)
